@@ -8,11 +8,11 @@ import { Mark } from './ui/mark'
 const TABS = [
   { href: '/', label: 'Översikt' },
   { href: '/ringlista', label: 'Ringlista' },
+  { href: '/prospektering', label: 'Prospektering' },
   { href: '/resultat', label: 'Resultat' },
   { href: '/coach', label: 'Coach' },
   { href: '/agenter', label: 'Agenter' },
   { href: '/automationer', label: 'Automationer' },
-  { href: '/integrationer', label: 'Integrationer' },
 ]
 
 const isActive = (href: string, path: string | null) =>
@@ -60,6 +60,9 @@ export function Nav({ badge }: { badge?: React.ReactNode }) {
         <Tabs className="hidden gap-1 rounded-full bg-white/[0.03] p-1 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] lg:flex" />
         <div className="flex items-center justify-end gap-3">
           {badge}
+          <Link href="/integrationer" className="hidden text-[13px] text-muted transition-colors hover:text-ink xl:inline">
+            Integrationer
+          </Link>
           <Link href="/ladda-upp" className="btn btn-ghost">
             Ladda upp
           </Link>

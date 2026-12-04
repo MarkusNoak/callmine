@@ -3,7 +3,8 @@ import { AGENTS } from '@/lib/agents/registry'
 import { getAgentStates as readAgentStates } from '@/lib/agents/run'
 import { loadAutomations } from '@/lib/automations/engine'
 import { DEFAULT_AUTOMATIONS, type Automation } from '@/lib/automations/types'
-import { DEMO_AUTOMATION_RUNS, DEMO_CALLS, DEMO_RUNS } from '@/lib/demo'
+import { DEMO_AUTOMATION_RUNS, DEMO_CALLS, DEMO_PROSPECTS, DEMO_RUNS } from '@/lib/demo'
+import { idealProfile, referralProspects, type IdealProfile, type Prospect } from '@/lib/prospect/engine'
 import { createAdminClient, isSupabaseConfigured } from '@/lib/supabase/admin'
 import { stockholmDay } from '@/lib/utils'
 import type { AgentId, AgentRun, Call, CallRow } from '@/types'
@@ -121,4 +122,35 @@ export async function listAutomationRuns(limit = 30): Promise<AutomationRunRow[]
   if (isDemo()) return DEMO_AUTOMATION_RUNS
   const { data } = await createAdminClient().from('automation_runs').select('*').order('created_at', { ascending: false }).limit(limit)
   return (data ?? []) as AutomationRunRow[]
+}
+
+/** Prospekten: tipsen ur samtalen plus det som sparats, där sparat läge går före. */
+export async function listProspects(calls: CallRow[]): Promise<{ profile: IdealProfile; prospects: Prospect[] }> {
+  const profile = idealProfile(calls)
+  const fromCalls = referralProspects(calls, profile)
+  if (isDemo()) return { profile, prospects: [...fromCalls, ...DEMO_PROSPECTS] }
+  const { data } = await createAdminClient().from('prospects').select('*').eq('opted_out', false).order('created_at', { ascending: false })
+  const saved = new Map(
+    (data ?? []).map((r) => [
+      r.id as string,
+      {
+        id: r.id,
+        company: r.company,
+        source: r.source,
+        relation: r.relation,
+        why: r.why,
+        quote: r.quote,
+        fromCallId: r.from_call_id,
+        fromCustomer: null,
+        seller: r.seller,
+        industry: r.industry,
+        fit: r.fit,
+        opener: r.opener,
+        status: r.status,
+      } as Prospect,
+    ]),
+  )
+  const merged = fromCalls.map((p) => (saved.has(p.id) ? { ...p, status: saved.get(p.id)!.status, opener: saved.get(p.id)!.opener || p.opener } : p))
+  const extra = [...saved.values()].filter((p) => !fromCalls.some((f) => f.id === p.id))
+  return { profile, prospects: [...merged, ...extra].filter((p) => p.status !== 'dismissed') }
 }

@@ -26,6 +26,17 @@ export const AnalysisSchema = z.object({
     .describe('Talar-id för säljaren eller agenten, t.ex. speaker_0.'),
   customer_name: z.string().nullable(),
   company: z.string().nullable(),
+  industry: z.string().nullable().describe('Kundens bransch med ett eller två ord, t.ex. "Måleri" eller "Fastigheter". Null om det inte framgår.'),
+  referrals: z
+    .array(
+      z.object({
+        company: z.string().describe('Bolaget som nämns.'),
+        relation: z.enum(['partner', 'sister_company', 'customer', 'supplier', 'peer', 'competitor_user']),
+        quote: z.string().describe('Ordagrant citat där bolaget nämns.'),
+        why: z.string().describe('En mening om varför bolaget kan behöva samma lösning.'),
+      }),
+    )
+    .describe('Andra bolag som kunden nämner och som kan behöva samma sak: partner, systerbolag, kunder, leverantörer eller bolag i samma läge. Tom lista om inga nämns.'),
   summary: z.string().describe('Två till tre meningar om samtalet.'),
   outcome: z.enum(['sold', 'not_sold', 'follow_up_booked', 'unclear']),
   signals: z.array(SignalSchema),
@@ -79,6 +90,8 @@ Leta efter:
 - buying_signal: kunden frågar om pris, leveranstid, villkor eller hur man kommer igång, eller beskriver ett konkret behov.
 - upsell / cross_sell: kunden nämner ett behov som en större eller annan produkt löser.
 - churn_risk: kunden uttrycker missnöje, nämner uppsägning eller jämför med en konkurrent.
+
+Notera också andra bolag som kunden nämner och som kan behöva samma lösning (referrals), till exempel ett systerbolag, en samarbetspartner eller en bekant i branschen. Ta bara med bolag som nämns vid namn och belägg med citat.
 
 Regler:
 - Varje signal ska beläggas med ett ordagrant citat ur transkriptet. Hittar du inget citat finns ingen signal.

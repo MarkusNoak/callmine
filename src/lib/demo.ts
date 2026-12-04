@@ -1,4 +1,5 @@
 import 'server-only'
+import type { Prospect } from './prospect/engine'
 import type { Analysis } from '@/lib/analyze'
 import type { AgentRun, Call, Turn } from '@/types'
 
@@ -46,6 +47,8 @@ const analysis = (a: Partial<Analysis> & Pick<Analysis, 'customer_name' | 'compa
   objections: [],
   competitors: [],
   products: [],
+  industry: null,
+  referrals: [],
   is_lead: true,
   why_lead: '',
   suggested_opener: '',
@@ -84,6 +87,10 @@ export const DEMO_CALLS: Call[] = [
     analysis: analysis({
       customer_name: 'Peter Wall',
       company: 'Wallgrens Måleri',
+      industry: 'Måleri',
+      referrals: [
+        { company: 'Ståhls Golv & Kakel', relation: 'partner', quote: 'Vi kör nästan alla jobb ihop med Ståhls Golv, de sitter med samma strul med telefonin.', why: 'Samarbetspartner med samma problem som Wallgrens hade.' },
+      ],
       score: 82,
       summary: 'Avstämning med befintlig kund. Kunden har anställt sex nya målare och bad om en offert på sex användare till före fredag.',
       why_lead: 'Kunden bad själv om en offert med en tydlig tidsgräns. Säljaren avslutade utan att boka nästa steg.',
@@ -125,6 +132,11 @@ export const DEMO_CALLS: Call[] = [
     analysis: analysis({
       customer_name: 'Anna Lindqvist',
       company: 'Nordvik Bygg AB',
+      industry: 'Bygg',
+      referrals: [
+        { company: 'Nordvik Fastighetsservice', relation: 'sister_company', quote: 'Systerbolaget Nordvik Fastighetsservice har samma avtal som går ut, ni borde prata med dem också.', why: 'Systerbolag med samma avtal som löper ut.' },
+        { company: 'Bergkvist Takläggning', relation: 'supplier', quote: 'Vår underentreprenör Bergkvist Tak frågade vad vi skulle välja.', why: 'Underentreprenör som själv letar ny lösning.' },
+      ],
       score: 87,
       summary: 'Kunden vill byta leverantör när avtalet går ut i januari och frågade om pris för 24 användare.',
       why_lead: 'Kunden bad uttryckligen om pris för 24 användare och nuvarande avtal löper ut i januari. Säljaren gav inget pris och bokade inget nästa steg.',
@@ -158,6 +170,7 @@ export const DEMO_CALLS: Call[] = [
     analysis: analysis({
       customer_name: 'Johan Ek',
       company: 'Ekdala Redovisning',
+      industry: 'Redovisning',
       score: 74,
       why_lead: 'Kunden öppnar två nya kontor och nämnde att de behöver fler nummer.',
       signals: [{ type: 'upsell', quote: 'Vi har två nya kontor på gång, så vi behöver nog fler nummer.', timestamp: '00:40', explanation: 'Expansion som kräver fler nummer.' }],
@@ -183,6 +196,10 @@ export const DEMO_CALLS: Call[] = [
     analysis: analysis({
       customer_name: 'Sara Holm',
       company: 'Holmtorp Fastigheter',
+      industry: 'Fastigheter',
+      referrals: [
+        { company: 'Lindholmen Förvaltning', relation: 'peer', quote: 'Lindholmen Förvaltning bytte i våras och är jättenöjda med att allt spelas in.', why: 'Bolag i samma bransch som redan bytt, bra referens och möjlig kund.' },
+      ],
       score: 68,
       why_lead: 'Kunden funderar på att byta när avtalet går ut i mars. Värdet som riskeras är stort.',
       signals: [{ type: 'churn_risk', quote: 'Ärligt talat funderar vi på att byta när avtalet går ut i mars.', timestamp: '01:20', explanation: 'Uttalad risk för uppsägning.' }],
@@ -209,6 +226,7 @@ export const DEMO_CALLS: Call[] = [
     analysis: analysis({
       customer_name: 'Mikael Strand',
       company: 'Strandmark Transport',
+      industry: 'Transport',
       score: 55,
       why_lead: 'Kunden frågade om leveranstid för tre nya abonnemang.',
       signals: [{ type: 'buying_signal', quote: 'Hur snabbt kan ni leverera tre abonnemang till?', timestamp: '01:05', explanation: 'Fråga om leveranstid.' }],
@@ -267,4 +285,38 @@ export const DEMO_AUTOMATION_RUNS = [
   { id: 'a2', created_at: today('09:06'), automation_id: 'churn-escalate', call_id: 'demo-sara', summary: 'Kund på väg att lämna eskaleras: larmade chefen för Sara Holm.' },
   { id: 'a3', created_at: today('08:17'), automation_id: 'quote-promise', call_id: 'demo-johan', summary: 'Lovad offert skickas samma dag: gjorde ett offertutkast, pingade säljaren för Johan Ek.' },
   { id: 'a4', created_at: today('07:52', 1), automation_id: 'untouched-48', call_id: 'demo-mikael', summary: 'Orört lead i två dagar går vidare: gav leadet till Elin Berg för Mikael Strand.' },
+]
+
+/** Liknande bolag i exempelläget, som om bolagsdata vore kopplad. */
+export const DEMO_PROSPECTS: Prospect[] = [
+  {
+    id: 'look-1',
+    company: 'Sjöberg Måleri & Fasad',
+    source: 'lookalike',
+    relation: null,
+    why: 'Måleri med 18 anställda som växt 30 % på två år, samma läge som Wallgrens.',
+    quote: null,
+    fromCallId: null,
+    fromCustomer: null,
+    seller: 'Elin Berg',
+    industry: 'Måleri',
+    fit: 78,
+    opener: 'Hej! Vi jobbar med flera måleribolag som vuxit snabbt, och det vi hör oftast är att telefonin inte hänger med när fler målare anställs. Är det värt tio minuter nästa vecka att se om det gäller er också?',
+    status: 'new',
+  },
+  {
+    id: 'look-2',
+    company: 'Vretens Bygg & Montage',
+    source: 'lookalike',
+    relation: null,
+    why: 'Byggbolag med 40 anställda och tre nya kontor, liknar Nordvik Bygg.',
+    quote: null,
+    fromCallId: null,
+    fromCustomer: null,
+    seller: 'Oskar Nyström',
+    industry: 'Bygg',
+    fit: 71,
+    opener: 'Hej! Vi hjälper flera byggbolag som öppnar nya kontor att få alla nummer och inspelningar på ett ställe. Är det värt tio minuter nästa vecka att se om det passar er?',
+    status: 'new',
+  },
 ]
