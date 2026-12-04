@@ -1,9 +1,11 @@
 import { connection } from 'next/server'
 import { AddProspect } from '@/components/prospect/add-prospect'
 import { ProspectCard } from '@/components/prospect/prospect-card'
+import { customerPoints, prospectPoints, SwedenMap } from '@/components/prospect/sweden-map'
 import { Rolling } from '@/components/ui/rolling'
 import { NotConfigured, PageHead } from '@/components/ui/page-head'
 import { isDemo, isReady, listCalls, listProspects } from '@/lib/data'
+import { getBusinessProfile } from '@/lib/profile/store'
 import { formatMoney } from '@/lib/utils'
 
 // Bolagsdata som kan kopplas för att hitta liknande bolag. Kräver avtal och nyckel hos leverantören.
@@ -17,7 +19,7 @@ export default async function Prospecting() {
   await connection()
   if (!isReady()) return <NotConfigured />
   const calls = await listCalls()
-  const { profile, prospects } = await listProspects(calls)
+  const [{ profile, prospects }, business] = await Promise.all([listProspects(calls), getBusinessProfile()])
   const referrals = prospects.filter((p) => p.source === 'referral')
   const lookalikes = prospects.filter((p) => p.source !== 'referral')
   const potential = Math.round(prospects.length * profile.avgValue)
@@ -71,6 +73,14 @@ export default async function Prospecting() {
           )}
         </div>
       </section>
+
+      <div className="mt-5">
+        <SwedenMap
+          uid="prospektering"
+          points={[...customerPoints(calls), ...prospectPoints(prospects, calls, profile.avgValue)]}
+          regions={business.icp.regions}
+        />
+      </div>
 
       <section className="mt-12">
         <div className="mb-5 flex items-end justify-between gap-4">

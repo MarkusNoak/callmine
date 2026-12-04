@@ -2,19 +2,22 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { customerOf, LeadTable } from '@/components/calls/lead-table'
+import { RadarLegend, SellerRadar } from '@/components/insights/seller-radar'
 import { Avatar } from '@/components/ui/mark'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Score } from '@/components/ui/score'
 import { isReady, listCallMetrics, listCalls } from '@/lib/data'
 import { formatMoney } from '@/lib/utils'
 import { avg, profile } from '@/lib/coach'
+import { radar } from '@/lib/insights/radar'
+import { listPatternCalls } from '@/lib/insights/transcripts'
 
 /** En säljare: hur samtalen går jämfört med teamets bästa, vad som kan bli bättre och vilka leads som väntar. */
 export default async function SellerCoach({ params }: { params: Promise<{ seller: string }> }) {
   await connection()
   if (!isReady()) return <NotConfigured />
   const name = decodeURIComponent((await params).seller)
-  const [metrics, calls] = await Promise.all([listCallMetrics(), listCalls()])
+  const [metrics, calls, transcripts] = await Promise.all([listCallMetrics(), listCalls(), listPatternCalls()])
   const all = metrics.filter((c) => c.analysis && c.voice_metrics)
   const mine = all.filter((c) => (c.seller_name ?? 'Okänd säljare') === name)
   if (!mine.length) notFound()
@@ -23,6 +26,11 @@ export default async function SellerCoach({ params }: { params: Promise<{ seller
   const leads = calls.filter((c) => c.seller_name === name && c.is_lead && (c.lead_status === 'new' || c.lead_status === 'contacted'))
   const pipeline = leads.reduce((s, c) => s + (c.deal_value ?? 0), 0)
   const missed = mine.flatMap((c) => (c.analysis?.signals ?? []).filter((s) => s.type === 'missed_close').map((s) => ({ c, s })))
+  const myRadar = radar(
+    metrics.filter((c) => (c.seller_name ?? 'Okänd säljare') === name),
+    transcripts,
+  )
+  const teamRadar = radar(metrics, transcripts)
   const tips = mine.filter((c) => c.analysis?.coaching_tip).map((c) => ({ c, tip: c.analysis!.coaching_tip }))
 
   const compare = [
@@ -88,6 +96,19 @@ export default async function SellerCoach({ params }: { params: Promise<{ seller
         ))}
       </section>
       <p className="mt-3 text-[12px] text-faint">Byggt av {me.n} samtal. Måtten är indikationer, inte facit.</p>
+
+      <section className="card mt-8 grid items-center gap-8 p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div>
+          <p className="micro">Säljarens radar</p>
+          <p className="mt-2 text-[13px] text-muted">
+            Varje axel går från 0 i mitten till 100 i kanten, där 100 är bra. Den streckade skuggan är teamets snitt.
+          </p>
+          <div className="mt-4">
+            <SellerRadar axes={myRadar} team={teamRadar} uid="seller" size="lg" name={name} />
+          </div>
+        </div>
+        <RadarLegend axes={myRadar} team={teamRadar} />
+      </section>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="card overflow-hidden">

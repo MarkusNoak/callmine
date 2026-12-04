@@ -8,9 +8,12 @@ import { LEAD_STATUSES, type LeadStatus } from '@/types'
 export function LeadStatusSelect({
   id,
   value,
+  dealValue,
 }: {
   id: string
   value: LeadStatus
+  /** Affärens värde, så att firandet i lib/celebrate kan räkna upp det när leadet vinns. */
+  dealValue?: number | null
 }) {
   const router = useRouter()
   const [current, setCurrent] = useState(value)
@@ -39,6 +42,8 @@ export function LeadStatusSelect({
       <select
         value={current}
         onChange={(e) => void change(e.target.value as LeadStatus)}
+        data-lead-status
+        data-value={dealValue || undefined}
         className="rounded-full bg-chip px-3 py-1 text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {LEAD_STATUSES.map((status) => (

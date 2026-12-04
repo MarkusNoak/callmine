@@ -1,0 +1,289 @@
+/* coachviz: bästa tiden att ringa (värmekarta) och säljarens radar */
+
+/* ---------- Bästa tiden att ringa ---------- */
+
+/* Kompakt kort: rutorna blir annars utdragna på breda skärmar. */
+.bt-card {
+  max-width: 680px;
+}
+
+.bt-grid {
+  --cols: 10;
+  display: grid;
+  grid-template-columns: 30px repeat(var(--cols), minmax(0, 1fr));
+  gap: 4px;
+}
+/* Raden är bara en gruppering i koden; cellerna ligger direkt i rutnätet. */
+.bt-row {
+  display: contents;
+}
+.bt-axis {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
+}
+.bt-axis-x {
+  text-align: center;
+  padding-bottom: 2px;
+}
+.bt-axis-y {
+  align-self: center;
+}
+
+/* En ruta: glöden växer med andelen köpsignaler (--v, 0–1). */
+.bt-cell {
+  --v: 0;
+  position: relative;
+  height: 22px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(233 216 166 / calc(var(--v) * 0.55)), transparent 75%),
+    color-mix(in srgb, var(--color-buy) calc(var(--v) * 60%), rgb(255 255 255 / 0.035));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / calc(0.05 + var(--v) * 0.12)),
+    0 0 calc(var(--v) * 16px) calc(var(--v) * -2px) rgb(52 211 153 / calc(var(--v) * 0.7));
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.bt-empty {
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.025) 0 3px, transparent 3px 6px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+.bt-cell:hover {
+  z-index: 5;
+  transform: scale(1.12);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    0 0 18px -2px rgb(52 211 153 / 0.6);
+}
+/* Bästa rutan: en guldring som lyser. */
+.bt-best {
+  z-index: 2;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    0 0 0 2px var(--color-gold-soft),
+    0 0 18px 1px rgb(233 216 166 / 0.55);
+}
+
+/* Siffrorna: dolda tills rutan får hover. Ren CSS, så att det fungerar i en statisk sida. */
+.bt-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  display: grid;
+  gap: 2px;
+  min-width: 168px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgb(11 12 16 / 0.96);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 14px 30px -10px rgb(0 0 0 / 0.8);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--color-muted);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s, visibility 0.15s;
+}
+.bt-tip b {
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.bt-tip-rate {
+  color: var(--color-gold-soft);
+}
+.bt-tip-center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bt-tip-start {
+  left: 0;
+}
+.bt-tip-end {
+  right: 0;
+}
+.bt-cell:hover .bt-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Förklaringen under kartan. */
+.bt-scale {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.05), color-mix(in srgb, var(--color-buy) 60%, transparent));
+  box-shadow: 0 0 10px -2px rgb(52 211 153 / 0.5);
+}
+.bt-key-best {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1.5px var(--color-gold-soft), 0 0 8px rgb(233 216 166 / 0.6);
+}
+
+/* ---------- Säljarens radar ---------- */
+
+.seller-radar {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.seller-radar-sm {
+  max-width: 132px;
+}
+.seller-radar-lg {
+  max-width: 460px;
+  margin-inline: auto;
+}
+.sr-ring {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.07);
+  stroke-width: 1;
+}
+.sr-ring-outer {
+  stroke: rgb(255 255 255 / 0.14);
+}
+.sr-spoke {
+  stroke: rgb(255 255 255 / 0.08);
+  stroke-width: 1;
+}
+.sr-tick {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--color-faint);
+}
+/* Teamets snitt: en svag skugga bakom säljaren. */
+.sr-team {
+  fill: rgb(185 180 255 / 0.08);
+  stroke: rgb(185 180 255 / 0.4);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  stroke-linejoin: round;
+}
+.sr-shape {
+  stroke: var(--color-gold-soft);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgb(233 216 166 / 0.45));
+}
+.seller-radar-sm .sr-shape {
+  stroke-width: 1.2;
+}
+.sr-hit {
+  fill: transparent;
+}
+.sr-dot {
+  fill: var(--color-gold-soft);
+  filter: drop-shadow(0 0 4px rgb(233 216 166 / 0.9));
+  transition: r 0.15s;
+}
+.sr-none .sr-dot {
+  fill: var(--color-faint);
+  filter: none;
+}
+.sr-axis:hover .sr-dot {
+  r: 6px;
+}
+.seller-radar-sm .sr-axis:hover .sr-dot {
+  r: 3.6px;
+}
+.sr-name {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--color-muted);
+}
+.sr-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-gold-soft);
+}
+.sr-team-value {
+  font-size: 10px;
+  fill: var(--color-violet);
+  fill-opacity: 0.7;
+}
+
+/* Förklaringen bredvid den stora radarn. */
+.sr-legend > li {
+  display: grid;
+  gap: 5px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-line);
+}
+.sr-legend > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.sr-bar {
+  position: relative;
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+}
+.sr-bar-me {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-violet), var(--color-gold-soft));
+  box-shadow: 0 0 10px rgb(233 216 166 / 0.4);
+}
+.sr-bar-team {
+  position: absolute;
+  z-index: 1;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-violet);
+  box-shadow: 0 0 6px var(--color-violet);
+}
+
+/* Liten radar i teamöversikten. */
+.sr-card {
+  transition: transform 0.2s, background-color 0.2s;
+}
+.sr-card:hover {
+  transform: translateY(-2px);
+  background-color: rgb(255 255 255 / 0.03);
+}
+.sr-key-me,
+.sr-key-team {
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+}
+.sr-key-me {
+  background: rgb(233 216 166 / 0.35);
+  box-shadow: inset 0 0 0 1px var(--color-gold-soft);
+}
+.sr-key-team {
+  background: rgb(185 180 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(185 180 255 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-cell,
+  .sr-card,
+  .sr-dot {
+    transition: none;
+  }
+  .bt-cell:hover,
+  .sr-card:hover {
+    transform: none;
+  }
+}

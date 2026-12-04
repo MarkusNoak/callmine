@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BookDemo } from '@/components/site/book-demo'
+import { LeakPanel } from '@/components/insights/leak-flow'
 import { Roi } from '@/components/site/roi'
 import { Dial } from '@/components/ui/dial'
+import { EXAMPLE_LEAK } from '@/lib/insights/leak'
 
 export const metadata: Metadata = {
   title: 'Callmine: affärerna som redan finns i era samtal',
@@ -120,6 +122,20 @@ export default function Start() {
               <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{f.text}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section id="lacker" className="scroll-mt-24">
+        <p className="micro rule">Här tappar säljteam pengar</p>
+        <h2 className="display mt-5 max-w-[720px] text-[36px] leading-tight sm:text-[46px]">
+          De flesta affärer försvinner inte i samtalet. De försvinner efteråt.
+        </h2>
+        <p className="mt-4 max-w-[600px] text-[15px] leading-relaxed text-muted">
+          Ett påhittat exempel: åtta säljare under ett kvartal. Varje band är kronor, och det som böjer av nedåt är det som aldrig blev en
+          affär.
+        </p>
+        <div className="card card-glow instr mt-10 p-6 sm:p-8">
+          <LeakPanel flow={EXAMPLE_LEAK} uid="leak-start" example />
         </div>
       </section>
 

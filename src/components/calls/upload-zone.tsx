@@ -1,7 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
+import { loadShowData } from '@/app/(app)/ladda-upp/actions'
+import { analysisShow, type ShowData } from '@/lib/analysis-show'
 import { createClient } from '@/lib/supabase/client'
 
 type Step = 'uploading' | 'processing' | 'done' | 'failed'
@@ -11,6 +14,10 @@ interface Item {
   name: string
   step: Step
   error?: string
+  /** Samtalets id när det är klart, för länken. */
+  id?: string
+  /** Det riktiga resultatet, så att analysen kan spelas upp igen. */
+  show?: ShowData | null
 }
 
 const STEP_LABELS: Record<Step, string> = {
@@ -33,11 +40,15 @@ export function UploadZone() {
   const input = useRef<HTMLInputElement>(null)
   const [items, setItems] = useState<Item[]>([])
   const [dragging, setDragging] = useState(false)
+  // Hur många filer som analyseras just nu, och om showen redan spelar ett riktigt resultat från omgången.
+  const pending = useRef(0)
+  const shownReal = useRef(false)
 
   const patch = (key: string, fields: Partial<Item>) =>
     setItems((prev) => prev.map((i) => (i.key === key ? { ...i, ...fields } : i)))
 
   async function handleOne(file: File, key: string) {
+    let counted = false
     try {
       const prepare = await fetch('/api/uploads', {
         method: 'POST',
@@ -59,15 +70,34 @@ export function UploadZone() {
       patch(key, { step: 'processing' })
       router.refresh()
 
+      // Medan samtalet analyseras spelas exemplet, tydligt märkt som exempel.
+      pending.current++
+      counted = true
+      const show = analysisShow()
+      if (show && !shownReal.current && show.state !== 'waiting') show.wait(file.name)
+
       const processed = await fetch(`/api/calls/${id}/process`, { method: 'POST' })
       if (!processed.ok) throw new Error(await readError(processed))
 
-      patch(key, { step: 'done' })
+      // Det riktiga resultatet ersätter exemplet. Går det inte att hämta visas bara status.
+      const data = await loadShowData(id).catch(() => null)
+      pending.current--
+      counted = false
+      patch(key, { step: 'done', id, show: data })
+      if (data && show && !shownReal.current) {
+        shownReal.current = true
+        show.play(data, file.name)
+      } else if (show?.state === 'waiting' && pending.current === 0) {
+        show.close()
+      }
     } catch (err) {
+      if (counted) pending.current--
       patch(key, {
         step: 'failed',
         error: err instanceof Error ? err.message : 'Okänt fel',
       })
+      const show = analysisShow()
+      if (show?.state === 'waiting' && pending.current === 0) show.close()
     } finally {
       router.refresh()
     }
@@ -75,6 +105,7 @@ export function UploadZone() {
 
   async function handleFiles(files: File[]) {
     if (files.length === 0) return
+    if (pending.current === 0) shownReal.current = false
     const queue = files.map((file) => ({ file, key: crypto.randomUUID() }))
     setItems((prev) => [
       ...queue.map(({ file, key }) => ({
@@ -143,17 +174,33 @@ export function UploadZone() {
               className="flex items-baseline justify-between gap-4 border-t border-line px-5 py-3 first:border-t-0"
             >
               <span className="truncate">{item.name}</span>
-              <span
-                className={
-                  item.step === 'failed'
-                    ? 'text-bad'
-                    : item.step === 'done'
-                      ? 'text-ok'
-                      : 'text-muted'
-                }
-              >
-                {item.error ?? STEP_LABELS[item.step]}
-                {(item.step === 'uploading' || item.step === 'processing') && '…'}
+              <span className="flex shrink-0 items-baseline gap-3">
+                <span
+                  className={
+                    item.step === 'failed'
+                      ? 'text-bad'
+                      : item.step === 'done'
+                        ? 'text-ok'
+                        : 'text-muted'
+                  }
+                >
+                  {item.error ?? STEP_LABELS[item.step]}
+                  {(item.step === 'uploading' || item.step === 'processing') && '…'}
+                </span>
+                {item.show && (
+                  <button
+                    type="button"
+                    className="text-muted underline-offset-4 hover:text-ink hover:underline"
+                    onClick={() => item.show && analysisShow()?.play(item.show, item.name)}
+                  >
+                    Visa analysen
+                  </button>
+                )}
+                {item.id && item.step === 'done' && (
+                  <Link href={`/calls/${item.id}`} className="underline-offset-4 hover:underline">
+                    Öppna
+                  </Link>
+                )}
               </span>
             </li>
           ))}

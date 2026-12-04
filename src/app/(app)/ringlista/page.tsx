@@ -4,7 +4,9 @@ import { customerOf, LeadTable } from '@/components/calls/lead-table'
 import { NotConfigured, PageHead } from '@/components/ui/page-head'
 import { Pill } from '@/components/ui/tag'
 import Link from 'next/link'
-import { isReady, listCalls } from '@/lib/data'
+import { isDemo, isReady, listCalls } from '@/lib/data'
+import { BestTime } from '@/components/insights/best-time'
+import { bestTime, mergeSlots, syntheticSlots, tallySlots } from '@/lib/insights/best-time'
 import { PipelineMap } from '@/components/calls/pipeline-map'
 import { formatDate, STATUS_LABELS } from '@/lib/utils'
 
@@ -19,6 +21,9 @@ export default async function CallList() {
   const handled = leads.filter((c) => c.lead_status !== 'new').sort(byScore)
   const others = calls.filter((c) => !(c.status === 'done' && c.is_lead))
   const processing = others.some((c) => c.status !== 'done' && c.status !== 'failed')
+  // Demodatan är för tunn för en karta, så demoläget får ett påhittat kvartal ovanpå. Skarpt läge visar bara riktiga samtal.
+  const slots = tallySlots(calls.filter((c) => c.status === 'done'))
+  const timing = bestTime(isDemo() ? mergeSlots(slots, syntheticSlots()) : slots)
 
   return (
     <div className="space-y-6">
@@ -28,6 +33,8 @@ export default async function CallList() {
       <div className="mb-8">
         <PipelineMap calls={calls} />
       </div>
+
+      <BestTime data={timing} synthetic={isDemo()} />
 
       <section className="card overflow-hidden">
         <div className="flex items-baseline justify-between px-6 pt-5 pb-3">

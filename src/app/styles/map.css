@@ -1,0 +1,173 @@
+/* map: Sverigekartan på prospekteringssidan, kunder i guld och liknande bolag i cyan */
+
+.semap-svg {
+  overflow: visible;
+}
+
+/* Gradnätet: svaga linjer som tonar ut mot kanterna. */
+.semap-grid line {
+  stroke: #fff;
+  stroke-opacity: 0.045;
+  stroke-width: 0.6;
+  stroke-dasharray: 1 4;
+}
+.semap-grid text {
+  fill: #fff;
+  fill-opacity: 0.22;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+}
+
+.semap-coast {
+  fill: none;
+  stroke: #e9d8a6;
+  stroke-opacity: 0.38;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.semap-area circle {
+  fill: rgb(233 216 166 / 0.03);
+  stroke: #e9d8a6;
+  stroke-opacity: 0.3;
+  stroke-width: 0.7;
+  stroke-dasharray: 2 3;
+}
+.semap-area text {
+  fill: #e9d8a6;
+  fill-opacity: 0.55;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.semap-landmark circle {
+  fill: #fff;
+  fill-opacity: 0.35;
+}
+.semap-landmark text {
+  fill: #fff;
+  fill-opacity: 0.3;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Punkterna: kärna, glöd och en långsam puls. */
+.semap-pt {
+  outline: none;
+  cursor: default;
+}
+.semap-dot {
+  fill: var(--c);
+  stroke: #fff;
+  stroke-opacity: 0.6;
+  stroke-width: 0.5;
+  filter: drop-shadow(0 0 3px var(--c));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s;
+}
+.semap-halo {
+  pointer-events: none;
+}
+.semap-pulse {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 0.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: semap-pulse 3.6s ease-out infinite;
+  animation-delay: var(--d, 0s);
+  pointer-events: none;
+}
+@keyframes semap-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+.semap-count {
+  fill: #06070a;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 7.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.semap-pt:hover .semap-dot,
+.semap-pt:focus-visible .semap-dot {
+  transform: scale(1.25);
+}
+.semap-pt:focus-visible .semap-dot {
+  stroke: #fff;
+  stroke-opacity: 1;
+  stroke-width: 1;
+}
+
+/* Rutan med ort, namn och värde: dold tills punkten får hover eller fokus (reglerna per punkt ligger i kartans <style>). */
+.semap-tip {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s, visibility 0.18s;
+}
+.semap-tip rect {
+  fill: rgb(11 12 16 / 0.94);
+  stroke: var(--c);
+  stroke-opacity: 0.45;
+  stroke-width: 0.7;
+}
+.semap-tip text {
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+.semap-tip-head {
+  fill: var(--c);
+  font-family: var(--font-mono, ui-monospace, monospace) !important;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.semap-tip-name {
+  fill: #f2f1ee;
+  font-size: 9.5px;
+}
+.semap-tip-value {
+  fill: #9b9ba4;
+  font-family: var(--font-mono, ui-monospace, monospace) !important;
+  font-size: 8.5px;
+}
+
+/* Teckenförklaringen. */
+.semap-key {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent), 0 0 12px var(--c);
+}
+.semap-key-area {
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed rgb(233 216 166 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .semap-pulse {
+    animation: none;
+  }
+  .semap-dot,
+  .semap-tip {
+    transition: none;
+  }
+}

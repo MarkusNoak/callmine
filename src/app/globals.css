@@ -7,6 +7,11 @@
 @import "./styles/profile.css";
 @import "./styles/customer.css";
 @import "./styles/share.css";
+@import "./styles/show.css";
+@import "./styles/coachviz.css";
+@import "./styles/leak.css";
+@import "./styles/map.css";
+@import "./styles/celebrate.css";
 
 /*
  * Mörk och levande: nästan svart yta med norrsken i bakgrunden, glaskort,

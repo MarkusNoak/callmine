@@ -89,7 +89,7 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
               .join(' · ')}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            {call.is_lead && <LeadStatusSelect id={call.id} value={call.lead_status} />}
+            {call.is_lead && <LeadStatusSelect id={call.id} value={call.lead_status} dealValue={call.deal_value} />}
             {a && [...new Set(a.signals.map((s) => s.type))].map((t) => <SignalTag key={t} type={t} chip />)}
             {call.crm_ref && <Pill tone="ok">Loggat i CRM</Pill>}
             {pending && <Pill tone="accent">{STATUS_LABELS[call.status]}</Pill>}

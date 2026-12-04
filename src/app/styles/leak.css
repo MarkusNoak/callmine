@@ -1,0 +1,295 @@
+/* leak: "Var pengarna läcker", sankeyflödet från samtal till affär */
+
+.lf {
+  --lf-lost: var(--color-churn);
+  --lf-risk: var(--color-miss);
+  --lf-open: var(--color-violet);
+}
+
+.lf-example {
+  border: 1px solid color-mix(in srgb, var(--color-miss) 45%, transparent);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--color-miss);
+}
+
+.lf-headline {
+  color: var(--lf-lost);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--lf-lost) 45%, transparent);
+}
+
+/* Diagrammet får rulla i sidled på smala skärmar i stället för att krympa texten till oläslig. */
+.lf-chart {
+  margin-inline: -8px;
+  overflow-x: auto;
+  padding-inline: 8px;
+}
+.lf-svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  overflow: visible;
+}
+
+/* Gradienternas färger, satta i CSS så att de följer temat. */
+.lf-stop-start {
+  stop-color: #8f93b8;
+  stop-opacity: 0.35;
+}
+.lf-stop-mid {
+  stop-color: var(--color-violet);
+  stop-opacity: 0.45;
+}
+.lf-stop-end {
+  stop-color: var(--color-gold-soft);
+  stop-opacity: 0.7;
+}
+.lf-stop-lost {
+  stop-color: var(--lf-lost);
+}
+.lf-stop-risk {
+  stop-color: var(--lf-risk);
+}
+.lf-stop-open {
+  stop-color: var(--lf-open);
+}
+
+.lf-main-glow {
+  opacity: 0.45;
+}
+
+.lf-node-bar {
+  fill: var(--color-ink);
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.35));
+}
+.lf-node-won .lf-node-bar {
+  fill: var(--color-gold-soft);
+  opacity: 1;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-gold-soft) 80%, transparent));
+}
+
+/* Etiketterna: versala mikroetiketter och siffror i monospace. */
+.lf-stage-label,
+.lf-sink-label,
+.lf-tip-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--color-muted);
+}
+.lf-stage-num {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-ink);
+}
+.lf-node-won .lf-stage-num {
+  fill: var(--color-gold-soft);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-gold-soft) 60%, transparent));
+}
+.lf-stage-meta,
+.lf-sink-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--color-faint);
+}
+.lf-sink-num {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.lf-num-lost {
+  fill: var(--lf-lost);
+}
+.lf-num-risk {
+  fill: var(--lf-risk);
+}
+.lf-num-open {
+  fill: var(--lf-open);
+}
+.lf-num-none {
+  fill: var(--color-faint);
+}
+
+.lf-sink-edge {
+  stroke-width: 1;
+  stroke-opacity: 0.5;
+}
+.lf-lost .lf-sink-edge {
+  stroke: var(--lf-lost);
+}
+.lf-risk .lf-sink-edge {
+  stroke: var(--lf-risk);
+}
+.lf-open .lf-sink-edge {
+  stroke: var(--lf-open);
+}
+
+.lf-silent path {
+  fill: none;
+  stroke: var(--color-faint);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+/* Partiklar som rinner längs banden: korta streck med rundade ändar och rörlig offset. */
+.lf-flow {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 13.5;
+  animation: lf-run 2.8s linear infinite;
+  pointer-events: none;
+}
+.lf-flow-leak {
+  animation-duration: 3.6s;
+}
+.lf-lost .lf-flow-leak {
+  stroke: color-mix(in srgb, var(--lf-lost) 70%, white);
+}
+.lf-risk .lf-flow-leak {
+  stroke: color-mix(in srgb, var(--lf-risk) 70%, white);
+}
+.lf-open .lf-flow-leak {
+  stroke: color-mix(in srgb, var(--lf-open) 70%, white);
+}
+@keyframes lf-run {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+/* Hover eller fokus på en läcka tänder den och dämpar de andra. */
+.lf-leak {
+  outline: none;
+  transition: opacity 0.25s;
+}
+.lf-band {
+  transition: filter 0.25s;
+}
+.lf-leak:is(:hover, :focus-visible) .lf-band,
+.lf:has(.lf-item[data-i="0"]:hover) .lf-leak[data-i="0"] .lf-band,
+.lf:has(.lf-item[data-i="1"]:hover) .lf-leak[data-i="1"] .lf-band,
+.lf:has(.lf-item[data-i="2"]:hover) .lf-leak[data-i="2"] .lf-band,
+.lf:has(.lf-item[data-i="3"]:hover) .lf-leak[data-i="3"] .lf-band,
+.lf:has(.lf-item[data-i="4"]:hover) .lf-leak[data-i="4"] .lf-band,
+.lf:has(.lf-item[data-i="5"]:hover) .lf-leak[data-i="5"] .lf-band,
+.lf:has(.lf-item[data-i="6"]:hover) .lf-leak[data-i="6"] .lf-band,
+.lf:has(.lf-item[data-i="7"]:hover) .lf-leak[data-i="7"] .lf-band {
+  filter: brightness(1.35) drop-shadow(0 0 14px color-mix(in srgb, var(--lf-c, var(--lf-risk)) 70%, transparent));
+}
+.lf-leak.lf-lost {
+  --lf-c: var(--lf-lost);
+}
+.lf-leak.lf-risk {
+  --lf-c: var(--lf-risk);
+}
+.lf-leak.lf-open {
+  --lf-c: var(--lf-open);
+}
+.lf-svg:has(.lf-leak:is(:hover, :focus-visible)) .lf-leak:not(:hover, :focus-visible) {
+  opacity: 0.35;
+}
+
+.lf-tip {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+}
+.lf:has([data-i="0"]:is(.lf-leak, .lf-item):is(:hover, :focus-visible)) .lf-tip[data-i="0"],
+.lf:has([data-i="1"]:is(.lf-leak, .lf-item):is(:hover, :focus-visible)) .lf-tip[data-i="1"],
+.lf:has([data-i="2"]:is(.lf-leak, .lf-item):is(:hover, :focus-visible)) .lf-tip[data-i="2"],
+.lf:has([data-i="3"]:is(.lf-leak, .lf-item):is(:hover, :focus-visible)) .lf-tip[data-i="3"],
+.lf:has([data-i="4"]:is(.lf-leak, .lf-item):is(:hover, :focus-visible)) .lf-tip[data-i="4"],
+.lf:has([data-i="5"]:is(.lf-leak, .lf-item):is(:hover, :focus-visible)) .lf-tip[data-i="5"],
+.lf:has([data-i="6"]:is(.lf-leak, .lf-item):is(:hover, :focus-visible)) .lf-tip[data-i="6"],
+.lf:has([data-i="7"]:is(.lf-leak, .lf-item):is(:hover, :focus-visible)) .lf-tip[data-i="7"] {
+  opacity: 1;
+  transform: none;
+}
+.lf-tip-box {
+  fill: color-mix(in srgb, var(--color-paper) 94%, transparent);
+  stroke-width: 1;
+}
+.lf-tip.lf-lost .lf-tip-box {
+  stroke: color-mix(in srgb, var(--lf-lost) 55%, transparent);
+}
+.lf-tip.lf-risk .lf-tip-box {
+  stroke: color-mix(in srgb, var(--lf-risk) 55%, transparent);
+}
+.lf-tip.lf-open .lf-tip-box {
+  stroke: color-mix(in srgb, var(--lf-open) 55%, transparent);
+}
+.lf-tip-text {
+  font-size: 13px;
+  fill: var(--color-ink);
+}
+
+/* Orsakerna i klartext under diagrammet. */
+.lf-item {
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  align-items: baseline;
+  gap: 12px;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  transition: background 0.2s;
+}
+.lf-item:hover,
+.lf:has(.lf-leak[data-i="0"]:is(:hover, :focus-visible)) .lf-item[data-i="0"],
+.lf:has(.lf-leak[data-i="1"]:is(:hover, :focus-visible)) .lf-item[data-i="1"],
+.lf:has(.lf-leak[data-i="2"]:is(:hover, :focus-visible)) .lf-item[data-i="2"],
+.lf:has(.lf-leak[data-i="3"]:is(:hover, :focus-visible)) .lf-item[data-i="3"],
+.lf:has(.lf-leak[data-i="4"]:is(:hover, :focus-visible)) .lf-item[data-i="4"],
+.lf:has(.lf-leak[data-i="5"]:is(:hover, :focus-visible)) .lf-item[data-i="5"],
+.lf:has(.lf-leak[data-i="6"]:is(:hover, :focus-visible)) .lf-item[data-i="6"],
+.lf:has(.lf-leak[data-i="7"]:is(:hover, :focus-visible)) .lf-item[data-i="7"] {
+  background: rgb(255 255 255 / 0.04);
+}
+.lf-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  transform: translateY(1px);
+}
+.lf-item.lf-lost .lf-swatch {
+  background: var(--lf-lost);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--lf-lost) 60%, transparent);
+}
+.lf-item.lf-risk .lf-swatch {
+  background: var(--lf-risk);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--lf-risk) 60%, transparent);
+}
+.lf-item.lf-open .lf-swatch {
+  background: var(--lf-open);
+}
+
+html[data-theme="light"] .lf-flow {
+  stroke: rgb(255 255 255 / 0.8);
+}
+html[data-theme="light"] .lf-item:hover {
+  background: rgb(0 0 0 / 0.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-flow {
+    animation: none;
+    display: none;
+  }
+  .lf-tip,
+  .lf-leak,
+  .lf-band,
+  .lf-item {
+    transition: none;
+  }
+}

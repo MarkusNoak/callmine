@@ -69,7 +69,7 @@ export const DEMO_CALLS: Call[] = [
     status: 'done',
     duration_seconds: 134,
     seller_name: 'Elin Berg',
-    customer_phone: '+46 70 123 45 67',
+    customer_phone: '+46 8 512 345 67',
     score: 82,
     is_lead: true,
     lead_status: 'new',
@@ -114,6 +114,7 @@ export const DEMO_CALLS: Call[] = [
   {
     ...base,
     id: 'demo-anna',
+    customer_phone: '+46 31 701 22 40',
     created_at: today('08:12'),
     file_name: 'Samtal Nordvik Bygg',
     status: 'done',
@@ -161,6 +162,7 @@ export const DEMO_CALLS: Call[] = [
   {
     ...base,
     id: 'demo-johan',
+    customer_phone: '+46 19 61 44 80',
     created_at: today('08:57'),
     file_name: 'Samtal Ekdala Redovisning',
     status: 'done',
@@ -195,6 +197,7 @@ export const DEMO_CALLS: Call[] = [
   {
     ...base,
     id: 'demo-sara',
+    customer_phone: '+46 40 33 81 20',
     created_at: today('09:03'),
     file_name: 'Samtal Holmtorp Fastigheter',
     status: 'done',
@@ -232,6 +235,7 @@ export const DEMO_CALLS: Call[] = [
   {
     ...base,
     id: 'demo-mikael',
+    customer_phone: '+46 18 47 26 10',
     created_at: today('14:20', 2),
     file_name: 'Samtal Strandmark Transport',
     status: 'done',
@@ -268,6 +272,7 @@ export const DEMO_CALLS: Call[] = [
   {
     ...base,
     id: 'demo-bo',
+    customer_phone: '+46 21 13 55 90',
     created_at: today('09:30'),
     file_name: 'Samtal Bergs Bil',
     status: 'done',
@@ -311,7 +316,7 @@ export const DEMO_CALLS: Call[] = [
     status: 'done',
     duration_seconds: 212,
     seller_name: 'Elin Berg',
-    customer_phone: '+46 70 123 45 67',
+    customer_phone: '+46 8 512 345 67',
     score: 38,
     is_lead: false,
     lead_status: 'new',
@@ -346,7 +351,7 @@ export const DEMO_CALLS: Call[] = [
     status: 'done',
     duration_seconds: 186,
     seller_name: 'Elin Berg',
-    customer_phone: '+46 70 123 45 67',
+    customer_phone: '+46 8 512 345 67',
     score: 71,
     is_lead: false,
     lead_status: 'won',
@@ -382,7 +387,7 @@ export const DEMO_CALLS: Call[] = [
     status: 'done',
     duration_seconds: 158,
     seller_name: 'Elin Berg',
-    customer_phone: '+46 70 123 45 67',
+    customer_phone: '+46 8 512 345 67',
     score: 63,
     is_lead: false,
     lead_status: 'new',
@@ -409,6 +414,7 @@ export const DEMO_CALLS: Call[] = [
   {
     ...base,
     id: 'demo-anna-2',
+    customer_phone: '+46 31 701 22 40',
     created_at: today('11:20', 96),
     file_name: 'Samtal Nordvik Bygg',
     status: 'done',
@@ -439,6 +445,7 @@ export const DEMO_CALLS: Call[] = [
   {
     ...base,
     id: 'demo-anna-3',
+    customer_phone: '+46 31 701 22 40',
     created_at: today('14:10', 37),
     file_name: 'Samtal Nordvik Bygg',
     status: 'done',
@@ -472,6 +479,7 @@ export const DEMO_CALLS: Call[] = [
   {
     ...base,
     id: 'demo-sara-2',
+    customer_phone: '+46 40 33 81 20',
     created_at: today('09:50', 150),
     file_name: 'Samtal Holmtorp Fastigheter',
     status: 'done',
@@ -506,6 +514,7 @@ export const DEMO_CALLS: Call[] = [
   {
     ...base,
     id: 'demo-sara-3',
+    customer_phone: '+46 40 33 81 20',
     created_at: today('16:25', 64),
     file_name: 'Samtal Holmtorp Fastigheter',
     status: 'done',

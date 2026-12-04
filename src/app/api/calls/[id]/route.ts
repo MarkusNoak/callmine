@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isDemo } from '@/lib/data'
 import { LEAD_STATUSES, type LeadStatus } from '@/types'
 
 /** Uppdaterar leadets status: återkopplingen som visar om listan gav affär. */
@@ -16,6 +17,9 @@ export async function PATCH(
   if (!LEAD_STATUSES.includes(leadStatus)) {
     return NextResponse.json({ error: 'Ogiltig status' }, { status: 400 })
   }
+
+  // Exempelläget har ingen databas: statusen gäller tills sidan laddas om.
+  if (isDemo()) return NextResponse.json({ ok: true, demo: true })
 
   const { error } = await createAdminClient()
     .from('calls')

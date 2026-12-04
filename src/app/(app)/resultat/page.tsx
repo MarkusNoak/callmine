@@ -2,12 +2,14 @@ import Link from 'next/link'
 import { connection } from 'next/server'
 import { customerOf } from '@/components/calls/lead-table'
 import { ForecastPanel } from '@/components/insights/forecast'
+import { LeakPanel } from '@/components/insights/leak-flow'
 import { Avatar } from '@/components/ui/mark'
 import { NotConfigured, PageHead } from '@/components/ui/page-head'
 import { Rolling } from '@/components/ui/rolling'
 import { SignalTag } from '@/components/ui/tag'
 import { isReady, listCalls } from '@/lib/data'
 import { forecastMonth } from '@/lib/insights/forecast'
+import { leakFlow } from '@/lib/insights/leak'
 import { formatMoney, LEAD_STATUS_LABELS } from '@/lib/utils'
 
 /** Det Callmine kostar i månaden, för avkastningen. Sätts per kund. */
@@ -31,6 +33,7 @@ export default async function Results() {
   ]
   const max = Math.max(steps[0].value, 1)
   const forecast = forecastMonth(calls)
+  const leak = leakFlow(calls)
 
   const sellers = [...new Set(leads.map((c) => c.seller_name ?? 'Ingen säljare'))]
     .map((name) => {
@@ -76,6 +79,10 @@ export default async function Results() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section className="card card-glow instr mt-6 p-6 sm:p-8">
+        <LeakPanel flow={leak} uid="leak-resultat" />
       </section>
 
       <ForecastPanel f={forecast} />

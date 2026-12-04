@@ -2,26 +2,15 @@ import Link from 'next/link'
 import { connection } from 'next/server'
 import { customerOf } from '@/components/calls/lead-table'
 import { Patterns } from '@/components/insights/patterns'
+import { SellerRadar } from '@/components/insights/seller-radar'
 import { Avatar, Mark } from '@/components/ui/mark'
 import { NotConfigured, PageHead } from '@/components/ui/page-head'
 import { Score } from '@/components/ui/score'
 import { avg, profile } from '@/lib/coach'
-import { isDemo, isReady, listCallMetrics } from '@/lib/data'
-import { DEMO_CALLS } from '@/lib/demo'
-import { findPatterns, type PatternCall } from '@/lib/insights/patterns'
-import { createAdminClient } from '@/lib/supabase/admin'
-
-/** Transkripten behövs bara här, så de läses separat och bara de fält mönstren använder. */
-async function listPatternCalls(): Promise<PatternCall[]> {
-  if (isDemo()) return DEMO_CALLS.filter((c) => c.status === 'done')
-  const { data } = await createAdminClient()
-    .from('calls')
-    .select('id, transcript, analysis, score, lead_status, seller_name')
-    .eq('status', 'done')
-    .order('created_at', { ascending: false })
-    .limit(300)
-  return (data ?? []) as PatternCall[]
-}
+import { isReady, listCallMetrics } from '@/lib/data'
+import { findPatterns } from '@/lib/insights/patterns'
+import { AXES, radar } from '@/lib/insights/radar'
+import { listPatternCalls } from '@/lib/insights/transcripts'
 
 export default async function Coach() {
   await connection()
@@ -62,8 +51,17 @@ export default async function Coach() {
     const mine = calls.filter((c) => (c.seller_name ?? 'Okänd säljare') === name)
     const p = profile(mine)
     const missed = mine.flatMap((c) => (c.analysis?.signals ?? []).filter((s) => s.type === 'missed_close'))
-    return { name, calls: mine.length, score: Math.round(avg(mine.map((c) => c.score ?? 0))), talk: p.talk, missed: missed.length, tip: mine.find((c) => c.analysis?.coaching_tip)?.analysis?.coaching_tip }
+    return {
+      name,
+      calls: mine.length,
+      score: Math.round(avg(mine.map((c) => c.score ?? 0))),
+      talk: p.talk,
+      missed: missed.length,
+      tip: mine.find((c) => c.analysis?.coaching_tip)?.analysis?.coaching_tip,
+      radar: radar(all.filter((c) => (c.seller_name ?? 'Okänd säljare') === name), patternCalls),
+    }
   })
+  const teamRadar = radar(all, patternCalls)
 
   const moments = calls
     .flatMap((c) => (c.analysis?.signals ?? []).filter((s) => s.type === 'missed_close').map((s) => ({ c, s })))
@@ -160,6 +158,39 @@ export default async function Coach() {
           </ol>
         </section>
       </div>
+
+      {sellers.length > 0 && (
+        <section className="mt-8">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="micro">Säljarens radar</p>
+              <h2 className="display mt-2 text-[28px]">Sex mått, säljare för säljare</h2>
+            </div>
+            <p className="flex items-center gap-4 font-mono text-[10px] tracking-[0.1em] text-faint uppercase">
+              <span className="flex items-center gap-2">
+                <i className="sr-key-me" aria-hidden />
+                Säljaren
+              </span>
+              <span className="flex items-center gap-2">
+                <i className="sr-key-team" aria-hidden />
+                Teamets snitt
+              </span>
+            </p>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {sellers.map((s, i) => (
+              <Link key={s.name} href={`/coach/${encodeURIComponent(s.name)}`} className="card sr-card flex flex-col items-center p-4">
+                <SellerRadar axes={s.radar} team={teamRadar} uid={`team-${i}`} name={s.name} />
+                <p className="mt-2 w-full truncate text-center text-[13.5px]">{s.name}</p>
+                <p className="font-mono text-[10px] tracking-[0.1em] text-faint uppercase">{s.calls} samtal</p>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-3 text-[12px] text-faint">
+            Medsols från toppen: {AXES.map((a) => a.label.toLowerCase()).join(', ')}. Ytterkanten är 100, där måttet är som bäst. Håll pekaren över en punkt för värdet.
+          </p>
+        </section>
+      )}
 
       {moments.length > 0 && (
         <section className="mt-8">
