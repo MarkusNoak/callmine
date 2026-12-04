@@ -34,7 +34,7 @@ export default async function Automations() {
 
       <section className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
         <div className="card card-glow relative overflow-hidden p-7">
-          <span className="pointer-events-none absolute -top-32 -left-24 size-80 rounded-full bg-[#fb7185]/15 blur-3xl" aria-hidden />
+          <span className="pointer-events-none absolute -top-32 -left-24 size-80 rounded-full bg-[#f0a07a]/12 blur-3xl" aria-hidden />
           <p className="micro relative">Värde som riskerar att tappas just nu</p>
           <Rolling text={formatMoney(atRisk)} className="display glow-text relative mt-4 text-[52px] sm:text-[72px]" />
           <p className="relative mt-3 text-[14px] text-muted">

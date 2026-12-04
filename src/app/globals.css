@@ -1109,3 +1109,14 @@ html::after {
 .group:hover .share-tile::after {
   opacity: 1;
 }
+
+/* Luckornas båge ritas fram en gång när sidan visas, inget pulserande. */
+.gap-arc {
+  animation: gap-arc 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes gap-arc {
+  from { stroke-dasharray: 0 200; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gap-arc { animation: none; }
+}
