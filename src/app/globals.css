@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "./styles/site.css";
+@import "./styles/tv.css";
+@import "./styles/mobile.css";
+@import "./styles/theme.css";
+@import "./styles/insights.css";
 
 /*
  * Mörk och levande: nästan svart yta med norrsken i bakgrunden, glaskort,
