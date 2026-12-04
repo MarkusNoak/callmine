@@ -4,24 +4,8 @@ import { customerOf } from '@/components/calls/lead-table'
 import { Avatar, Mark } from '@/components/ui/mark'
 import { NotConfigured, PageHead } from '@/components/ui/page-head'
 import { Score } from '@/components/ui/score'
+import { avg, profile } from '@/lib/coach'
 import { isReady, listCallMetrics } from '@/lib/data'
-
-type Row = Awaited<ReturnType<typeof listCallMetrics>>[number]
-
-const sellerMetrics = (c: Row) => c.voice_metrics?.speakers.find((s) => s.speaker === c.analysis?.seller_speaker)
-const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
-
-/** Snitt av säljarens mått över en grupp samtal. */
-function profile(calls: Row[]) {
-  const m = calls.map(sellerMetrics).filter((x) => x != null)
-  return {
-    n: calls.length,
-    talk: avg(m.map((x) => x.talkShare)),
-    wpm: avg(m.map((x) => x.wordsPerMinute)),
-    interruptions: avg(m.map((x) => x.interruptions)),
-    latency: avg(m.map((x) => x.avgResponseLatency)),
-  }
-}
 
 export default async function Coach() {
   await connection()
@@ -107,11 +91,16 @@ export default async function Coach() {
           <p className="micro px-6 pt-5 pb-3">Teamet</p>
           <ul>
             {sellers.map((s) => (
-              <li key={s.name} className="grid grid-cols-[1fr_auto] items-center gap-4 border-t border-line px-6 py-4 sm:grid-cols-[1fr_90px_90px_auto]">
+              <li
+                key={s.name}
+                className="group relative grid grid-cols-[1fr_auto] items-center gap-4 border-t border-line px-6 py-4 transition-colors hover:bg-white/[0.03] sm:grid-cols-[1fr_90px_90px_auto_16px]"
+              >
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar name={s.name} className="size-9 text-[11px]" />
                   <div className="min-w-0">
-                    <p className="truncate text-[14px]">{s.name}</p>
+                    <Link href={`/coach/${encodeURIComponent(s.name)}`} className="block truncate text-[14px] after:absolute after:inset-0">
+                      {s.name}
+                    </Link>
                     <p className="truncate text-[12px] text-faint">{s.tip ?? `${s.calls} samtal`}</p>
                   </div>
                 </div>
@@ -124,6 +113,9 @@ export default async function Coach() {
                   <p className="font-mono text-[9.5px] tracking-[0.1em] text-faint uppercase">Missade avslut</p>
                 </div>
                 <Score value={s.score} />
+                <span className="hidden text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ink sm:block" aria-hidden>
+                  ›
+                </span>
               </li>
             ))}
           </ul>

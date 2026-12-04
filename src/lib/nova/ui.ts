@@ -21,16 +21,22 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: stri
 /** Förhandsvisningen saknar server: där svarar motorn direkt i webbläsaren. */
 const isStatic = () => location.protocol === 'file:' || !!document.querySelector('section[data-route]')
 
+// Möjligheter som livelagret hittat sedan sidan laddades. Nova räknar med dem.
+const live: NovaLead[] = []
+
 function localLeads(): NovaLead[] {
   try {
-    return JSON.parse(document.getElementById('nova-data')?.textContent ?? '[]')
+    return [...live, ...JSON.parse(document.getElementById('nova-data')?.textContent ?? '[]')]
   } catch {
-    return []
+    return [...live]
   }
 }
 
+const SIGNAL_TYPE: Record<string, string> = { Köpsignal: 'buying_signal', Merförsäljning: 'upsell', 'Missat avslut': 'missed_close' }
+
 async function ask(question: string, history: Msg[]): Promise<NovaReply> {
-  if (!isStatic()) {
+  // Med nya möjligheter från livelagret svarar Nova här, så att de kommer med.
+  if (!isStatic() && !live.length) {
     try {
       const res = await fetch('/api/nova', {
         method: 'POST',
@@ -196,7 +202,21 @@ export function mountNova() {
     unseen = 0
     sub.textContent = 'Fråga vad som helst'
     requestAnimationFrame(() => input.focus())
-    if (!greeted) {
+    if (fresh.length) {
+      // Berätta först vad som hänt sedan sist, med det senaste överst.
+      greeted = true
+      const items = [...fresh].reverse()
+      fresh = []
+      const sum = items.reduce((t, d) => t + (Number(d.value.replace(/\D/g, '')) || 0), 0)
+      const text =
+        items.length === 1
+          ? `Sedan sist: ${items[0].signal.toLowerCase()} hos ${items[0].who}, ${items[0].value}.`
+          : `Sedan sist har ${items.length} nya signaler kommit in, värda ${sum.toLocaleString('sv-SE')} kr. Senast ${items[0].signal.toLowerCase()} hos ${items[0].who}, ${items[0].value}.`
+      history.push({ role: 'assistant', content: text })
+      bubble({ role: 'assistant', content: text }, [])
+      if (voice) speak(text)
+      setTimeout(() => void send('Hur ser pipelinen ut?'), 900)
+    } else if (!greeted) {
       greeted = true
       void send('')
     }
@@ -267,9 +287,31 @@ export function mountNova() {
   let toastTimer: ReturnType<typeof setTimeout>
   let unseen = 0
   const sub = $('[data-nova-sub] > span')
+  let fresh: { who: string; value: string; signal: string }[] = []
   const onOpportunity = (e: Event) => {
-    if (!panel.hidden) return
     const d = (e as CustomEvent<{ who: string; value: string; signal: string }>).detail
+    const [name, company] = d.who.split(', ')
+    live.unshift({
+      id: `live-${live.length + 1}`,
+      customer: name,
+      company: company ?? null,
+      seller: null,
+      value: Number(d.value.replace(/\D/g, '')) || 0,
+      score: d.signal === 'Köpsignal' ? 85 : 72,
+      signal: SIGNAL_TYPE[d.signal] ?? 'buying_signal',
+      quote: null,
+      opener: null,
+      close: null,
+      status: 'new',
+      phone: null,
+      churn: false,
+      created: new Date().toISOString(),
+    })
+    if (!panel.hidden) {
+      bubble({ role: 'assistant', content: `Ny ${d.signal.toLowerCase()} just nu: ${d.who}, ${d.value}.` }, [])
+      return
+    }
+    fresh.push(d)
     toast.innerHTML = ''
     toast.insertAdjacentHTML('beforeend', orb('nova-orb-sm'))
     toast.append(el('p', '', `${d.signal} hos ${d.who}, ${d.value}. Vill du att jag tar fram underlaget?`))
@@ -277,10 +319,7 @@ export function mountNova() {
     sub.textContent = `${unseen} ${unseen === 1 ? 'ny signal' : 'nya signaler'}`
     root.classList.add('nova-alert')
     toast.hidden = false
-    toast.onclick = () => {
-      openPanel()
-      void send('Hur ser pipelinen ut?')
-    }
+    toast.onclick = () => openPanel()
     clearTimeout(toastTimer)
     toastTimer = setTimeout(() => (toast.hidden = true), 6500)
   }
