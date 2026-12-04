@@ -1,0 +1,54 @@
+import Link from 'next/link'
+import { formatMoney, LEAD_STATUS_LABELS } from '@/lib/utils'
+import type { CallRow } from '@/types'
+import { Score } from '../ui/score'
+import { SignalTag } from '../ui/tag'
+
+export const customerOf = (c: CallRow) => c.analysis?.customer_name || c.analysis?.company || c.file_name
+
+/** Ringlistan: en rad per lead, bäst först. */
+export function LeadTable({ calls, showStatus = false }: { calls: CallRow[]; showStatus?: boolean }) {
+  return (
+    <ul>
+      {calls.map((call) => {
+        const first = call.analysis?.signals[0]?.type
+        return (
+          <li key={call.id} className="relative border-t border-line first:border-t-0 hover:bg-[#f7f8ff]">
+            <div className="grid grid-cols-[1fr_44px_72px] items-center gap-3 px-5 py-3 text-[13px] sm:grid-cols-[1fr_130px_110px_44px_72px]">
+              <div className="min-w-0">
+                <Link href={`/calls/${call.id}`} className="block truncate font-medium after:absolute after:inset-0">
+                  {customerOf(call)}
+                </Link>
+                <span className="block truncate text-xs text-muted">
+                  {[call.analysis?.customer_name && call.analysis?.company, call.seller_name]
+                    .filter(Boolean)
+                    .join(' · ') || ' '}
+                </span>
+              </div>
+              <span className="hidden sm:block">{first && <SignalTag type={first} />}</span>
+              <span className="hidden text-right tabular-nums sm:block">
+                {call.deal_value ? formatMoney(call.deal_value) : '–'}
+              </span>
+              <span className="justify-self-end">
+                <Score value={call.score} />
+              </span>
+              <span className="relative z-10 flex justify-end">
+                {showStatus && call.lead_status !== 'new' ? (
+                  <span className="text-xs text-muted">{LEAD_STATUS_LABELS[call.lead_status]}</span>
+                ) : call.customer_phone ? (
+                  <a href={`tel:${call.customer_phone.replace(/\s/g, '')}`} className="btn w-full">
+                    Ring
+                  </a>
+                ) : (
+                  <Link href={`/calls/${call.id}`} className="btn btn-ghost w-full">
+                    Öppna
+                  </Link>
+                )}
+              </span>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

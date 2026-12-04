@@ -51,6 +51,23 @@ export const AnalysisSchema = z.object({
   suggested_close: z
     .string()
     .describe('Förslag på avslut eller nästa steg. Tom sträng om inget lead.'),
+  estimated_value_sek: z
+    .number()
+    .describe(
+      'Uppskattat affärsvärde i kronor för ett års avtal om uppföljningen lyckas. Vid churnrisk: värdet som riskeras. 0 om underlag saknas.',
+    ),
+  value_basis: z
+    .string()
+    .describe('Vad uppskattningen bygger på, t.ex. antal användare och nämnt pris. Tom sträng om 0.'),
+  follow_up_email: z.object({
+    subject: z.string().describe('Ämnesrad. Tom sträng om inget lead.'),
+    body: z
+      .string()
+      .describe('Kort uppföljningsmejl i säljarens namn, utan hälsningsfras med namn på slutet. Tom sträng om inget lead.'),
+  }),
+  coaching_tip: z
+    .string()
+    .describe('Ett konkret tips till säljaren om vad som kunde ha gjorts bättre i samtalet, en till två meningar.'),
 })
 
 export type Analysis = z.infer<typeof AnalysisSchema>
@@ -70,6 +87,8 @@ Regler:
 - Ett samtal som slutade i affär utan kvarvarande möjlighet är inget lead. Ett samtal utan signaler är inget lead. Sätt då is_lead till false och en låg poäng.
 - Poängen ska spegla hur sannolikt ett uppföljande samtal ger resultat: 80+ betyder tydligt, uttalat intresse som aldrig fångades upp; 50–79 rimlig möjlighet; under 50 svagt eller osäkert.
 - Öppningsrepliken ska knyta an till något kunden faktiskt sa, så att uppringningen känns motiverad för kunden.
+- Affärsvärdet ska bygga på det som sägs i samtalet: antal användare, nämnda priser, avtalets storlek. Gissa inte fritt; saknas underlag, sätt 0.
+- Uppföljningsmejlet ska vara kort, sakligt och utgå från det kunden bad om. Lova inget som inte sades i samtalet.
 
 Skriv alla fritextfält på svenska, kort och konkret.`
 
@@ -102,7 +121,10 @@ export async function analyzeCall(
         content: `<transkript>\n${formatTranscript(turns)}\n</transkript>\n\n<samtalsmatt>\n${JSON.stringify(metrics, null, 2)}\n</samtalsmatt>`,
       },
     ],
-    output_config: { format: betaZodOutputFormat(AnalysisSchema) },
+    output_config: {
+      effort: 'high',
+      format: betaZodOutputFormat(AnalysisSchema),
+    },
   })
 
   if (response.stop_reason === 'refusal') {
@@ -116,5 +138,6 @@ export async function analyzeCall(
   return {
     ...analysis,
     score: Math.max(0, Math.min(100, Math.round(analysis.score))),
+    estimated_value_sek: Math.max(0, Math.round(analysis.estimated_value_sek)),
   }
 }

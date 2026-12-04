@@ -6,6 +6,25 @@ export function formatTime(seconds: number) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
+export function formatMoney(amount: number) {
+  return `${Math.round(amount).toLocaleString('sv-SE')} kr`
+}
+
+export function formatClock(iso: string) {
+  return new Intl.DateTimeFormat('sv-SE', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Stockholm',
+  }).format(new Date(iso))
+}
+
+/** Datumdelen i svensk tid, för att jämföra "idag" och "denna månad". */
+export function stockholmDay(iso: string | Date) {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(
+    new Date(iso),
+  )
+}
+
 export function formatDate(iso: string) {
   return new Intl.DateTimeFormat('sv-SE', {
     dateStyle: 'short',
@@ -40,7 +59,16 @@ export const SIGNAL_LABELS: Record<string, string> = {
 
 export const OUTCOME_LABELS: Record<string, string> = {
   sold: 'Affär i samtalet',
-  not_sold: 'Ingen affär',
+  not_sold: 'Ingen affär i samtalet',
   follow_up_booked: 'Uppföljning bokad',
   unclear: 'Oklart utfall',
+}
+
+/** Färg per signaltyp, som CSS-variabel. */
+export const SIGNAL_COLORS: Record<string, string> = {
+  missed_close: 'var(--color-miss)',
+  buying_signal: 'var(--color-buy)',
+  upsell: 'var(--color-up)',
+  cross_sell: 'var(--color-up)',
+  churn_risk: 'var(--color-churn)',
 }

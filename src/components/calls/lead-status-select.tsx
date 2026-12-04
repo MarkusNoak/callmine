@@ -34,12 +34,12 @@ export function LeadStatusSelect({
   }
 
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <span className="text-stone-500">Status</span>
+    <label className="flex items-center gap-2 text-[13px]">
+      <span className="text-muted">Status</span>
       <select
         value={current}
         onChange={(e) => void change(e.target.value as LeadStatus)}
-        className="rounded-md border border-stone-300 bg-white px-2 py-1"
+        className="rounded-full bg-white px-3 py-1.5 text-[13px] shadow-chip outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {LEAD_STATUSES.map((status) => (
           <option key={status} value={status}>
@@ -47,7 +47,7 @@ export function LeadStatusSelect({
           </option>
         ))}
       </select>
-      {failed && <span className="text-red-700">Kunde inte spara</span>}
+      {failed && <span className="text-bad">Kunde inte spara</span>}
     </label>
   )
 }

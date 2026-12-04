@@ -1,0 +1,76 @@
+import { connection } from 'next/server'
+import { Icon } from '@/components/ui/icons'
+import { PageHead } from '@/components/ui/page-head'
+import { Pill } from '@/components/ui/tag'
+import { CRM_PROVIDERS } from '@/lib/crm'
+import { isDemo } from '@/lib/data'
+import { TELEPHONY_PROVIDERS } from '@/lib/telephony'
+
+function Row({ name, on, soon, note }: { name: string; on: boolean; soon?: boolean; note?: string }) {
+  return (
+    <li className="flex items-center justify-between gap-3 border-t border-line py-3 text-[13px] first:border-t-0">
+      <span>
+        {name}
+        {note && <span className="block text-xs text-muted">{note}</span>}
+      </span>
+      {on ? <Pill tone="ok">Ansluten</Pill> : soon ? <Pill tone="muted">Kommer</Pill> : <Pill tone="wait">Inte ansluten</Pill>}
+    </li>
+  )
+}
+
+function Group({ icon, title, lede, children }: { icon: Parameters<typeof Icon>[0]['name']; title: string; lede: string; children: React.ReactNode }) {
+  return (
+    <section className="card p-5">
+      <div className="flex items-center gap-3">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+          <Icon name={icon} className="size-[17px]" />
+        </span>
+        <h2 className="text-[15px] font-medium">{title}</h2>
+      </div>
+      <p className="mt-2 text-[13px] text-muted">{lede}</p>
+      <ul className="mt-3">{children}</ul>
+    </section>
+  )
+}
+
+export default async function Integrations() {
+  // Kopplingarna läses vid anropet, så att nya nycklar syns utan nytt bygge.
+  await connection()
+  const demo = isDemo()
+  const env = (k: string) => demo || Boolean(process.env[k])
+  const crm = process.env.CRM_PROVIDER ?? 'hubspot'
+
+  return (
+    <div>
+      <PageHead
+        title="Integrationer"
+        lede="Appen kopplas till kundens befintliga system. Analysen och agenterna fungerar likadant oavsett vilket CRM eller vilken operatör som används."
+      />
+      <div className="grid gap-3.5 md:grid-cols-2">
+        <Group icon="phone" title="Telefoni" lede="Avslutade samtal skickas till appens webhook med en länk till inspelningen. Analysen startar direkt.">
+          {TELEPHONY_PROVIDERS.map((p) => (
+            <Row
+              key={p.id}
+              name={p.name}
+              on={p.id === 'generic' && env('TELEPHONY_WEBHOOK_SECRET')}
+              soon={!p.available}
+              note={p.id === 'generic' ? 'POST /api/telephony/webhook' : undefined}
+            />
+          ))}
+        </Group>
+        <Group icon="crm" title="CRM" lede="CRM-agenten loggar samtal och skapar affärer i kundens eget CRM.">
+          {CRM_PROVIDERS.map((p) => (
+            <Row key={p.id} name={p.name} on={p.id === crm && p.id === 'hubspot' && env('HUBSPOT_ACCESS_TOKEN')} soon={!p.available} />
+          ))}
+        </Group>
+        <Group icon="slack" title="Slack" lede="Pingen till säljaren när ett samtal blir ett lead.">
+          <Row name="Slack" on={env('SLACK_WEBHOOK_URL')} note={env('SLACK_USER_MAP') ? 'Säljare nämns med namn i Slack' : undefined} />
+        </Group>
+        <Group icon="mail" title="Mejl och kalender" lede="Mejlanalys och bokning läser säljarnas inkorgar och kalendrar.">
+          <Row name="Google Workspace" on={false} soon />
+          <Row name="Microsoft 365" on={false} soon />
+        </Group>
+      </div>
+    </div>
+  )
+}

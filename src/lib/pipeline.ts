@@ -1,4 +1,5 @@
 import 'server-only'
+import { runAgentsForCall } from '@/lib/agents/run'
 import { analyzeCall } from '@/lib/analyze'
 import { createAdminClient, RECORDINGS_BUCKET } from '@/lib/supabase/admin'
 import { transcribe } from '@/lib/transcribe'
@@ -8,7 +9,7 @@ import type { Call } from '@/types'
 const SIGNED_URL_TTL_SECONDS = 60 * 30
 
 /**
- * Kör hela kedjan för ett samtal: transkribering, samtalsmått och analys.
+ * Kör hela kedjan för ett samtal: transkribering, samtalsmått, analys och agenter.
  * Status sparas efter varje steg så att gränssnittet kan visa var det står.
  */
 export async function processCall(id: string): Promise<void> {
@@ -57,10 +58,15 @@ export async function processCall(id: string): Promise<void> {
       analysis,
       score: analysis.score,
       is_lead: analysis.is_lead,
+      deal_value: analysis.estimated_value_sek || null,
     })
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Okänt fel'
     await update({ status: 'failed', error: message })
     throw err
   }
+
+  // Agenterna körs efter att analysen är sparad. Deras fel loggas per agent.
+  const { data: done } = await supabase.from('calls').select('*').eq('id', id).single()
+  if (done) await runAgentsForCall(done as Call)
 }

@@ -109,16 +109,17 @@ export function UploadZone() {
           setDragging(false)
           void handleFiles([...e.dataTransfer.files])
         }}
-        className={`w-full rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
-          dragging
-            ? 'border-emerald-600 bg-emerald-50'
-            : 'border-stone-300 bg-white hover:border-stone-400'
+        className={`card w-full px-6 py-14 text-center transition ${
+          dragging ? 'ring-2 ring-accent' : 'hover:bg-white'
         }`}
       >
-        <span className="block text-base font-medium">
+        <span className="mx-auto mb-4 flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+        </span>
+        <span className="block text-[15px] font-medium">
           Släpp samtalsinspelningar här eller klicka för att välja
         </span>
-        <span className="mt-1 block text-sm text-stone-500">
+        <span className="mt-1 block text-sm text-muted">
           mp3, wav, m4a, mp4, ogg, webm, flac eller aac. Flera filer går bra.
         </span>
       </button>
@@ -135,20 +136,20 @@ export function UploadZone() {
       />
 
       {items.length > 0 && (
-        <ul className="mt-3 space-y-1 text-sm">
+        <ul className="card mt-3 overflow-hidden text-[13px]">
           {items.map((item) => (
             <li
               key={item.key}
-              className="flex items-baseline justify-between gap-4 rounded-md bg-white px-3 py-2"
+              className="flex items-baseline justify-between gap-4 border-t border-line px-5 py-3 first:border-t-0"
             >
               <span className="truncate">{item.name}</span>
               <span
                 className={
                   item.step === 'failed'
-                    ? 'text-red-700'
+                    ? 'text-bad'
                     : item.step === 'done'
-                      ? 'text-emerald-700'
-                      : 'text-stone-500'
+                      ? 'text-ok'
+                      : 'text-muted'
                 }
               >
                 {item.error ?? STEP_LABELS[item.step]}

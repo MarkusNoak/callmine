@@ -19,7 +19,7 @@ export async function PATCH(
 
   const { error } = await createAdminClient()
     .from('calls')
-    .update({ lead_status: leadStatus })
+    .update({ lead_status: leadStatus, lead_status_changed_at: new Date().toISOString() })
     .eq('id', id)
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })

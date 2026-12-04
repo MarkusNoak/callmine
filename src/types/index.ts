@@ -41,4 +41,29 @@ export interface Call {
   score: number | null
   is_lead: boolean
   lead_status: LeadStatus
+  source: 'upload' | 'telephony'
+  external_id: string | null
+  seller_name: string | null
+  seller_email: string | null
+  customer_phone: string | null
+  deal_value: number | null
+  lead_status_changed_at: string | null
+  crm_ref: string | null
+}
+
+/** Samtal utan de tunga fälten, för listor. */
+export type CallRow = Omit<Call, 'transcript' | 'voice_metrics'>
+
+export type AgentId = 'slack' | 'crm' | 'followup' | 'coach' | 'mail' | 'booking'
+
+export type AgentRunStatus = 'done' | 'needs_approval' | 'skipped' | 'failed'
+
+export interface AgentRun {
+  id: string
+  created_at: string
+  call_id: string | null
+  agent: AgentId
+  status: AgentRunStatus
+  summary: string
+  payload: Record<string, unknown> | null
 }

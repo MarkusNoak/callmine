@@ -1,0 +1,89 @@
+import 'server-only'
+import { AGENTS } from '@/lib/agents/registry'
+import { getAgentStates as readAgentStates } from '@/lib/agents/run'
+import { DEMO_CALLS, DEMO_RUNS } from '@/lib/demo'
+import { createAdminClient, isSupabaseConfigured } from '@/lib/supabase/admin'
+import { stockholmDay } from '@/lib/utils'
+import type { AgentId, AgentRun, Call, CallRow } from '@/types'
+
+/** Exempeldata i stället för databasen, för visning utan nycklar. */
+export const isDemo = () => process.env.DEMO_MODE === '1'
+
+export const isReady = () => isDemo() || isSupabaseConfigured()
+
+const LIST_COLUMNS =
+  'id, created_at, file_name, storage_path, status, error, language, duration_seconds, analysis, score, is_lead, lead_status, source, external_id, seller_name, seller_email, customer_phone, deal_value, lead_status_changed_at, crm_ref'
+
+export async function listCalls(): Promise<CallRow[]> {
+  if (isDemo()) return DEMO_CALLS
+  const { data, error } = await createAdminClient()
+    .from('calls')
+    .select(LIST_COLUMNS)
+    .order('created_at', { ascending: false })
+    .limit(1000)
+  if (error) throw new Error(`Kunde inte läsa samtalen: ${error.message}`)
+  return (data ?? []) as CallRow[]
+}
+
+export async function getCall(id: string): Promise<Call | null> {
+  if (isDemo()) return DEMO_CALLS.find((c) => c.id === id) ?? null
+  const { data } = await createAdminClient().from('calls').select('*').eq('id', id).maybeSingle()
+  return (data as Call | null) ?? null
+}
+
+export async function listAgentRuns(opts: { callId?: string; limit?: number } = {}): Promise<AgentRun[]> {
+  const limit = opts.limit ?? 30
+  if (isDemo()) {
+    return DEMO_RUNS.filter((r) => !opts.callId || r.call_id === opts.callId).slice(0, limit)
+  }
+  let query = createAdminClient()
+    .from('agent_runs')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (opts.callId) query = query.eq('call_id', opts.callId)
+  const { data, error } = await query
+  if (error) throw new Error(`Kunde inte läsa agenternas aktivitet: ${error.message}`)
+  return (data ?? []) as AgentRun[]
+}
+
+export async function getAgentStates(): Promise<Record<AgentId, boolean>> {
+  if (isDemo()) {
+    return Object.fromEntries(AGENTS.map((a) => [a.id, a.ready && a.defaultEnabled])) as Record<AgentId, boolean>
+  }
+  return readAgentStates()
+}
+
+export const isOpen = (c: CallRow) =>
+  c.status === 'done' && c.is_lead && (c.lead_status === 'new' || c.lead_status === 'contacted')
+
+const isRisk = (c: CallRow) => c.analysis?.signals.some((s) => s.type === 'churn_risk') ?? false
+
+/** Nyckeltalen på översikten, räknade på samtalslistan. */
+export function revenueSummary(calls: CallRow[]) {
+  const now = new Date()
+  const day = stockholmDay(now)
+  const month = day.slice(0, 7)
+  const leads = calls.filter((c) => c.status === 'done' && c.is_lead)
+  const value = (c: CallRow) => c.deal_value ?? 0
+
+  const foundToday = leads.filter((c) => stockholmDay(c.created_at) === day && !isRisk(c))
+  const open = leads.filter(isOpen)
+  const won = leads.filter(
+    (c) => c.lead_status === 'won' && stockholmDay(c.lead_status_changed_at ?? c.created_at).startsWith(month),
+  )
+  const latest = [...foundToday].sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
+
+  return {
+    foundToday: foundToday.reduce((s, c) => s + value(c), 0),
+    latest: latest ? { value: value(latest), at: latest.created_at } : null,
+    weighted: open
+      .filter((c) => !isRisk(c))
+      .reduce((s, c) => s + value(c) * ((c.score ?? 0) / 100), 0),
+    openCount: open.length,
+    toCall: leads.filter((c) => c.lead_status === 'new').length,
+    wonMonth: won.reduce((s, c) => s + value(c), 0),
+    wonCount: won.length,
+    atRisk: open.filter(isRisk).reduce((s, c) => s + value(c), 0),
+  }
+}

@@ -1,6 +1,91 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+/* Riktning A, ljus klarhet: frostat glas, svart text, en accentfärg. */
+@theme {
+  --font-sans: "Geist", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-ink: #0d0f18;
+  --color-muted: #6b7183;
+  --color-faint: #9aa0b2;
+  --color-line: rgb(13 15 24 / 0.07);
+  --color-accent: #5b6cff;
+  --color-accent-soft: #eef0ff;
+  --color-accent-ink: #3d4bdb;
+
+  --color-buy: #10b981;
+  --color-miss: #f59e0b;
+  --color-up: #6d5dfc;
+  --color-churn: #f43f5e;
+
+  --color-ok: #0e8a5f;
+  --color-ok-soft: #e5f7ef;
+  --color-wait: #a86400;
+  --color-wait-soft: #fff3df;
+  --color-bad: #c81e3a;
+  --color-bad-soft: #ffe8ec;
+
+  --shadow-card: 0 0 0 1px rgb(13 15 24 / 0.06), 0 1px 2px rgb(13 15 24 / 0.04), 0 12px 32px -16px rgb(40 50 90 / 0.18);
+  --shadow-chip: 0 0 0 1px rgb(13 15 24 / 0.07), 0 2px 6px -2px rgb(13 15 24 / 0.12);
+}
+
+@layer base {
+  html {
+    min-height: 100%;
+    color: var(--color-ink);
+    background-color: #f4f5f9;
+    background-image:
+      radial-gradient(60% 50% at 85% -10%, rgb(120 130 255 / 0.16), transparent 70%),
+      radial-gradient(50% 40% at -10% 10%, rgb(200 150 255 / 0.12), transparent 70%),
+      linear-gradient(160deg, #f7f8fb 0%, #eef1f8 45%, #f4eff8 100%);
+    background-attachment: fixed;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+  }
+}
+
+@layer components {
+  .card {
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.78);
+    box-shadow: var(--shadow-card);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: #fff;
+    background: var(--color-ink);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .btn:hover {
+    background: #262a38;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-ghost {
+    color: var(--color-ink);
+    background: #fff;
+    box-shadow: var(--shadow-chip);
+  }
+  .btn-ghost:hover {
+    background: #f7f8fb;
+  }
+  .label {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
 }
