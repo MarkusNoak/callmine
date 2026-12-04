@@ -1,0 +1,120 @@
+import 'server-only'
+import Anthropic from '@anthropic-ai/sdk'
+import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
+import { z } from 'zod'
+import type { Turn } from '@/types'
+import type { VoiceMetrics } from '@/lib/voice-metrics'
+
+const SignalSchema = z.object({
+  type: z.enum([
+    'missed_close',
+    'buying_signal',
+    'upsell',
+    'cross_sell',
+    'churn_risk',
+  ]),
+  quote: z
+    .string()
+    .describe('Ordagrant citat ur transkriptet som belägger signalen.'),
+  timestamp: z.string().describe('Tidpunkt i samtalet, formatet mm:ss.'),
+  explanation: z.string().describe('En mening om varför detta är en signal.'),
+})
+
+export const AnalysisSchema = z.object({
+  seller_speaker: z
+    .string()
+    .describe('Talar-id för säljaren eller agenten, t.ex. speaker_0.'),
+  customer_name: z.string().nullable(),
+  company: z.string().nullable(),
+  summary: z.string().describe('Två till tre meningar om samtalet.'),
+  outcome: z.enum(['sold', 'not_sold', 'follow_up_booked', 'unclear']),
+  signals: z.array(SignalSchema),
+  objections: z
+    .array(z.string())
+    .describe('Kundens invändningar, en per rad, kortfattat.'),
+  competitors: z.array(z.string()).describe('Konkurrenter som nämns vid namn.'),
+  products: z.array(z.string()).describe('Produkter eller tjänster som diskuteras.'),
+  is_lead: z
+    .boolean()
+    .describe('Sant om samtalet är värt ett uppföljande säljsamtal.'),
+  score: z
+    .number()
+    .describe(
+      'Heltal 0–100: sannolikhet att ett uppföljande samtal leder till affär eller räddar kunden.',
+    ),
+  why_lead: z
+    .string()
+    .describe('Varför detta är (eller inte är) ett lead, med hänvisning till belägg.'),
+  suggested_opener: z
+    .string()
+    .describe('Öppningsreplik för uppföljningssamtalet. Tom sträng om inget lead.'),
+  suggested_close: z
+    .string()
+    .describe('Förslag på avslut eller nästa steg. Tom sträng om inget lead.'),
+})
+
+export type Analysis = z.infer<typeof AnalysisSchema>
+
+const SYSTEM = `Du analyserar inspelade sälj- och kundtjänstsamtal åt en säljchef. Målet är att hitta affärer som missades i samtal som redan har ägt rum, så att rätt kunder blir uppringda igen.
+
+Leta efter:
+- missed_close: kunden visade tydligt intresse men säljaren bad aldrig om affären eller bokade inget nästa steg.
+- buying_signal: kunden frågar om pris, leveranstid, villkor eller hur man kommer igång, eller beskriver ett konkret behov.
+- upsell / cross_sell: kunden nämner ett behov som en större eller annan produkt löser.
+- churn_risk: kunden uttrycker missnöje, nämner uppsägning eller jämför med en konkurrent.
+
+Regler:
+- Varje signal ska beläggas med ett ordagrant citat ur transkriptet. Hittar du inget citat finns ingen signal.
+- Att kunden nämner ett ämne är inte köpintresse. Bedöm det i sammanhanget.
+- Samtalsmåtten (talandel, taltempo, svarslatens, pauser, avbrott) är svaga indikationer. Använd dem för att stärka eller försvaga en bedömning som texten redan stöder, till exempel en lång paus före ett ja eller en säljare som pratar 80 % av tiden. Dra inga slutsatser från måtten ensamma.
+- Ett samtal som slutade i affär utan kvarvarande möjlighet är inget lead. Ett samtal utan signaler är inget lead. Sätt då is_lead till false och en låg poäng.
+- Poängen ska spegla hur sannolikt ett uppföljande samtal ger resultat: 80+ betyder tydligt, uttalat intresse som aldrig fångades upp; 50–79 rimlig möjlighet; under 50 svagt eller osäkert.
+- Öppningsrepliken ska knyta an till något kunden faktiskt sa, så att uppringningen känns motiverad för kunden.
+
+Skriv alla fritextfält på svenska, kort och konkret.`
+
+const mmss = (seconds: number) => {
+  const m = Math.floor(seconds / 60)
+  const s = Math.floor(seconds % 60)
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+export function formatTranscript(turns: Turn[]) {
+  return turns.map((t) => `[${mmss(t.start)}] ${t.speaker}: ${t.text}`).join('\n')
+}
+
+export async function analyzeCall(
+  turns: Turn[],
+  metrics: VoiceMetrics,
+): Promise<Analysis> {
+  const client = new Anthropic()
+
+  const response = await client.beta.messages.parse({
+    model: 'claude-opus-5-5',
+    max_tokens: 16000,
+    // Vid en policyvägran körs samma anrop om på en reservmodell.
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    system: SYSTEM,
+    messages: [
+      {
+        role: 'user',
+        content: `<transkript>\n${formatTranscript(turns)}\n</transkript>\n\n<samtalsmatt>\n${JSON.stringify(metrics, null, 2)}\n</samtalsmatt>`,
+      },
+    ],
+    output_config: { format: betaZodOutputFormat(AnalysisSchema) },
+  })
+
+  if (response.stop_reason === 'refusal') {
+    throw new Error('Modellen avböjde att analysera samtalet')
+  }
+  if (response.stop_reason === 'max_tokens' || !response.parsed_output) {
+    throw new Error('Analysen blev ofullständig')
+  }
+
+  const analysis = response.parsed_output
+  return {
+    ...analysis,
+    score: Math.max(0, Math.min(100, Math.round(analysis.score))),
+  }
+}

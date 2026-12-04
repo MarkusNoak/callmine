@@ -1,0 +1,33 @@
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+
+/**
+ * Lösenordsskydd för hela appen (Basic Auth) tills riktig inloggning finns.
+ * Appen hanterar samtalsinspelningar och får inte ligga öppen.
+ * Utan APP_PASSWORD släpps bara lokal utveckling igenom.
+ */
+export function proxy(request: NextRequest) {
+  const password = process.env.APP_PASSWORD
+
+  if (!password) {
+    if (process.env.NODE_ENV !== 'production') return NextResponse.next()
+    return new NextResponse('APP_PASSWORD är inte satt', { status: 503 })
+  }
+
+  const header = request.headers.get('authorization') ?? ''
+  const [scheme, encoded] = header.split(' ')
+  if (scheme === 'Basic' && encoded) {
+    const decoded = atob(encoded)
+    const given = decoded.slice(decoded.indexOf(':') + 1)
+    if (given === password) return NextResponse.next()
+  }
+
+  return new NextResponse('Inloggning krävs', {
+    status: 401,
+    headers: { 'WWW-Authenticate': 'Basic realm="Callmine"' },
+  })
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+}

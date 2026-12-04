@@ -1,0 +1,48 @@
+import { NextResponse } from 'next/server'
+import { createAdminClient, RECORDINGS_BUCKET } from '@/lib/supabase/admin'
+
+const ALLOWED_EXTENSIONS = ['mp3', 'wav', 'm4a', 'mp4', 'ogg', 'webm', 'flac', 'aac']
+
+/** Skapar en samtalsrad och en signerad URL som webbläsaren laddar upp till. */
+export async function POST(request: Request) {
+  const body = (await request.json().catch(() => null)) as {
+    fileName?: unknown
+  } | null
+  const fileName = typeof body?.fileName === 'string' ? body.fileName.trim() : ''
+  const extension = fileName.split('.').pop()?.toLowerCase() ?? ''
+
+  if (!fileName || !ALLOWED_EXTENSIONS.includes(extension)) {
+    return NextResponse.json(
+      { error: `Filtypen stöds inte. Tillåtna: ${ALLOWED_EXTENSIONS.join(', ')}` },
+      { status: 400 },
+    )
+  }
+
+  const supabase = createAdminClient()
+  const id = crypto.randomUUID()
+  const storagePath = `${id}.${extension}`
+
+  const { data: signed, error: signError } = await supabase.storage
+    .from(RECORDINGS_BUCKET)
+    .createSignedUploadUrl(storagePath)
+  if (signError || !signed) {
+    return NextResponse.json(
+      { error: `Kunde inte förbereda uppladdning: ${signError?.message ?? ''}` },
+      { status: 500 },
+    )
+  }
+
+  const { error: insertError } = await supabase.from('calls').insert({
+    id,
+    file_name: fileName.slice(0, 200),
+    storage_path: storagePath,
+  })
+  if (insertError) {
+    return NextResponse.json(
+      { error: `Kunde inte spara samtalet: ${insertError.message}` },
+      { status: 500 },
+    )
+  }
+
+  return NextResponse.json({ id, path: storagePath, token: signed.token })
+}

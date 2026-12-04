@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Callmine
 
-## Getting Started
+Hittar missade affärer i samtal som redan är ringda. Ladda upp samtalsinspelningar
+och få tillbaka en rankad ringlista med motivering och föreslagen öppningsreplik.
 
-First, run the development server:
+Callmine är ett arbetsnamn.
+
+## Så fungerar det
+
+1. Webbläsaren laddar upp inspelningen direkt till en privat Supabase-bucket via en signerad URL.
+2. Servern transkriberar ljudet med talaruppdelning (ElevenLabs Scribe).
+3. Samtalsmått räknas fram ur tidsstämplarna: talandel, taltempo, svarstid, avbrott och långa pauser.
+4. Claude analyserar transkript och mått och returnerar signaler med citat, poäng 0–100, motivering och öppningsreplik.
+5. Samtal som är leads visas i ringlistan, högst poäng först. Statusen (kontaktad, affär, ingen affär) sparas per lead.
+
+Koden för stegen ligger i `src/lib/` (`transcribe.ts`, `voice-metrics.ts`, `analyze.ts`, `pipeline.ts`).
+
+## Köra lokalt
 
 ```bash
+npm install
+cp .env.local.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fyll i `.env.local` innan start. Databasen sätts upp genom att köra
+`supabase/migrations/0001_init.sql` i Supabase-projektet.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Vercel. Lägg in samma miljövariabler som i `.env.local`, inklusive `APP_PASSWORD`.
+Utan `APP_PASSWORD` svarar appen 503 i produktion.
 
-## Learn More
+## Kända begränsningar
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Ingen inloggning eller kundseparation, bara ett gemensamt lösenord. Appen är byggd för en användare i taget.
+- Personuppgifter maskas inte. Transkript och ljud lagras som de är.
+- Bearbetningen körs i ett HTTP-anrop (max 5 minuter). Mycket långa samtal eller stora batchar behöver en jobbkö.
+- Inga integrationer mot växel, dialer eller CRM. Inspelningar laddas upp manuellt.
