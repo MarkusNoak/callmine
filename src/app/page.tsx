@@ -2,7 +2,10 @@ import Link from 'next/link'
 import { connection } from 'next/server'
 import { ActivityFeed } from '@/components/agents/activity-feed'
 import { AutoRefresh } from '@/components/auto-refresh'
-import { LeadTable } from '@/components/calls/lead-table'
+import { customerOf, LeadTable } from '@/components/calls/lead-table'
+import { LiveDemo } from '@/components/live-demo'
+import { Gauge } from '@/components/overview/gauge'
+import { Score } from '@/components/ui/score'
 import { FlowLine } from '@/components/overview/flow-line'
 import { Radar } from '@/components/overview/radar'
 import { Ticker } from '@/components/overview/ticker'
@@ -10,8 +13,8 @@ import { OpportunityRoute } from '@/components/overview/opportunity-route'
 import { Avatar } from '@/components/ui/mark'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Rolling } from '@/components/ui/rolling'
-import { isOpen, isReady, listAgentRuns, listCalls, revenueSummary } from '@/lib/data'
-import { formatClock, formatMoney, STATUS_LABELS } from '@/lib/utils'
+import { isDemo, isOpen, isReady, listAgentRuns, listCalls, revenueSummary } from '@/lib/data'
+import { formatClock, formatMoney, SIGNAL_COLORS, STATUS_LABELS } from '@/lib/utils'
 
 export default async function Overview() {
   // Översikten ska alltid läsas vid anropet, aldrig förrenderas vid bygget.
@@ -20,6 +23,7 @@ export default async function Overview() {
 
   const [calls, runs] = await Promise.all([listCalls(), listAgentRuns({ limit: 6 })])
   const sum = revenueSummary(calls)
+  const demo = isDemo()
   const processing = calls.filter((c) => c.status === 'uploaded' || c.status === 'transcribing' || c.status === 'analyzing')
   const analyzed = calls.filter((c) => c.status === 'done')
   const leads = analyzed.filter((c) => c.is_lead)
@@ -37,14 +41,14 @@ export default async function Overview() {
 
   return (
     <div className="space-y-6">
-      <AutoRefresh active={processing.length > 0} />
+      {demo ? <LiveDemo /> : <AutoRefresh active seconds={8} />}
       <h1 className="sr-only">Översikt</h1>
 
       <section className="card card-glow overflow-hidden">
         <div className="grid gap-10 px-6 pt-7 pb-8 sm:px-10 sm:pt-9 lg:grid-cols-[1fr_300px] lg:items-center">
           <div>
             <div className="flex items-center gap-3">
-              <span className="flex items-center gap-2 rounded-full bg-ink px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-white uppercase">
+              <span className="flex items-center gap-2 rounded-full bg-buy/12 px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-buy uppercase shadow-[inset_0_0_0_1px_rgb(52_211_153/.35)]">
                 <span className="relative flex size-1.5">
                   <span className="absolute inset-0 animate-ping rounded-full bg-buy" />
                   <span className="relative size-1.5 rounded-full bg-buy" />
@@ -53,7 +57,16 @@ export default async function Overview() {
               </span>
               <p className="micro">Hittat i samtal idag</p>
             </div>
-            <Rolling text={formatMoney(sum.foundToday)} className="display mt-6 text-[56px] sm:text-[96px]" />
+            <div className="relative">
+              <Rolling
+                text={formatMoney(sum.foundToday)}
+                live="found"
+                value={sum.foundToday}
+                format="money"
+                className="display glow-text mt-6 text-[56px] sm:text-[96px]"
+              />
+              <span data-live-float className="pointer-events-none absolute -top-2 left-2" aria-hidden />
+            </div>
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
               <i className="h-[2px] w-12 rounded-full bg-gold shadow-[0_0_10px_rgb(201_162_58/.7)]" aria-hidden />
               <span className="text-[13px] text-muted">
@@ -74,9 +87,9 @@ export default async function Overview() {
         <div className="px-6 pt-4 pb-9 sm:px-10">
           <FlowLine
             stops={[
-              { label: 'Samtal analyserade', value: String(analyzed.length), note: `${processing.length} pågår` },
-              { label: 'Möjligheter', value: String(leads.length), note: `${open.length} att ringa` },
-              { label: 'Öppen pipeline', value: formatMoney(pipeline), note: `${formatMoney(sum.weighted)} viktat` },
+              { label: 'Samtal analyserade', value: String(analyzed.length), live: 'analyzed', raw: analyzed.length, format: 'int', note: 'Telefoni och uppladdning' },
+              { label: 'Möjligheter', value: String(leads.length), live: 'opps', raw: leads.length, format: 'int', note: 'Leads med affärsvärde' },
+              { label: 'Öppen pipeline', value: formatMoney(pipeline), live: 'pipeline', raw: pipeline, format: 'money', note: 'Värdet i öppna leads' },
             ]}
           />
         </div>
@@ -87,33 +100,97 @@ export default async function Overview() {
 
       <div className="grid gap-6 md:grid-cols-3">
         <section className="card p-6">
-          <p className="micro">Fördelat till säljare</p>
-          <ul className="mt-4 space-y-3">
-            {sellers.slice(0, 4).map((s) => (
-              <li key={s.name} className="flex items-center gap-3 text-[13.5px]">
-                <Avatar name={s.name} />
-                <span className="flex-1 truncate">{s.name}</span>
-                <span className="font-mono text-xs text-muted tabular-nums">{s.count} st</span>
-                <span className="w-24 text-right tabular-nums">{formatMoney(s.value)}</span>
+          <div className="flex items-center justify-between">
+            <p className="micro">Fördelat till säljare</p>
+            <span className="font-mono text-[10.5px] text-faint">Öppet värde</span>
+          </div>
+          <ul className="mt-5 space-y-5">
+            {sellers.slice(0, 4).map((s, i) => (
+              <li key={s.name} data-live-seller>
+                <div className="flex items-center gap-3 text-[13.5px]">
+                  <Avatar name={s.name} className={`size-7 text-[10.5px] ${i === 0 ? 'bg-gold-soft text-paper' : ''}`} />
+                  <span className="flex-1 truncate">{s.name}</span>
+                  <span data-live-seller-count className="font-mono text-[11px] text-faint">
+                    {s.count} leads
+                  </span>
+                  <Rolling
+                    text={formatMoney(s.value)}
+                    value={s.value}
+                    format="money"
+                    hook="live-seller-value"
+                    delay={0.3 + i * 0.1}
+                    className="text-[14px]"
+                  />
+                </div>
+                <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
+                  <i
+                    data-live-seller-bar
+                    className="block h-full rounded-full bg-gradient-to-r from-violet/70 to-gold-soft shadow-[0_0_12px_rgb(233_216_166/.5)] transition-[width] duration-1000"
+                    style={{ width: `${(s.value / Math.max(...sellers.map((x) => x.value), 1)) * 100}%` }}
+                  />
+                </div>
               </li>
             ))}
             {sellers.length === 0 && <li className="text-sm text-muted">Inga öppna leads.</li>}
           </ul>
         </section>
-        <section className="card p-6">
-          <p className="micro">Att ringa</p>
-          <Rolling text={String(sum.toCall)} delay={0.3} className="display mt-3 text-[48px]" />
-          <p className="mt-2 text-[13px] text-muted">Bäst först i ringlistan</p>
+
+        <section className="card flex flex-col p-6">
+          <div className="flex items-center justify-between">
+            <p className="micro">Att ringa</p>
+            <span className="font-mono text-[10.5px] text-faint">Bäst först</span>
+          </div>
+          <div className="mt-4 flex items-end justify-between gap-4">
+            <Rolling text={String(sum.toCall)} live="toCall" value={sum.toCall} format="int" delay={0.3} className="display glow-text text-[56px]" />
+            {/* Kön som staplar: höjden är poängen, färgen är signalen. */}
+            <div className="flex h-14 items-end gap-1.5" aria-hidden>
+              {open.slice(0, 8).map((c, i) => (
+                <i
+                  key={c.id}
+                  className="rise block w-2.5 rounded-full"
+                  style={
+                    {
+                      height: `${Math.max(18, c.score ?? 0)}%`,
+                      background: SIGNAL_COLORS[c.analysis?.signals[0]?.type ?? ''] ?? 'var(--color-faint)',
+                      boxShadow: i === 0 ? '0 0 14px currentColor' : undefined,
+                      opacity: i === 0 ? 1 : 0.55,
+                      '--delay': `${0.3 + i * 0.06}s`,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </div>
+          </div>
+          {open[0] && (
+            <Link
+              href={`/calls/${open[0].id}`}
+              className="mt-auto flex items-center gap-3 rounded-2xl bg-white/[0.04] px-3 py-2.5 shadow-[var(--shadow-chip)] transition-colors hover:bg-white/[0.08]"
+              style={{ marginTop: 20 }}
+            >
+              <span className="font-mono text-[10px] tracking-[0.12em] text-faint uppercase">Nästa</span>
+              <span className="flex-1 truncate text-[13.5px]">{customerOf(open[0])}</span>
+              <Score value={open[0].score} />
+            </Link>
+          )}
         </section>
+
         <section className="card p-6">
           <div className="flex items-center justify-between">
             <p className="micro">Vunnet denna månad</p>
             <span className="tag">{sum.wonCount} vunna</span>
           </div>
-          <Rolling text={formatMoney(sum.wonMonth)} delay={0.4} className="display mt-3 text-[48px]" />
-          <p className="mt-2 text-[13px] text-muted">
-            {sum.atRisk > 0 ? `${formatMoney(sum.atRisk)} hos kunder som kan lämna` : 'Inga affärer i riskzon'}
-          </p>
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <Rolling text={formatMoney(sum.wonMonth)} value={sum.wonMonth} format="money" delay={0.4} className="display glow-text text-[44px]" />
+            <Gauge part={sum.wonMonth} whole={sum.wonMonth + pipeline} />
+          </div>
+          <div className="mt-5 flex items-center gap-2 rounded-2xl bg-churn/[0.08] px-3 py-2.5 text-[12.5px] shadow-[inset_0_0_0_1px_rgb(251_113_133/.2)]">
+            <span className="relative flex size-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-churn/60" />
+              <span className="relative size-2 rounded-full bg-churn" />
+            </span>
+            <span className="text-churn">{formatMoney(sum.atRisk)}</span>
+            <span className="text-muted">hos kunder som kan lämna</span>
+          </div>
         </section>
       </div>
 
@@ -184,7 +261,7 @@ export default async function Overview() {
               Alla agenter
             </Link>
           </div>
-          <ActivityFeed runs={runs} empty="Agenterna har inte gjort något än." />
+          <ActivityFeed runs={runs} empty="Agenterna har inte gjort något än." live />
         </section>
       </div>
     </div>

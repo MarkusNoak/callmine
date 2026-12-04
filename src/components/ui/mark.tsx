@@ -2,16 +2,16 @@
 export function Mark({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="10" fill="#0b0b0c" />
+      <rect width="32" height="32" rx="10" fill="#f2f1ee" />
       <path
         d="M7 18.5h3l2.2-5 3.3 9 3.1-11 2.4 7H25"
         fill="none"
-        stroke="#fff"
+        stroke="#06070a"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="25" cy="18.5" r="1.6" fill="#c9a23a" />
+      <circle cx="25" cy="18.5" r="1.6" fill="#d4a63a" />
     </svg>
   )
 }

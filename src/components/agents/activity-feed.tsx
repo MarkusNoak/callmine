@@ -12,10 +12,10 @@ const STATUS = {
   skipped: <Pill tone="muted">Hoppade över</Pill>,
 }
 
-export function ActivityFeed({ runs, empty }: { runs: AgentRun[]; empty: string }) {
+export function ActivityFeed({ runs, empty, live = false }: { runs: AgentRun[]; empty: string; live?: boolean }) {
   if (runs.length === 0) return <p className="py-4 text-sm text-muted">{empty}</p>
   return (
-    <ol>
+    <ol data-live-feed={live || undefined}>
       {runs.map((run) => {
         const agent = agentById(run.agent)
         return (
@@ -25,10 +25,10 @@ export function ActivityFeed({ runs, empty }: { runs: AgentRun[]; empty: string 
             </span>
             <div className="min-w-0 text-[13px]">
               <div className="flex items-baseline gap-2">
-                <span>{agent?.name ?? run.agent}</span>
-                <span className="font-mono text-[11px] text-faint">{formatClock(run.created_at)}</span>
+                <span data-agent-name>{agent?.name ?? run.agent}</span>
+                <span data-agent-time className="font-mono text-[11px] text-faint">{formatClock(run.created_at)}</span>
               </div>
-              <p className="mt-0.5 leading-snug text-muted">
+              <p data-agent-summary className="mt-0.5 leading-snug text-muted">
                 {run.call_id ? (
                   <Link href={`/calls/${run.call_id}`} className="hover:text-ink">
                     {run.summary}

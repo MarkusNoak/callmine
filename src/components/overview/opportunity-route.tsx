@@ -72,7 +72,7 @@ export function OpportunityRoute({ call, others }: { call: CallRow; others: Targ
           </ul>
           <div className="mt-5 flex flex-wrap items-center gap-1.5">
             {signals.map((t) => (
-              <span key={t} className="tag bg-white text-ink">
+              <span key={t} className="tag bg-white/90 text-paper">
                 {SIGNAL_LABELS[t] ?? t}
               </span>
             ))}
@@ -110,7 +110,7 @@ export function OpportunityRoute({ call, others }: { call: CallRow; others: Targ
             <li
               key={t.name}
               className={`rise flex h-[72px] items-center gap-3 rounded-2xl px-4 ${
-                i === 0 ? 'bg-white text-ink shadow-[0_0_40px_-8px_rgb(233_216_166/.55)]' : 'glass text-white/45'
+                i === 0 ? 'glass-lit text-white' : 'glass text-white/45'
               }`}
               style={{ '--delay': `${0.5 + i * 0.12}s` } as React.CSSProperties}
             >
@@ -121,16 +121,16 @@ export function OpportunityRoute({ call, others }: { call: CallRow; others: Targ
                   </svg>
                 </span>
               ) : (
-                <Avatar name={t.name} className={`size-8 text-[11px] ${i === 0 ? '' : 'bg-white/10 text-white/60'}`} />
+                <Avatar name={t.name} className={`size-8 text-[11px] ${i === 0 ? 'bg-gold-soft text-paper' : 'bg-white/10 text-white/60'}`} />
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-[14px]">{t.name}</span>
-                  <span className={`text-[11px] ${i === 0 ? 'text-muted' : 'text-white/35'}`}>{t.note}</span>
+                  <span className={`text-[11px] ${i === 0 ? 'text-white/60' : 'text-white/35'}`}>{t.note}</span>
                 </div>
                 <div className="mt-1 flex gap-1">
                   {t.tags.map((tag) => (
-                    <span key={tag} className={i === 0 ? 'tag px-2 py-px text-[10.5px]' : 'text-[11px] text-white/35'}>
+                    <span key={tag} className={i === 0 ? 'tag bg-white/90 px-2 py-px text-[10.5px] text-paper' : 'text-[11px] text-white/35'}>
                       {tag}
                     </span>
                   ))}

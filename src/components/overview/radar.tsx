@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import type { CallRow } from '@/types'
-import { customerOf } from '../calls/lead-table'
 import { Mark } from '../ui/mark'
 
 const SIZE = 300
@@ -28,13 +27,13 @@ export function Radar({ leads }: { leads: CallRow[] }) {
             cy={C}
             r={r}
             fill="none"
-            stroke="#0b0b0c"
+            stroke="#fff"
             strokeOpacity={i === RINGS.length - 1 ? 0.16 : 0.07}
             strokeDasharray={i === 1 ? '2 5' : undefined}
           />
         ))}
-        <line x1={C} y1={C - 150} x2={C} y2={C + 150} stroke="#0b0b0c" strokeOpacity=".05" />
-        <line x1={C - 150} y1={C} x2={C + 150} y2={C} stroke="#0b0b0c" strokeOpacity=".05" />
+        <line x1={C} y1={C - 150} x2={C} y2={C + 150} stroke="#fff" strokeOpacity=".05" />
+        <line x1={C - 150} y1={C} x2={C + 150} y2={C} stroke="#fff" strokeOpacity=".05" />
         <g className="spin-slow" style={{ transformOrigin: 'center', transformBox: 'fill-box' }}>
           {Array.from({ length: 90 }, (_, i) => {
             const a = (i * 4 * Math.PI) / 180
@@ -48,7 +47,7 @@ export function Radar({ leads }: { leads: CallRow[] }) {
                 y1={C + Math.sin(a) * r1}
                 x2={C + Math.cos(a) * r2}
                 y2={C + Math.sin(a) * r2}
-                stroke="#0b0b0c"
+                stroke="#fff"
                 strokeOpacity={long ? 0.35 : 0.14}
               />
             )
@@ -76,25 +75,22 @@ export function Radar({ leads }: { leads: CallRow[] }) {
         <Link
           key={c.id}
           href={`/calls/${c.id}`}
-          title={`${customerOf(c)} · ${c.score}`}
+          title={`Lead med poäng ${c.score}`}
+          aria-label={`Öppna lead med poäng ${c.score}`}
           className="group absolute -translate-x-1/2 -translate-y-1/2"
           style={{ left: `${(x / SIZE) * 100}%`, top: `${(y / SIZE) * 100}%` }}
         >
-          <span className="ping-ring absolute inset-[-6px] rounded-full border border-ink/30" style={{ animationDelay: `${i * 0.4}s` }} />
-          <span className="block size-2.5 rounded-full bg-ink ring-4 ring-white transition-transform group-hover:scale-150" />
-          {i === 0 && (
-            <span className={`absolute top-1/2 -translate-y-1/2 rounded-full bg-ink px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-white ${x > C ? 'right-4' : 'left-4'}`}
-            >
-              {customerOf(c)} · {c.score}
-            </span>
-          )}
+          <span className="ping-ring absolute inset-[-6px] rounded-full border border-gold/50" style={{ animationDelay: `${i * 0.4}s` }} />
+          <span className="block size-2.5 rounded-full bg-gold-soft shadow-[0_0_12px_2px_rgb(233_216_166/.6)] transition-transform group-hover:scale-150" />
         </Link>
       ))}
 
+      <div data-live-blips className="absolute inset-0" />
+
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-        <span className="ping-ring absolute inset-0 rounded-[14px] border border-ink/40" />
-        <span className="ping-ring absolute inset-0 rounded-[14px] border border-ink/30" style={{ animationDelay: '1.4s' }} />
-        <span className="relative block rounded-[16px] bg-white p-1.5 shadow-[var(--shadow-card)]">
+        <span className="ping-ring absolute inset-0 rounded-[14px] border border-gold/50" />
+        <span className="ping-ring absolute inset-0 rounded-[14px] border border-gold/35" style={{ animationDelay: '1.4s' }} />
+        <span className="relative block rounded-[16px] bg-white/[0.06] p-1.5 shadow-[var(--shadow-card),0_0_40px_-4px_rgb(233_216_166/.45)]">
           <Mark className="size-10" />
         </span>
       </div>

@@ -26,7 +26,7 @@ const ys = IN.map((_, i) => i * (ROW + GAP) + ROW / 2)
 function Chip({ n, i, side }: { n: Node; i: number; side: 'in' | 'out' }) {
   return (
     <li
-      className="rise flex items-center gap-3 rounded-2xl bg-white/80 px-3.5 shadow-[var(--shadow-chip)]"
+      className="rise flex items-center gap-3 rounded-2xl bg-white/[0.06] px-3.5 backdrop-blur-md shadow-[var(--shadow-chip)]"
       style={{ height: ROW, '--delay': `${(side === 'in' ? 0 : 0.6) + i * 0.08}s` } as React.CSSProperties}
     >
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-chip text-ink">
@@ -54,8 +54,8 @@ function Curves({ dir }: { dir: 'in' | 'out' }) {
           key={i}
           d={dir === 'in' ? `M0 ${y} C 55 ${y}, 45 ${MID}, 100 ${MID}` : `M0 ${MID} C 55 ${MID}, 45 ${y}, 100 ${y}`}
           fill="none"
-          stroke="#0b0b0c"
-          strokeOpacity=".35"
+          stroke="#fff"
+          strokeOpacity=".22"
           strokeWidth="1"
           vectorEffect="non-scaling-stroke"
         />
@@ -65,7 +65,7 @@ function Curves({ dir }: { dir: 'in' | 'out' }) {
           key={`c${i}`}
           d={dir === 'in' ? `M0 ${y} C 55 ${y}, 45 ${MID}, 100 ${MID}` : `M0 ${MID} C 55 ${MID}, 45 ${y}, 100 ${y}`}
           fill="none"
-          stroke="#c9a23a"
+          stroke="#e9d8a6"
           strokeWidth="2.5"
           pathLength={1}
           className="comet"
@@ -94,9 +94,9 @@ export function SourcesDiagram() {
         </div>
         <div className="flex flex-col items-center justify-center lg:pt-7" style={{ minHeight: H }}>
           <span className="relative">
-            <span className="ping-ring absolute inset-0 rounded-[22px] border border-ink/25" />
-            <span className="ping-ring absolute inset-0 rounded-[22px] border border-ink/20" style={{ animationDelay: '1.4s' }} />
-            <span className="relative block rounded-[22px] bg-white/80 p-3 shadow-[var(--shadow-card)]">
+            <span className="ping-ring absolute inset-0 rounded-[22px] border border-gold/40" />
+            <span className="ping-ring absolute inset-0 rounded-[22px] border border-gold/30" style={{ animationDelay: '1.4s' }} />
+            <span className="relative block rounded-[22px] bg-white/[0.06] p-3 shadow-[var(--shadow-card),0_0_50px_-6px_rgb(233_216_166/.35)]">
               <Mark className="size-12" />
             </span>
           </span>

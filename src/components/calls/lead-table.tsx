@@ -14,7 +14,7 @@ export function LeadTable({ calls, showStatus = false }: { calls: CallRow[]; sho
       {calls.map((call) => {
         const first = call.analysis?.signals[0]?.type
         return (
-          <li key={call.id} className="relative border-t border-line transition-colors hover:bg-[#fafaf8]">
+          <li key={call.id} className="relative border-t border-line transition-colors hover:bg-white/[0.03]">
             <div className="grid grid-cols-[1fr_48px_72px] items-center gap-3 px-6 py-3.5 text-[13.5px] sm:grid-cols-[1fr_130px_110px_48px_72px]">
               <div className="flex min-w-0 items-center gap-3">
                 <Avatar name={customerOf(call)} className="hidden size-8 text-[11px] sm:inline-flex" />

@@ -110,7 +110,7 @@ export function UploadZone() {
           void handleFiles([...e.dataTransfer.files])
         }}
         className={`card w-full px-6 py-14 text-center transition ${
-          dragging ? 'ring-2 ring-accent' : 'hover:bg-white'
+          dragging ? 'ring-2 ring-accent' : 'hover:bg-white/[0.04]'
         }`}
       >
         <span className="mx-auto mb-4 flex size-11 items-center justify-center rounded-full bg-chip text-ink">

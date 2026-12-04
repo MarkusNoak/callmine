@@ -21,8 +21,29 @@ const H = 200
 const PAD = 14
 
 /**
- * Chansen till affär genom samtalet. Kurvan börjar lågt, rör sig vid varje
- * signal och landar på samtalets poäng. Under kurvan syns vem som pratade.
+ * Hur chansen rör sig signal för signal. Startar lågt, varje signal flyttar
+ * den med sin vikt och sista signalen landar på samtalets poäng.
+ */
+export function curvePoints(signals: Analysis['signals'], score: number) {
+  const base = Math.min(20, score)
+  const ordered = signals.map((s, i) => ({ ...s, n: i + 1, t: toSeconds(s.timestamp) })).sort((a, b) => a.t - b.t)
+  let cum = 0
+  const cums = ordered.map((s) => (cum += WEIGHT[s.type] ?? 1))
+  const valueAt = (c: number) => (cum > 0 ? base + ((score - base) * c) / cum : score)
+  let prev = base
+  const points = ordered.map((s, i) => {
+    const v = Math.round(Math.max(2, Math.min(98, valueAt(cums[i]))))
+    const delta = v - prev
+    prev = v
+    return { ...s, v, delta }
+  })
+  return { base, points }
+}
+
+/**
+ * Chansen till affär genom samtalet. Varje numrerad prick är något kunden
+ * sa; etiketten visar hur mycket det flyttade chansen. Under kurvan syns vem
+ * som pratade.
  */
 export function CallTimeline({
   turns,
@@ -39,14 +60,7 @@ export function CallTimeline({
 }) {
   const total = Math.max(duration, ...turns.map((t) => t.end), 1)
   const pct = (s: number) => Math.min(100, (s / total) * 100)
-  const base = Math.min(20, score)
-
-  const ordered = signals.map((s, i) => ({ ...s, n: i + 1, t: toSeconds(s.timestamp) })).sort((a, b) => a.t - b.t)
-  let cum = 0
-  const cums = ordered.map((s) => (cum += WEIGHT[s.type] ?? 1))
-  const final = cum
-  const valueAt = (c: number) => (final > 0 ? base + ((score - base) * c) / final : score)
-  const points = ordered.map((s, i) => ({ ...s, v: Math.max(2, Math.min(98, valueAt(cums[i]))) }))
+  const { base, points } = curvePoints(signals, score)
 
   const x = (sec: number) => (pct(sec) / 100) * W
   const y = (v: number) => PAD + (1 - v / 100) * (H - PAD * 2)
@@ -63,8 +77,8 @@ export function CallTimeline({
   const area = `${d} L${W} ${H} L0 ${H} Z`
 
   return (
-    <div>
-      <div className="relative">
+    <div className="pr-10">
+      <div className="relative my-8">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="draw block h-[200px] w-full" aria-hidden>
           <defs>
             <linearGradient id="curve-line" x1="0" x2="1">
@@ -90,8 +104,21 @@ export function CallTimeline({
           />
           <path d={d} fill="none" stroke="#fff" strokeWidth="3" pathLength={1} className="comet" style={{ filter: 'drop-shadow(0 0 6px #fff)' }} />
         </svg>
-        <span className="absolute top-0 right-0 font-mono text-[10.5px] text-white/35">100</span>
-        <span className="absolute right-0 bottom-0 font-mono text-[10.5px] text-white/35">0</span>
+        {[0, 25, 50, 75, 100].map((g) => (
+          <span
+            key={g}
+            className="absolute -right-1 translate-x-full -translate-y-1/2 pl-2 font-mono text-[10px] text-white/35"
+            style={{ top: `${(y(g) / H) * 100}%` }}
+          >
+            {g} %
+          </span>
+        ))}
+        <span
+          className="absolute left-0 -translate-y-[calc(100%+8px)] rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10.5px] text-white/70"
+          style={{ top: `${(y(base) / H) * 100}%` }}
+        >
+          Start {base} %
+        </span>
         {points.map((p) => (
           <span
             key={p.n}
@@ -105,14 +132,28 @@ export function CallTimeline({
             >
               {p.n}
             </span>
+            {/* Vad som hände här, och hur mycket chansen flyttades. Varannan etikett under, så de inte krockar. */}
+            <span
+              className={`absolute left-1/2 -translate-x-1/2 rounded-full bg-[#0b0c10]/90 px-2 py-0.5 font-mono text-[10.5px] whitespace-nowrap shadow-[inset_0_0_0_1px_rgb(255_255_255/.12)] backdrop-blur ${
+                p.n % 2 ? 'bottom-[calc(100%+6px)]' : 'top-[calc(100%+6px)]'
+              }`}
+            >
+              <span style={{ color: SIGNAL_COLORS[p.type] }}>{SIGNAL_LABELS[p.type] ?? p.type}</span>
+              <span className={p.delta >= 0 ? 'text-ok' : 'text-bad'}>
+                {' '}
+                {p.delta >= 0 ? '+' : '−'}
+                {Math.abs(p.delta)}
+              </span>
+              <span className="text-white/40"> → {p.v} %</span>
+            </span>
           </span>
         ))}
       </div>
 
       <div className="mt-4 space-y-1.5">
         {[true, false].map((isSeller) => (
-          <div key={String(isSeller)} className="grid grid-cols-[56px_1fr] items-center gap-3">
-            <span className="text-[11px] text-white/50">{isSeller ? 'Säljare' : 'Kund'}</span>
+          <div key={String(isSeller)} className="grid grid-cols-[64px_1fr] items-center gap-3">
+            <span className="flex items-center gap-1.5 text-[11px] text-white/50"><i className={`size-1.5 rounded-full ${isSeller ? 'bg-white' : 'bg-[#b9b4ff]'}`} />{isSeller ? 'Säljare' : 'Kund'}</span>
             <div className="relative h-[5px] rounded-full bg-white/8">
               {turns
                 .filter((t) => (t.speaker === seller) === isSeller)
@@ -127,7 +168,7 @@ export function CallTimeline({
           </div>
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-[56px_1fr] gap-3 font-mono text-[10.5px] text-white/35">
+      <div className="mt-2 grid grid-cols-[64px_1fr] gap-3 font-mono text-[10.5px] text-white/35">
         <span />
         <span className="flex justify-between">
           <span>00:00</span>

@@ -31,8 +31,12 @@ export function Ticker({ calls }: { calls: CallRow[] }) {
   return (
     <div className="relative overflow-hidden border-t border-line py-3 font-mono text-[11px] tracking-[0.04em] uppercase [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
       <div className="marquee flex w-max">
-        {row(false)}
-        {row(true)}
+        <div data-live-ticker className="flex">
+          {row(false)}
+        </div>
+        <div data-live-ticker className="flex" aria-hidden>
+          {row(true)}
+        </div>
       </div>
     </div>
   )

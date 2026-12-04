@@ -14,7 +14,7 @@ const PILL = {
   wait: 'bg-wait-soft text-wait',
   bad: 'bg-bad-soft text-bad',
   muted: 'bg-chip text-muted',
-  accent: 'bg-ink text-white',
+  accent: 'bg-ink text-paper',
 }
 
 export function Pill({ tone, children }: { tone: keyof typeof PILL; children: React.ReactNode }) {
