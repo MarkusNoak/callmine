@@ -6,7 +6,14 @@ import type { NextRequest } from 'next/server'
  * Appen hanterar samtalsinspelningar och får inte ligga öppen.
  * Utan APP_PASSWORD släpps bara lokal utveckling igenom.
  */
+// Den publika sajten: landningssida, priser, demo och anropen de gör.
+const PUBLIC = ['/start', '/priser', '/demo', '/api/demo-request', '/api/checkout', '/api/stripe/']
+
 export function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname
+  if (PUBLIC.some((p) => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`))) {
+    return NextResponse.next()
+  }
   const password = process.env.APP_PASSWORD
 
   if (!password) {

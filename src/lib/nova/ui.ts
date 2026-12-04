@@ -1,5 +1,5 @@
 /**
- * Nova i gränssnittet: en lysande orb nere till höger, ⌘K öppnar. Svarar i
+ * Nova i gränssnittet: en lysande orb nere till höger, ⌘J öppnar. Svarar i
  * text och tal, tar emot röst och föreslår åtgärder som knappar. Ren DOM,
  * så att samma kod fungerar i appen och i den statiska förhandsvisningen.
  */
@@ -95,11 +95,11 @@ export function mountNova() {
         <button type="submit" class="btn">Skicka</button>
       </form>
     </section>
-    <button data-nova-open type="button" class="nova-launch" aria-label="Öppna Nova (⌘K)">
+    <button data-nova-open type="button" class="nova-launch" aria-label="Öppna Nova (⌘J)">
       ${orb()}
       <span class="nova-launch-label">
         <span class="nova-name">Nova</span>
-        <span data-nova-sub class="nova-sub"><i></i><span>Fråga vad som helst</span><kbd>⌘K</kbd></span>
+        <span data-nova-sub class="nova-sub"><i></i><span>Fråga vad som helst</span><kbd>⌘J</kbd></span>
       </span>
     </button>`
   document.body.appendChild(root)
@@ -275,7 +275,7 @@ export function mountNova() {
   }
 
   const key = (e: KeyboardEvent) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
       e.preventDefault()
       if (panel.hidden) openPanel()
       else closePanel()

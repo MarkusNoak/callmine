@@ -1,16 +1,34 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { customerOf } from '@/components/calls/lead-table'
+import { Patterns } from '@/components/insights/patterns'
 import { Avatar, Mark } from '@/components/ui/mark'
 import { NotConfigured, PageHead } from '@/components/ui/page-head'
 import { Score } from '@/components/ui/score'
 import { avg, profile } from '@/lib/coach'
-import { isReady, listCallMetrics } from '@/lib/data'
+import { isDemo, isReady, listCallMetrics } from '@/lib/data'
+import { DEMO_CALLS } from '@/lib/demo'
+import { findPatterns, type PatternCall } from '@/lib/insights/patterns'
+import { createAdminClient } from '@/lib/supabase/admin'
+
+/** Transkripten behövs bara här, så de läses separat och bara de fält mönstren använder. */
+async function listPatternCalls(): Promise<PatternCall[]> {
+  if (isDemo()) return DEMO_CALLS.filter((c) => c.status === 'done')
+  const { data } = await createAdminClient()
+    .from('calls')
+    .select('id, transcript, analysis, score, lead_status, seller_name')
+    .eq('status', 'done')
+    .order('created_at', { ascending: false })
+    .limit(300)
+  return (data ?? []) as PatternCall[]
+}
 
 export default async function Coach() {
   await connection()
   if (!isReady()) return <NotConfigured />
-  const calls = (await listCallMetrics()).filter((c) => c.analysis && c.voice_metrics)
+  const [all, patternCalls] = await Promise.all([listCallMetrics(), listPatternCalls()])
+  const calls = all.filter((c) => c.analysis && c.voice_metrics)
+  const patterns = findPatterns(patternCalls)
   const best = calls.filter((c) => c.lead_status === 'won' || (c.score ?? 0) >= 75)
   const rest = calls.filter((c) => !best.includes(c))
   const b = profile(best)
@@ -170,6 +188,8 @@ export default async function Coach() {
           </div>
         </section>
       )}
+
+      <Patterns report={patterns} />
     </div>
   )
 }

@@ -1,1 +1,334 @@
 /* theme */
+
+/*
+ * Ljust tema: varmt papper i stället för natthimmel. Tokens skrivs om under
+ * html[data-theme="light"], så följer alla Tailwind-klasser med. --color-white
+ * pekar på bläck, så att de många bg-white/x och text-white blir mörka toner
+ * på ljus yta. Några ytor (samtalskurvan, Nova, ångra-raden) förblir mörka
+ * skärmar och får de mörka värdena tillbaka.
+ */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --color-ink: #17171a;
+  --color-muted: #5d5d66;
+  --color-faint: #8b8b94;
+  --color-line: rgb(0 0 0 / 0.09);
+  --color-paper: #f6f4ef;
+  --color-chip: rgb(0 0 0 / 0.05);
+  --color-gold: #a8862f;
+  --color-gold-soft: #9a7b2f;
+  --color-violet: #5b52c9;
+  --color-white: #17171a;
+
+  --color-accent: #17171a;
+  --color-accent-soft: rgb(0 0 0 / 0.05);
+  --color-accent-ink: #17171a;
+
+  --color-buy: #0f9f6e;
+  --color-miss: #d38a06;
+  --color-up: #7c5ce6;
+  --color-churn: #e0405f;
+
+  --color-ok: #047857;
+  --color-ok-soft: rgb(16 185 129 / 0.12);
+  --color-wait: #a16207;
+  --color-wait-soft: rgb(234 179 8 / 0.14);
+  --color-bad: #be123c;
+  --color-bad-soft: rgb(244 63 94 / 0.1);
+
+  --shadow-card: inset 0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 2px rgb(40 30 10 / 0.04), 0 24px 48px -28px rgb(60 45 15 / 0.22);
+  --shadow-chip: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+
+/* Bytet av tema tonar över i stället för att slå om på en gång (klassen sätts av knappen). */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease !important;
+}
+
+/* Bakgrunden: ett blekt norrsken i pastell och ett prickrutnät i grafit. */
+html[data-theme="light"] body::after {
+  background:
+    radial-gradient(26% 30% at 22% 18%, rgb(120 190 200 / 0.32), transparent 70%),
+    radial-gradient(24% 28% at 78% 12%, rgb(170 155 235 / 0.28), transparent 70%),
+    radial-gradient(18% 20% at 55% 4%, rgb(235 200 130 / 0.3), transparent 70%),
+    radial-gradient(30% 30% at 85% 85%, rgb(190 180 240 / 0.2), transparent 70%);
+}
+html[data-theme="light"] body::before {
+  background-image: radial-gradient(rgb(0 0 0 / 0.07) 1px, transparent 1.2px);
+}
+html[data-theme="light"] ::selection {
+  background: rgb(168 134 47 / 0.25);
+}
+
+/* Kort och glas: nästan vitt papper med en hårfin kant och mjuk skugga. */
+html[data-theme="light"] .card {
+  background:
+    radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgb(168 134 47 / 0.07), transparent 45%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.66));
+}
+html[data-theme="light"] .card-glow::before {
+  background: conic-gradient(
+    from var(--angle, 0deg),
+    rgb(168 134 47 / 0.75),
+    rgb(91 82 201 / 0.25),
+    rgb(40 150 180 / 0.55),
+    rgb(0 0 0 / 0.06),
+    rgb(168 134 47 / 0.75)
+  );
+}
+html[data-theme="light"] .stage {
+  background:
+    radial-gradient(55% 70% at 10% 0%, rgb(120 190 200 / 0.3), transparent 70%),
+    radial-gradient(50% 60% at 100% 100%, rgb(170 155 235 / 0.28), transparent 70%),
+    radial-gradient(35% 45% at 70% 0%, rgb(235 200 130 / 0.3), transparent 70%),
+    rgb(255 255 255 / 0.45);
+}
+html[data-theme="light"] .glass {
+  background: rgb(255 255 255 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 18px 40px -24px rgb(60 45 15 / 0.25);
+}
+html[data-theme="light"] .glass-lit {
+  background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.85));
+  box-shadow: inset 0 0 0 1px rgb(168 134 47 / 0.55), 0 0 36px -10px rgb(168 134 47 / 0.45);
+}
+html[data-theme="light"] .glow-text {
+  filter: drop-shadow(0 0 18px rgb(168 134 47 / 0.18));
+}
+
+/* Knappar: bläck med papperstext; spökknappen är en tunn grå ruta. */
+html[data-theme="light"] .btn:hover {
+  background: #000;
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.45);
+}
+html[data-theme="light"] .btn-ghost:hover {
+  background: rgb(0 0 0 / 0.08);
+  box-shadow: var(--shadow-chip);
+}
+html[data-theme="light"] .rule::after {
+  background:
+    linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.1)) bottom / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat;
+}
+html[data-theme="light"] .moment {
+  background: #fbfaf7;
+}
+
+/* Logotypen: mörk rundel med ljus våg, så att den syns mot papperet. */
+html[data-theme="light"] svg rect[fill="#f2f1ee"] {
+  fill: #17171a;
+}
+html[data-theme="light"] svg [stroke="#06070a"] {
+  stroke: #f6f4ef;
+}
+
+/* Diagrammens vita linjer (stroke="#fff" i SVG) blir grafit. */
+html[data-theme="light"] svg [stroke="#fff"],
+html[data-theme="light"] svg [stroke="#ffffff"] {
+  stroke: #17171a;
+}
+html[data-theme="light"] svg [fill="#fff"],
+html[data-theme="light"] svg [fill="#ffffff"] {
+  fill: #17171a;
+}
+/* Ljusguld i SVG och inline-färg blir mörkare guld, annars försvinner det mot papperet. */
+html[data-theme="light"] svg [stroke="#e9d8a6"] {
+  stroke: #a8862f;
+}
+html[data-theme="light"] svg [fill="#e9d8a6"] {
+  fill: #a8862f;
+}
+html[data-theme="light"] [style*="color:#e9d8a6"],
+html[data-theme="light"] [style*="color: rgb(233, 216, 166)"],
+html[data-theme="light"] .text-\[\#e9d8a6\] {
+  color: #9a7b2f !important;
+}
+html[data-theme="light"] [style*="stroke:#e9d8a6"] {
+  stroke: #a8862f !important;
+}
+/* Poängringens låga grå och höga gröna blir mörkare. */
+html[data-theme="light"] [style*="color:#34d399"],
+html[data-theme="light"] [style*="color: rgb(52, 211, 153)"] {
+  color: #047857 !important;
+}
+html[data-theme="light"] svg [stroke="#34d399"] {
+  stroke: #10b981;
+}
+/* Fasta mörka bakgrunder i komponenterna. */
+html[data-theme="light"] .bg-\[\#0d0d10\],
+html[data-theme="light"] .bg-\[\#0b0c10\] {
+  background-color: #fbfaf7;
+}
+html[data-theme="light"] .ring-\[\#0b0c10\] {
+  --tw-ring-color: #fbfaf7;
+}
+
+/* Reglaget på agenterna: knoppen ska vara vit även i ljust tema. */
+html[data-theme="light"] [role="switch"] > .bg-white {
+  background-color: #fff;
+}
+
+/* Agentkorten och flödet: deras ytor är vita alfa-toner i mörkt tema. */
+html[data-theme="light"] .agent-icon,
+html[data-theme="light"] .agent-out {
+  background: rgb(0 0 0 / 0.04);
+}
+html[data-theme="light"] .agent-line {
+  background: rgb(0 0 0 / 0.1);
+}
+
+/* Lyssnarstaplarna, fälten och laddningsskelettet. */
+html[data-theme="light"] .listen > i {
+  background: linear-gradient(180deg, #a8862f, #5b52c9);
+}
+html[data-theme="light"] .field {
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+html[data-theme="light"] .skel {
+  background:
+    linear-gradient(100deg, transparent 30%, rgb(168 134 47 / 0.1) 50%, transparent 70%) 0 0 / 250% 100%,
+    rgb(0 0 0 / 0.05);
+}
+
+/* Stjärnkartan: mörka punkter med färgad gloria, ringar i grafit. */
+html[data-theme="light"] .starmap {
+  background: radial-gradient(closest-side, rgb(168 134 47 / 0.07), transparent 75%);
+}
+html[data-theme="light"] .starmap-ring {
+  border-color: rgb(0 0 0 / 0.09);
+}
+html[data-theme="light"] .starmap-outer::before {
+  background: repeating-conic-gradient(rgb(0 0 0 / 0.2) 0 0.4deg, transparent 0.4deg 6deg);
+}
+html[data-theme="light"] .starmap-core {
+  background: radial-gradient(circle, rgb(168 134 47 / 0.14), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgb(168 134 47 / 0.45);
+}
+html[data-theme="light"] .star-dot {
+  background: color-mix(in srgb, var(--c) 70%, black);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent),
+    0 0 calc(14px * var(--g)) color-mix(in srgb, var(--c) 60%, transparent);
+}
+html[data-theme="light"] .star-halo {
+  border-color: color-mix(in srgb, var(--c) calc(35% + var(--g) * 40%), transparent);
+}
+html[data-theme="light"] .starmap .bg-white {
+  /* Stjärnstoftet. */
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+/* Ringlägets kort är täta, i ljust blir de vitt papper. */
+html[data-theme="light"] .ring-card {
+  background:
+    radial-gradient(90% 50% at 0% 0%, color-mix(in srgb, var(--c) 12%, transparent), transparent 70%),
+    linear-gradient(180deg, #fff, #fbfaf6);
+}
+html[data-theme="light"] .ring-card[data-depth="1"] {
+  filter: brightness(0.96);
+}
+html[data-theme="light"] .ring-card[data-depth="2"] {
+  filter: brightness(0.92);
+}
+html[data-theme="light"] .ring-call {
+  box-shadow: 0 14px 30px -16px rgb(0 0 0 / 0.5);
+}
+html[data-theme="light"] .ring-call.btn-ghost {
+  box-shadow: var(--shadow-chip);
+}
+
+/*
+ * Mörka skärmar i ljust tema: samtalskurvan (.aurora), Nova, ångra-raden och
+ * morgonvyn behåller sitt mörka utseende. De mörka värdena sätts tillbaka på
+ * själva ytan, så att allt inuti ärver dem.
+ */
+html[data-theme="light"] :is(.aurora, .nova-launch, .nova-panel, .nova-toast, .undo-bar, #morning) {
+  color-scheme: dark;
+  --color-ink: #f2f1ee;
+  --color-muted: #9b9ba4;
+  --color-faint: #62636c;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-paper: #06070a;
+  --color-chip: rgb(255 255 255 / 0.07);
+  --color-gold: #e2c06b;
+  --color-gold-soft: #e9d8a6;
+  --color-violet: #b9b4ff;
+  --color-white: #fff;
+  --color-accent: #f2f1ee;
+  --color-accent-soft: rgb(255 255 255 / 0.07);
+  --color-accent-ink: #f2f1ee;
+  --color-buy: #34d399;
+  --color-miss: #fbbf24;
+  --color-up: #a78bfa;
+  --color-churn: #fb7185;
+  --color-ok: #6ee7b7;
+  --color-ok-soft: rgb(52 211 153 / 0.12);
+  --color-wait: #fcd34d;
+  --color-wait-soft: rgb(251 191 36 / 0.12);
+  --color-bad: #fda4af;
+  --color-bad-soft: rgb(251 113 133 / 0.12);
+  --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 60px -30px rgb(0 0 0 / 0.8);
+  --shadow-chip: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+/* Ytan själv blir helt mörk, annars lyser papperet igenom den halvgenomskinliga bakgrunden. */
+html[data-theme="light"] .aurora {
+  background: #0b0c11;
+  box-shadow: 0 30px 60px -34px rgb(20 15 5 / 0.55);
+}
+html[data-theme="light"] #morning {
+  background: rgb(8 8 10 / 0.94);
+}
+html[data-theme="light"] .nova-launch {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    0 18px 40px -20px rgb(0 0 0 / 0.55);
+}
+/* Inuti de mörka ytorna gäller de vita linjerna och ljusguldet som vanligt. */
+html[data-theme="light"] :is(.aurora, .nova-panel, .nova-launch, #morning) svg [stroke="#fff"],
+html[data-theme="light"] :is(.aurora, .nova-panel, .nova-launch, #morning) svg [stroke="#ffffff"] {
+  stroke: #fff;
+}
+html[data-theme="light"] :is(.aurora, .nova-panel, .nova-launch, #morning) svg [fill="#fff"] {
+  fill: #fff;
+}
+html[data-theme="light"] :is(.aurora, .nova-panel, #morning) svg [stroke="#e9d8a6"] {
+  stroke: #e9d8a6;
+}
+html[data-theme="light"] :is(.aurora, .nova-panel, #morning) :is([style*="color:#e9d8a6"], [style*="color: rgb(233, 216, 166)"], .text-\[\#e9d8a6\]) {
+  color: #e9d8a6 !important;
+}
+html[data-theme="light"] .aurora :is(.bg-\[\#0d0d10\], .bg-\[\#0b0c10\]) {
+  background-color: #0b0c10;
+}
+html[data-theme="light"] .aurora .ring-\[\#0b0c10\] {
+  --tw-ring-color: #0b0c10;
+}
+/* Kort och glas inuti en mörk yta ska också vara mörka. */
+html[data-theme="light"] .aurora .card {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.025));
+}
+html[data-theme="light"] .aurora .glass {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 20px 50px -20px rgb(0 0 0 / 0.6);
+}
+html[data-theme="light"] .aurora .glass-lit {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.08));
+  box-shadow: inset 0 0 0 1px rgb(233 216 166 / 0.55), 0 0 40px -6px rgb(233 216 166 / 0.45);
+}
+html[data-theme="light"] .aurora .btn:hover {
+  background: #fff;
+}
+
+/* Menyn: lite tätare papper bakom glaset så att flikarna läses mot bakgrunden. */
+html[data-theme="light"] body > header,
+html[data-theme="light"] header.sticky {
+  background-color: rgb(246 244 239 / 0.82);
+}

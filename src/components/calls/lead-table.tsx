@@ -16,7 +16,12 @@ export function LeadTable({ calls, showStatus = false }: { calls: CallRow[]; sho
       {calls.map((call) => {
         const first = call.analysis?.signals[0]?.type
         return (
-          <li key={call.id} className="group relative border-t border-line transition-colors hover:bg-white/[0.03]">
+          <li
+            key={call.id}
+            data-lead-row
+            data-lead-href={`/calls/${call.id}`}
+            className="group relative border-t border-line transition-colors hover:bg-white/[0.03]"
+          >
             {/* Signalens färg som en glödande kant när raden hålls över. */}
             <i
               className="absolute inset-y-2 left-0 w-[2px] rounded-full opacity-0 transition-opacity group-hover:opacity-100"

@@ -1,1 +1,363 @@
 /* mobile */
+
+/*
+ * Ringläget (/ring): korten ligger i en hög, det översta kan svepas.
+ * Höger betyder kontaktad, vänster betyder senare. På datorn blir det en
+ * telefonbred kolumn i mitten.
+ */
+.ring-deck {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+.ring-progress {
+  height: 2px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-line);
+}
+.ring-progress > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-violet), var(--color-gold-soft));
+  box-shadow: 0 0 10px var(--color-gold-soft);
+  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ring-stack {
+  position: relative;
+  /* Kortet fyller telefonens höjd men blir aldrig för litet eller för högt. */
+  height: clamp(440px, calc(100dvh - 320px), 600px);
+  margin-top: 16px;
+  /* Plats för kortens kanter som sticker fram under det översta. */
+  margin-bottom: 26px;
+}
+.ring-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border-radius: 26px;
+  /* Korten ligger på varandra, så de måste vara täta i stället för glas. */
+  background:
+    radial-gradient(90% 50% at 0% 0%, color-mix(in srgb, var(--c) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, #16171c, #0d0e12);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transform-origin: 50% 85%;
+  will-change: transform;
+  transition:
+    transform 0.55s cubic-bezier(0.2, 1.35, 0.35, 1),
+    opacity 0.3s ease,
+    filter 0.35s ease;
+}
+.ring-card.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+/* En svag färgton från den sida kortet dras mot. */
+.ring-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(52 211 153 / 0.2), transparent 55%) left / 100% 100% no-repeat;
+  opacity: clamp(0, var(--swipe, 0), 1);
+}
+.ring-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(270deg, rgb(155 155 164 / 0.18), transparent 55%);
+  opacity: clamp(0, calc(var(--swipe, 0) * -1), 1);
+}
+.ring-card[data-depth="0"] {
+  z-index: 3;
+}
+.ring-card[data-depth="1"] {
+  z-index: 2;
+  transform: translate3d(0, 14px, 0) scale(0.95);
+  filter: brightness(0.72);
+}
+.ring-card[data-depth="2"] {
+  z-index: 1;
+  transform: translate3d(0, 28px, 0) scale(0.9);
+  filter: brightness(0.5);
+}
+/* Nya kort längst bak glider upp i högen i stället för att bara dyka upp. */
+@starting-style {
+  .ring-card[data-depth="2"] {
+    opacity: 0;
+    transform: translate3d(0, 48px, 0) scale(0.85);
+  }
+}
+.ring-card[data-leave] {
+  opacity: 0;
+  transition:
+    transform 0.32s cubic-bezier(0.4, 0, 0.9, 0.7),
+    opacity 0.32s ease-in;
+}
+.ring-card[data-leave="contacted"] {
+  --swipe: 1;
+  transform: translate3d(130%, -4%, 0) rotate(16deg);
+}
+.ring-card[data-leave="later"] {
+  --swipe: -1;
+  transform: translate3d(-130%, -4%, 0) rotate(-16deg);
+}
+.ring-stamp {
+  position: absolute;
+  top: 20px;
+  z-index: 2;
+  padding: 5px 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--color-paper) 75%, transparent);
+  pointer-events: none;
+}
+.ring-stamp-yes {
+  left: 20px;
+  color: var(--color-ok);
+  transform: rotate(-10deg);
+  opacity: clamp(0, calc(var(--swipe, 0) * 1.6), 1);
+}
+.ring-stamp-no {
+  right: 20px;
+  color: var(--color-muted);
+  transform: rotate(10deg);
+  opacity: clamp(0, calc(var(--swipe, 0) * -1.6), 1);
+}
+.ring-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ring-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines, 4);
+  overflow: hidden;
+}
+.ring-quote {
+  padding: 13px 16px 14px 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+  box-shadow:
+    inset 2px 0 0 var(--c),
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 18%, transparent);
+}
+.ring-call {
+  width: 100%;
+  height: 56px;
+  gap: 10px;
+  border-radius: 18px;
+  font-size: 16px;
+  box-shadow: 0 14px 34px -14px rgb(233 216 166 / 0.55);
+}
+.ring-call.btn-ghost {
+  font-size: 14px;
+  box-shadow: var(--shadow-chip);
+}
+.ring-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ring-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  border-radius: 16px;
+  font-size: 14px;
+  color: var(--color-muted);
+  background: var(--color-chip);
+  box-shadow: var(--shadow-chip);
+  transition: transform 0.15s, color 0.2s, background 0.2s;
+}
+.ring-act svg {
+  width: 18px;
+  height: 18px;
+}
+.ring-act:hover {
+  color: var(--color-ink);
+}
+.ring-act:active {
+  transform: scale(0.97);
+}
+.ring-act:disabled {
+  opacity: 0.6;
+}
+.ring-act-yes {
+  color: var(--color-ok);
+  background: var(--color-ok-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ok) 35%, transparent);
+}
+.ring-act-yes:hover {
+  color: var(--color-ok);
+  background: color-mix(in srgb, var(--color-ok) 20%, transparent);
+}
+.ring-hint {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-faint);
+}
+.ring-empty {
+  margin-top: 18px;
+  padding: 40px 24px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-card,
+  .ring-card[data-leave] {
+    transition: opacity 0.2s;
+  }
+  .ring-progress > i {
+    transition: none;
+  }
+}
+
+/* Kortet som flyger ut får inte ge sidan en rullningslist i sidled. */
+body:has([data-ring-deck]) {
+  overflow-x: clip;
+}
+
+/* Telefonen i ringläget: menyn med flikar och Nova göms så att kortet får plats. */
+@media (max-width: 1023px) {
+  body:has([data-ring-deck]) header > nav[aria-label="Avsnitt"] {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  body:has([data-ring-deck]) .nova-launch {
+    display: none;
+  }
+  body:has([data-ring-deck]) main {
+    margin-top: 20px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .ring-stack {
+    height: clamp(430px, calc(100dvh - 270px), 600px);
+  }
+}
+
+/*
+ * Resten av appen på små skärmar. Ingen sida ska kunna rullas i sidled,
+ * och fasta paneler ska rymmas inom skärmen.
+ */
+@media (max-width: 1023px) {
+  html,
+  body {
+    /* clip i stället för hidden, så att den klistrade menyn fortsätter fungera. */
+    overflow-x: clip;
+  }
+  /* Rutnätens kolumner får krympa i stället för att trycka ut sidan. I base-lagret, så att min-w-klasser vinner. */
+  @layer base {
+    main .grid > * {
+      min-width: 0;
+    }
+    main :where(h1, h2, h3, p, blockquote, li, dd, td) {
+      overflow-wrap: break-word;
+    }
+  }
+  /* Flikraden rullar i sidled; kanterna tonas så att man ser att det finns fler. */
+  header > nav[aria-label="Avsnitt"] {
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
+    scroll-padding-inline: 16px;
+  }
+  header > nav[aria-label="Avsnitt"]::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Knapparna till höger i menyn står tätare på telefonen. */
+  header.sticky > div > div:last-child {
+    gap: 8px;
+  }
+  header .nav-ring {
+    padding-inline: 12px;
+  }
+  /* Stora tal krymper med skärmen så att beloppen ryms på en rad. */
+  main .display.text-\[96px\],
+  main .display.text-\[56px\] {
+    font-size: min(56px, 11.5vw);
+  }
+  main .display.text-\[52px\],
+  main .display.text-\[44px\],
+  main .display.text-\[40px\] {
+    font-size: min(40px, 9.5vw);
+  }
+  /* Stjärnkartans etiketter blir mindre så att de inte täcker varandra. */
+  .star-label {
+    font-size: 0.9em;
+  }
+  .star-label > span:first-child {
+    font-size: 11px;
+  }
+
+  /* Nova blir bara klotet i hörnet, och panelen fyller bredden. */
+  .nova-launch {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    padding: 5px;
+  }
+  .nova-launch-label {
+    display: none;
+  }
+  .nova-panel {
+    right: 8px;
+    left: 8px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: auto;
+    height: min(620px, calc(100dvh - 150px));
+    border-radius: 20px;
+  }
+  .nova-toast {
+    right: 12px;
+    left: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+  /* Ångra-raden får inte vara bredare än skärmen. */
+  .undo-stack {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+  }
+  .undo-bar {
+    min-width: 0;
+    width: 100%;
+  }
+  #morning {
+    padding: 32px 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  /* På de smalaste telefonerna får uppladdningen plats i flikarna i stället. */
+  header a[href="/ladda-upp"].btn {
+    display: none;
+  }
+}

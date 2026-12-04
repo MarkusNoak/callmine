@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Suspense } from 'react'
+import { ThemeToggle } from './theme-toggle'
+import { Icon } from './ui/icons'
 import { Mark } from './ui/mark'
 
 const TABS = [
@@ -62,6 +64,12 @@ export function Nav({ badge }: { badge?: React.ReactNode }) {
           {badge}
           <Link href="/integrationer" className="hidden text-[13px] text-muted transition-colors hover:text-ink xl:inline">
             Integrationer
+          </Link>
+          <ThemeToggle />
+          {/* Säljarens ringläge, för telefonen. På större skärmar räcker ringlistan. */}
+          <Link href="/ring" className="nav-ring btn lg:hidden" aria-label="Ringläge">
+            <Icon name="phone" className="size-3.5" />
+            Ring
           </Link>
           <Link href="/ladda-upp" className="btn btn-ghost">
             Ladda upp

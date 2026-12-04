@@ -2,6 +2,7 @@ import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { Nav } from '@/components/nav'
 import { Nova } from '@/components/nova'
+import { CommandPalette } from '@/components/command-palette'
 import { isDemo, listCalls } from '@/lib/data'
 import { toNovaLeads } from '@/lib/nova/data'
 
@@ -17,6 +18,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         }
       />
       <Nova />
+      <CommandPalette />
       <Suspense>
         <NovaData />
       </Suspense>

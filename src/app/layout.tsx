@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { Fx } from '@/components/fx'
 import './globals.css'
 
+const THEME_SCRIPT = `try{var t=localStorage.getItem('callmine:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`
+
 export const metadata: Metadata = {
   title: 'Callmine',
   description: 'Hitta affärerna i samtalen som redan är ringda.',
@@ -9,8 +11,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="sv" className="antialiased">
+    <html lang="sv" className="antialiased" suppressHydrationWarning>
       <head>
+        {/* Sätter sparat tema innan sidan målas, så att ljust tema inte blinkar mörkt först. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="stylesheet"

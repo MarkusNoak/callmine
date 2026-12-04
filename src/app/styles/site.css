@@ -1,1 +1,68 @@
-/* site */
+/* Den publika sajten. */
+.roi-range {
+  height: 4px;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e9d8a6 var(--p), rgb(255 255 255 / 0.1) var(--p));
+  cursor: pointer;
+}
+.roi-range::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  appearance: none;
+  border-radius: 999px;
+  background: #f4f1e8;
+  box-shadow: 0 0 0 4px rgb(233 216 166 / 0.18), 0 0 16px rgb(233 216 166 / 0.7);
+}
+.roi-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f1e8;
+  box-shadow: 0 0 0 4px rgb(233 216 166 / 0.18), 0 0 16px rgb(233 216 166 / 0.7);
+}
+
+/* Demon: nya repliker glider in, och de med en signal lyser i signalens färg. */
+.demo-transcript {
+  scrollbar-width: thin;
+  mask: linear-gradient(transparent, black 24px);
+}
+.demo-line {
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.demo-hit {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent),
+    0 0 28px -8px var(--c);
+  animation: demo-hit 1.2s ease both;
+}
+@keyframes demo-hit {
+  0% {
+    box-shadow: inset 0 0 0 1px var(--c), 0 0 60px 0 var(--c);
+  }
+}
+
+/* Kom igång: stegen som en vertikal tråd. */
+.onb-step[data-done="true"] .onb-dot {
+  background: #34d399;
+  box-shadow: 0 0 14px #34d399;
+  color: #06070a;
+}
+.demo-ring {
+  transition: stroke-dasharray 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.demo-result[data-state="waiting"] {
+  opacity: 0.45;
+}
+.demo-result[data-state="waiting"] .demo-done,
+.demo-result[data-state="done"] .demo-wait {
+  display: none;
+}
+.demo-agent {
+  transition: opacity 0.5s, translate 0.5s;
+}
+.demo-agent[data-on="false"] {
+  opacity: 0;
+  translate: 0 4px;
+}

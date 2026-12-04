@@ -14,7 +14,9 @@ import { Avatar } from '@/components/ui/mark'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Rolling } from '@/components/ui/rolling'
 import { GapList } from '@/components/automations/gap-list'
+import { ForecastLine } from '@/components/insights/forecast'
 import { detectGaps } from '@/lib/automations/gaps'
+import { forecastMonth } from '@/lib/insights/forecast'
 import { isDemo, isOpen, isReady, listAgentRuns, listCalls, revenueSummary } from '@/lib/data'
 import { formatClock, formatMoney, SIGNAL_COLORS } from '@/lib/utils'
 
@@ -204,6 +206,8 @@ export default async function Overview() {
           </div>
         </section>
       </div>
+
+      <ForecastLine f={forecastMonth(calls)} />
 
       {gaps.length > 0 && (
         <section className="card mt-5 overflow-hidden p-0">
