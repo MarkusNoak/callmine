@@ -49,6 +49,7 @@ export function AgentCard({
     <article
       className="card card-glow agent-card group relative flex flex-col overflow-hidden p-0 transition-transform duration-300 hover:-translate-y-1"
       style={{ '--accent': accent } as React.CSSProperties}
+      data-agent={agent.id}
     >
       {/* Utseendet styrs av reglagets läge i CSS, så att kortet tänds direkt när agenten slås på. */}
       <span className="agent-aura pointer-events-none absolute -top-24 -right-16 size-64 rounded-full blur-3xl" aria-hidden />

@@ -64,6 +64,9 @@ export default async function Overview() {
               </time>
               <span className="h-3.5 w-px bg-white/15" aria-hidden />
               <p className="text-muted">Hittat i samtal i dag</p>
+              <button type="button" data-morning-open className="ml-auto rounded-full px-3 py-1 text-[12px] text-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/.1)] transition-colors hover:text-ink">
+                Dagens brief
+              </button>
             </div>
             <div className="relative inline-block">
               <Rolling

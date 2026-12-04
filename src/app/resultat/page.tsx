@@ -43,7 +43,12 @@ export default async function Results() {
         eyebrow="Resultat"
         title="Kronor som annars hade gått förlorade"
         lede="Varje affär här började som en signal i ett samtal som redan var ringt. Så här mycket har Callmine gett tillbaka."
-      />
+
+      >
+        <Link href="/rapport" className="btn btn-ghost">
+          Veckorapporten
+        </Link>
+      </PageHead>
 
       <section className="card card-glow relative overflow-hidden p-8 sm:p-10">
         <div className="aurora pointer-events-none absolute inset-0 opacity-60" aria-hidden />

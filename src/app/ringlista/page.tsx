@@ -5,6 +5,7 @@ import { NotConfigured, PageHead } from '@/components/ui/page-head'
 import { Pill } from '@/components/ui/tag'
 import Link from 'next/link'
 import { isReady, listCalls } from '@/lib/data'
+import { PipelineMap } from '@/components/calls/pipeline-map'
 import { formatDate, STATUS_LABELS } from '@/lib/utils'
 
 export default async function CallList() {
@@ -23,6 +24,10 @@ export default async function CallList() {
     <div className="space-y-6">
       <AutoRefresh active={processing} />
       <PageHead eyebrow="Ringlista" title="Affärerna som redan finns i samtalen" lede="Samtalen där en affär missades, sorterade på hur sannolikt ett nytt samtal ger resultat." />
+
+      <div className="mb-8">
+        <PipelineMap calls={calls} />
+      </div>
 
       <section className="card overflow-hidden">
         <div className="flex items-baseline justify-between px-6 pt-5 pb-3">

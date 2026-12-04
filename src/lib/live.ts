@@ -7,6 +7,8 @@
  * mellanrum och talen rullar till de nya värdena från databasen.
  */
 
+import { undo } from './undo'
+
 const DIGITS = '01234567890123456789'
 
 const fmt = (n: number, format: string | undefined) =>
@@ -165,6 +167,27 @@ function addBlip(score: number) {
   })
 }
 
+/** En ny stjärna i pipelinekartan, långt ut eftersom affären är ny. */
+function addStar(score: number, value: number, color: string, label: string) {
+  document.querySelectorAll<HTMLElement>('[data-live-stars]').forEach((map) => {
+    const angle = Math.PI * 1.5 + 1.05 + Math.random() * (Math.PI * 2 - 2.1)
+    const dist = Math.min(0.95, 0.18 + (1 - score / 100) * 0.8)
+    const star = document.createElement('span')
+    star.className = 'star star-new absolute -translate-x-1/2 -translate-y-1/2'
+    star.style.left = `${50 + Math.cos(angle) * dist * 46}%`
+    star.style.top = `${50 + Math.sin(angle) * dist * 46}%`
+    star.style.setProperty('--c', color)
+    star.style.setProperty('--g', String(0.35 + (score / 100) * 0.65))
+    star.style.setProperty('--s', `${8 + Math.sqrt(value / 220000) * 22}px`)
+    star.style.setProperty('--delay', '0s')
+    star.innerHTML = '<i class="star-dot"></i><span class="star-card pointer-events-none absolute bottom-full left-1/2 mb-3 w-max -translate-x-1/2 rounded-xl px-3 py-2 text-left"><span class="block text-[13px] text-ink"></span><span class="mt-0.5 block font-mono text-[10.5px] text-muted"></span></span>'
+    const [name, meta] = star.querySelectorAll<HTMLElement>('.star-card > span')
+    name.textContent = label
+    meta.textContent = `${fmt(value, 'money')} · ${score} % · Ny`
+    map.appendChild(star)
+  })
+}
+
 /** Lägger en ny rad överst i agenternas logg genom att kopiera en befintlig rad för samma agent. */
 function pushAgentRun(agentName: string, summary: string) {
   document.querySelectorAll<HTMLElement>('[data-live-feed]').forEach((list) => {
@@ -232,12 +255,15 @@ export function startDemoFeed() {
         setTimeout(() => el.classList.remove('hit'), 1200)
       })
       addBlip(score)
+      addStar(score, value, s.color, who.split(', ')[1])
       bumpSeller(value)
       pushTicker({ at: clock(), who, what: s.label, whatColor: s.color, value: `+${fmt(value, 'money')}` })
       window.dispatchEvent(new CustomEvent('callmine:opportunity', { detail: { who, value: fmt(value, 'money'), signal: s.label } }))
       const company = who.split(', ')[1]
       setTimeout(() => pushAgentRun('CRM-agent', `Loggade samtalet i HubSpot och skapade affären ${company}, ${fmt(value, 'money')}.`), 900)
       setTimeout(() => pushAgentRun('Ping i Slack', `Pingade säljaren i Slack om ${who}.`), 1700)
+      // Var tredje möjlighet låter en automation agera, med tid att ångra.
+      if (n % 3 === 2) setTimeout(() => undo(`Offertutkast till ${company} skickas till säljaren`), 3200)
     } else {
       pushTicker({ at: clock(), who, what: 'Inget lead' })
     }

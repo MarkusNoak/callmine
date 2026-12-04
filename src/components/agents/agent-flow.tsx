@@ -22,6 +22,7 @@ const H = 560
 /**
  * Hur ett samtal rör sig genom agenterna: in från telefonin, genom analysen
  * och ut till varje agent som är på. Avstängda agenter är streckade.
+ * Läget följer reglagen på agentkorten direkt, via CSS, utan att sidan laddas om.
  */
 export function AgentFlow({ agents, states }: { agents: AgentDefinition[]; states: Record<string, boolean> }) {
   const src = { x: 70, y: H / 2 }
@@ -37,6 +38,15 @@ export function AgentFlow({ agents, states }: { agents: AgentDefinition[]; state
 
   return (
     <section className="stage relative hidden h-[620px] px-6 py-5 lg:block" aria-label="Agenternas flöde">
+      <style>
+        {agents
+          .map(
+            (a) =>
+              `body:has([data-agent="${a.id}"] [role="switch"][aria-checked="true"]) [data-flow="${a.id}"]{--on:1}` +
+              `body:has([data-agent="${a.id}"] [role="switch"][aria-checked="false"]) [data-flow="${a.id}"]{--on:0}`,
+          )
+          .join('')}
+      </style>
       <div className="flex justify-between font-mono text-[10.5px] tracking-[0.12em] text-white/45 uppercase">
         <span>Samtal in</span>
         <span>Analys</span>
@@ -52,15 +62,13 @@ export function AgentFlow({ agents, states }: { agents: AgentDefinition[]; state
             const d1 = curve(ai.x + 60, ai.y, ax - 100, ys[i])
             const d2 = `M${ax + 100} ${ys[i]} L${dx - 60} ${ys[i]}`
             return (
-              <g key={a.id}>
-                <path d={d1} fill="none" stroke="#fff" strokeOpacity={on ? 0.22 : 0.1} strokeWidth="1.5" strokeDasharray={on ? undefined : '4 6'} />
-                <path d={d2} fill="none" stroke="#fff" strokeOpacity={on ? 0.22 : 0.1} strokeWidth="1.5" strokeDasharray={on ? undefined : '4 6'} />
-                {on && (
-                  <>
-                    <path d={d1} fill="none" stroke="#e9d8a6" strokeWidth="2.5" pathLength={1} className="comet" style={{ '--delay': `${0.9 + i * 0.35}s` } as React.CSSProperties} />
-                    <path d={d2} fill="none" stroke={AGENT_ACCENT[a.id]} strokeWidth="2.5" pathLength={1} className="comet" style={{ '--delay': `${1.9 + i * 0.35}s` } as React.CSSProperties} />
-                  </>
-                )}
+              <g key={a.id} data-flow={a.id} className="flow" data-on={on || undefined}>
+                <path d={d1} fill="none" stroke="#fff" strokeOpacity=".1" strokeWidth="1.5" strokeDasharray="4 6" className="flow-off" />
+                <path d={d2} fill="none" stroke="#fff" strokeOpacity=".1" strokeWidth="1.5" strokeDasharray="4 6" className="flow-off" />
+                <path d={d1} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1.5" className="flow-on" />
+                <path d={d2} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1.5" className="flow-on" />
+                <path d={d1} fill="none" stroke="#e9d8a6" strokeWidth="2.5" pathLength={1} className="comet flow-on" style={{ '--delay': `${0.9 + i * 0.35}s` } as React.CSSProperties} />
+                <path d={d2} fill="none" stroke={AGENT_ACCENT[a.id]} strokeWidth="2.5" pathLength={1} className="comet flow-on" style={{ '--delay': `${1.9 + i * 0.35}s` } as React.CSSProperties} />
               </g>
             )
           })}
@@ -89,27 +97,33 @@ export function AgentFlow({ agents, states }: { agents: AgentDefinition[]; state
           <p className="mt-1 text-center text-[11.5px] text-white/70">AI-analys</p>
         </div>
 
-        {agents.map((a, i) => {
-          const on = states[a.id]
-          return (
-            <div key={a.id} className="absolute -translate-1/2" style={pos(ax, ys[i])}>
-              <div className={`flex w-[200px] items-center gap-2.5 rounded-2xl px-2.5 py-1.5 ${on ? 'glass' : 'glass opacity-50'}`} style={on ? { boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${AGENT_ACCENT[a.id]} 45%, transparent), 0 0 24px -8px ${AGENT_ACCENT[a.id]}` } : undefined}>
-                <span
-                  className="flex size-7 items-center justify-center rounded-lg"
-                  style={on ? { background: AGENT_ACCENT[a.id], color: '#06070a', boxShadow: `0 0 16px ${AGENT_ACCENT[a.id]}` } : { background: 'rgb(255 255 255/.1)', color: 'rgb(255 255 255/.6)' }}
-                >
-                  <Icon name={a.id} className="size-[14px]" />
-                </span>
-                <span className="flex-1 truncate text-[12.5px] text-white">{a.name}</span>
-                <span className={`size-1.5 rounded-full ${on ? 'animate-pulse bg-ok shadow-[0_0_8px_var(--color-ok)]' : 'bg-white/20'}`} />
-              </div>
+        {agents.map((a, i) => (
+          <div
+            key={a.id}
+            data-flow={a.id}
+            className="flow absolute -translate-1/2"
+            data-on={states[a.id] || undefined}
+            style={{ ...pos(ax, ys[i]), '--accent': AGENT_ACCENT[a.id] } as React.CSSProperties}
+          >
+            <div className="flow-node glass relative flex w-[200px] items-center gap-2.5 rounded-2xl px-2.5 py-1.5">
+              <span className="flow-icon relative flex size-7 items-center justify-center rounded-lg">
+                <Icon name={a.id} className="relative size-[14px]" />
+              </span>
+              <span className="flex-1 truncate text-[12.5px] text-white">{a.name}</span>
+              <span className="flow-dot size-1.5 rounded-full" />
             </div>
-          )
-        })}
+          </div>
+        ))}
 
         {agents.map((a, i) => (
-          <div key={a.id} className="absolute -translate-1/2" style={pos(dx, ys[i])}>
-            <span className={`rounded-full px-3 py-1 font-mono text-[10.5px] ${states[a.id] ? 'bg-white/10 text-white/80' : 'text-white/30'}`}>
+          <div
+            key={a.id}
+            data-flow={a.id}
+            className="flow absolute -translate-1/2"
+            data-on={states[a.id] || undefined}
+            style={pos(dx, ys[i])}
+          >
+            <span className="flow-dest rounded-full px-3 py-1 font-mono text-[10.5px]">
               {DEST[a.id] ?? a.needs}
             </span>
           </div>

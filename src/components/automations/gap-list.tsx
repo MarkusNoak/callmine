@@ -67,7 +67,7 @@ export function GapList({ gaps, limit }: { gaps: Gap[]; limit?: number }) {
               </p>
             </div>
             <span className="text-right text-[15px] tabular-nums">{g.value ? formatMoney(g.value) : '–'}</span>
-            <FixButton kind={g.kind} callId={g.callId} title={g.title} label={g.fix} />
+            <FixButton kind={g.kind} callId={g.callId} title={g.title} label={g.fix} customer={g.customer} />
           </li>
         )
       })}
