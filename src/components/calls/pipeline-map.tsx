@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { customerOf } from './lead-table'
-import { formatMoney, SIGNAL_COLORS, SIGNAL_LABELS } from '@/lib/utils'
+import { formatMoney, SIGNAL_COLORS } from '@/lib/utils'
 import type { CallRow } from '@/types'
 
 /** Ett tal mellan 0 och 1 som alltid blir samma för samma id, så att stjärnorna står still mellan besök. */
@@ -17,10 +17,10 @@ const RINGS = [
 ]
 
 // Bakgrundsstoft: små fasta prickar som ger djup.
-const DUST = Array.from({ length: 70 }, (_, i) => ({
+const DUST = Array.from({ length: 36 }, (_, i) => ({
   x: seeded(`d${i}`, 1) * 100,
   y: seeded(`d${i}`, 2) * 100,
-  o: 0.08 + seeded(`d${i}`, 3) * 0.25,
+  o: 0.05 + seeded(`d${i}`, 3) * 0.12,
   s: seeded(`d${i}`, 4) > 0.85 ? 2 : 1,
 }))
 
@@ -36,27 +36,35 @@ export function PipelineMap({ calls }: { calls: CallRow[] }) {
   const won = leads.filter((c) => c.lead_status === 'won')
   const total = open.reduce((s, c) => s + (c.deal_value ?? 0), 0)
 
+  // Vinklarna sprids jämnt runt kartan, så att affärerna aldrig klumpar ihop sig.
+  // Toppen hålls fri, där står ringarnas namn.
+  const GAP = 1.3
+  const top = (Math.PI * 3) / 2
+  const spread = (list: CallRow[]) =>
+    new Map(
+      [...list]
+        .sort((x, y) => seeded(x.id) - seeded(y.id))
+        .map((c, i) => [c.id, top + GAP / 2 + ((i + 0.5) * (Math.PI * 2 - GAP)) / list.length]),
+    )
+  const angles = new Map([...spread(open), ...spread(won)])
+
   const stars = leads.map((c) => {
     const score = (c.score ?? 0) / 100
     const isWon = c.lead_status === 'won'
     // Kontaktade affärer har kommit en bit närmare mitten.
-    const dist = isWon
-      ? 0.17 + seeded(c.id) * 0.03
-      : Math.min(0.95, 0.18 + (1 - score) * 0.8 - (c.lead_status === 'contacted' ? 0.12 : 0))
-    // Toppen av varje ring hålls fri, där står ringens namn.
-    let angle = seeded(c.id, 7) * Math.PI * 2
-    const top = (Math.PI * 3) / 2
-    if (Math.abs(angle - top) < 0.6) angle = top + (angle < top ? -1.05 : 1.05)
-    const size = 12 + Math.sqrt((c.deal_value ?? 0) / max) * 24
-    const color = isWon ? '#e9d8a6' : (SIGNAL_COLORS[c.analysis?.signals[0]?.type ?? ''] ?? '#e9d8a6')
+    const dist = isWon ? 0.2 : Math.min(0.92, 0.22 + (1 - score) * 0.85 - (c.lead_status === 'contacted' ? 0.1 : 0))
+    const angle = angles.get(c.id) ?? 0
+    const x = 50 + Math.cos(angle) * dist * 46
     return {
       c,
-      x: 50 + Math.cos(angle) * dist * 46,
+      x,
       y: 50 + Math.sin(angle) * dist * 46,
-      size,
-      color,
-      glow: 0.35 + score * 0.65,
-      delay: seeded(c.id, 9) * 4,
+      halo: 18 + Math.sqrt((c.deal_value ?? 0) / max) * 40,
+      color: isWon ? '#e9d8a6' : (SIGNAL_COLORS[c.analysis?.signals[0]?.type ?? ''] ?? '#e9d8a6'),
+      glow: 0.4 + score * 0.6,
+      left: x > 50,
+      angle,
+      dist,
       isWon,
     }
   })
@@ -83,7 +91,7 @@ export function PipelineMap({ calls }: { calls: CallRow[] }) {
             {RINGS.map((ring) => (
               <span
                 key={ring.label}
-                className="starmap-ring absolute rounded-full"
+                className={`starmap-ring absolute rounded-full${ring.r > 0.8 ? " starmap-outer" : ""}`}
                 style={{ inset: `${50 - ring.r * 46}%` }}
                 aria-hidden
               >
@@ -92,7 +100,22 @@ export function PipelineMap({ calls }: { calls: CallRow[] }) {
                 </span>
               </span>
             ))}
-            <span className="starmap-sweep absolute inset-[10.4%] rounded-full" aria-hidden />
+            {/* Tunna ekrar från mitten till varje affär, som på ett navigationskort. */}
+            <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden>
+              {stars.map((s) => (
+                <line
+                  key={s.c.id}
+                  x1="50"
+                  y1="50"
+                  x2={s.x}
+                  y2={s.y}
+                  stroke={s.color}
+                  strokeOpacity={0.12 + s.glow * 0.18}
+                  strokeWidth="0.15"
+                  className="starmap-spoke"
+                />
+              ))}
+            </svg>
             <span className="starmap-core absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full">
               <span className="font-mono text-[9.5px] tracking-[0.12em] text-gold-soft uppercase">Avslut</span>
               <span className="text-[12px] text-ink">{won.length}</span>
@@ -101,25 +124,24 @@ export function PipelineMap({ calls }: { calls: CallRow[] }) {
               <Link
                 key={s.c.id}
                 href={`/calls/${s.c.id}`}
-                className="star group absolute -translate-x-1/2 -translate-y-1/2"
+                className="star group absolute"
                 style={
                   {
                     left: `${s.x}%`,
                     top: `${s.y}%`,
                     '--c': s.color,
                     '--g': s.glow,
-                    '--s': `${s.size}px`,
-                    '--delay': `${s.delay}s`,
+                    '--h': `${s.halo}px`,
                   } as React.CSSProperties
                 }
                 aria-label={`${customerOf(s.c)}, ${formatMoney(s.c.deal_value ?? 0)}, ${s.c.score} % chans`}
               >
+                <i className="star-halo" />
                 <i className="star-dot" />
-                <span className="star-card pointer-events-none absolute bottom-full left-1/2 mb-3 w-max -translate-x-1/2 rounded-xl px-3 py-2 text-left">
-                  <span className="block text-[13px] text-ink">{customerOf(s.c)}</span>
-                  <span className="mt-0.5 block font-mono text-[10.5px] text-muted">
-                    {formatMoney(s.c.deal_value ?? 0)} · {s.c.score} % ·{' '}
-                    {s.isWon ? 'Vunnen' : (SIGNAL_LABELS[s.c.analysis?.signals[0]?.type ?? ''] ?? 'Lead')}
+                <span className={`star-label ${s.left ? 'star-label-r' : 'star-label-l'}${s.isWon ? ' star-label-hover' : ''}`}>
+                  <span className="block text-[12px] text-ink/90">{customerOf(s.c)}</span>
+                  <span className="block font-mono text-[10px] text-muted">
+                    {formatMoney(s.c.deal_value ?? 0)} · {s.isWon ? 'Vunnen' : `${s.c.score} %`}
                   </span>
                 </span>
               </Link>
@@ -134,15 +156,15 @@ export function PipelineMap({ calls }: { calls: CallRow[] }) {
           <ul className="mt-5 grid gap-2.5 text-[12.5px] text-muted">
             <li className="flex items-center gap-3">
               <span className="flex w-10 items-center gap-1">
-                <i className="size-1.5 rounded-full bg-white/70" />
-                <i className="size-3 rounded-full bg-white/70" />
+                <i className="size-2.5 rounded-full border border-white/50" />
+                <i className="size-4 rounded-full border border-white/50" />
               </span>
-              Större prick, större affär
+              Större ring, större affär
             </li>
             <li className="flex items-center gap-3">
               <span className="flex w-10 items-center gap-1">
-                <i className="size-2.5 rounded-full bg-white/25" />
-                <i className="size-2.5 rounded-full bg-white shadow-[0_0_10px_white]" />
+                <i className="size-1.5 rounded-full bg-white/40" />
+                <i className="size-1.5 rounded-full bg-white shadow-[0_0_8px_2px_rgb(255_255_255/.7)]" />
               </span>
               Starkare ljus, större chans
             </li>

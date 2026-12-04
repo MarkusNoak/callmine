@@ -1230,74 +1230,99 @@ html::after {
   }
 }
 
-/* Stjärnkartan över pipelinen. */
+/* Stjärnkartan över pipelinen: skarpa punkter, tunna ringar, inga blanka klot. */
 .starmap {
-  background: radial-gradient(closest-side, rgb(185 180 255 / 0.08), transparent 70%);
+  background: radial-gradient(closest-side, rgb(233 216 166 / 0.05), transparent 75%);
 }
 .starmap-ring {
-  border: 1px dashed rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.06);
 }
-.starmap-sweep {
-  background: conic-gradient(from 0deg, transparent 0deg, rgb(233 216 166 / 0.09) 40deg, transparent 70deg);
-  animation: starmap-sweep 14s linear infinite;
-  mask: radial-gradient(closest-side, black 98%, transparent);
+.starmap-outer::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  /* Gradering runt den yttre ringen, som på ett instrument. */
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.14) 0 0.4deg, transparent 0.4deg 6deg);
+  mask: radial-gradient(closest-side, transparent calc(100% - 6px), black calc(100% - 6px));
 }
 .starmap-core {
-  background: radial-gradient(circle, rgb(233 216 166 / 0.22), rgb(233 216 166 / 0.04) 60%, transparent 70%);
-  box-shadow: inset 0 0 0 1px rgb(233 216 166 / 0.3), 0 0 60px -10px rgb(233 216 166 / 0.6);
+  background: radial-gradient(circle, rgb(233 216 166 / 0.14), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgb(233 216 166 / 0.35);
+}
+.starmap-spoke {
+  stroke-dasharray: 0.6 0.9;
 }
 .star {
-  width: var(--s);
-  height: var(--s);
+  width: 0;
+  height: 0;
   z-index: 1;
 }
-.star:hover {
+.star:hover,
+.star:focus-visible {
   z-index: 5;
 }
-.star-dot {
+.star-dot,
+.star-halo {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   border-radius: 9999px;
-  background: radial-gradient(circle at 40% 35%, white, var(--c) 45%, color-mix(in srgb, var(--c) 30%, transparent) 70%);
-  opacity: calc(0.45 + var(--g) * 0.55);
-  box-shadow: 0 0 calc(var(--s) * var(--g)) calc(var(--s) * 0.15 * var(--g)) color-mix(in srgb, var(--c) 70%, transparent);
-  animation: star-twinkle 4s ease-in-out var(--delay) infinite;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: translate(-50%, -50%);
 }
-.star:hover .star-dot {
-  transform: scale(1.35);
+.star-dot {
+  width: 7px;
+  height: 7px;
+  background: color-mix(in srgb, var(--c) 40%, white);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--c) 35%, transparent),
+    0 0 calc(18px * var(--g)) color-mix(in srgb, var(--c) 80%, transparent);
 }
-.star-card {
-  background: rgb(16 16 20 / 0.9);
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 40px -16px black;
+.star-halo {
+  width: var(--h);
+  height: var(--h);
+  border: 1px solid color-mix(in srgb, var(--c) calc(20% + var(--g) * 35%), transparent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) calc(var(--g) * 14%), transparent), transparent 70%);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s;
+}
+.star:hover .star-halo {
+  transform: translate(-50%, -50%) scale(1.15);
+  border-color: var(--c);
+}
+.star-label {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  line-height: 1.35;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.star-label-r {
+  left: calc(var(--h) / 2 + 8px);
+}
+.star-label-l {
+  right: calc(var(--h) / 2 + 8px);
+  text-align: right;
+}
+.star-label-hover {
   opacity: 0;
-  transform: translate(-50%, 6px);
-  transition: opacity 0.2s, transform 0.2s;
 }
-.star:hover .star-card,
-.star:focus-visible .star-card {
+.star:hover .star-label-hover,
+.star:focus-visible .star-label-hover {
   opacity: 1;
-  transform: translate(-50%, 0);
 }
-.star-new .star-dot {
-  animation: star-born 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both, star-twinkle 4s ease-in-out 1.4s infinite;
+.star-new .star-halo {
+  animation: star-born 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-@keyframes starmap-sweep {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes star-twinkle {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.35); }
+.star-new .star-label {
+  animation: mo-in 0.6s ease 0.6s both;
 }
 @keyframes star-born {
-  from { transform: scale(4); opacity: 0; }
-  60% { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .starmap-sweep, .star-dot { animation: none; }
+  from {
+    transform: translate(-50%, -50%) scale(3);
+    opacity: 0;
+  }
 }
 
 /* Morgonvyn: helskärm med en himmel som långsamt rör sig bakom. */

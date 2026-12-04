@@ -167,24 +167,37 @@ function addBlip(score: number) {
   })
 }
 
-/** En ny stjärna i pipelinekartan, långt ut eftersom affären är ny. */
+/** En ny stjärna i pipelinekartan, i den största luckan mellan de som redan finns. */
 function addStar(score: number, value: number, color: string, label: string) {
   document.querySelectorAll<HTMLElement>('[data-live-stars]').forEach((map) => {
-    const angle = Math.PI * 1.5 + 1.05 + Math.random() * (Math.PI * 2 - 2.1)
-    const dist = Math.min(0.95, 0.18 + (1 - score / 100) * 0.8)
+    const taken = Array.from(map.querySelectorAll<HTMLElement>('.star')).map((st) => {
+      const x = parseFloat(st.style.left) - 50
+      const y = parseFloat(st.style.top) - 50
+      return (Math.atan2(y, x) + Math.PI * 2) % (Math.PI * 2)
+    })
+    const top = Math.PI * 1.5
+    const candidates = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2).filter(
+      (a) => Math.abs(((a - top + Math.PI * 3) % (Math.PI * 2)) - Math.PI) > 0.65,
+    )
+    const gap = (a: number) => Math.min(...taken.map((t) => Math.abs(((a - t + Math.PI * 3) % (Math.PI * 2)) - Math.PI)), Math.PI)
+    const angle = candidates.sort((x, y) => gap(y) - gap(x))[0] ?? Math.random() * Math.PI * 2
+    const dist = Math.min(0.92, 0.22 + (1 - score / 100) * 0.85)
+    const x = 50 + Math.cos(angle) * dist * 46
     const star = document.createElement('span')
-    star.className = 'star star-new absolute -translate-x-1/2 -translate-y-1/2'
-    star.style.left = `${50 + Math.cos(angle) * dist * 46}%`
+    star.className = 'star star-new absolute'
+    star.style.left = `${x}%`
     star.style.top = `${50 + Math.sin(angle) * dist * 46}%`
     star.style.setProperty('--c', color)
-    star.style.setProperty('--g', String(0.35 + (score / 100) * 0.65))
-    star.style.setProperty('--s', `${8 + Math.sqrt(value / 220000) * 22}px`)
-    star.style.setProperty('--delay', '0s')
-    star.innerHTML = '<i class="star-dot"></i><span class="star-card pointer-events-none absolute bottom-full left-1/2 mb-3 w-max -translate-x-1/2 rounded-xl px-3 py-2 text-left"><span class="block text-[13px] text-ink"></span><span class="mt-0.5 block font-mono text-[10.5px] text-muted"></span></span>'
-    const [name, meta] = star.querySelectorAll<HTMLElement>('.star-card > span')
+    star.style.setProperty('--g', String(0.4 + (score / 100) * 0.6))
+    star.style.setProperty('--h', `${18 + Math.sqrt(Math.min(value, 220000) / 220000) * 40}px`)
+    star.innerHTML = `<i class="star-halo"></i><i class="star-dot"></i><span class="star-label ${x > 50 ? 'star-label-r' : 'star-label-l'}"><span class="block text-[12px] text-ink/90"></span><span class="block font-mono text-[10px] text-muted"></span></span>`
+    const [name, meta] = star.querySelectorAll<HTMLElement>('.star-label > span')
     name.textContent = label
-    meta.textContent = `${fmt(value, 'money')} · ${score} % · Ny`
+    meta.textContent = `${fmt(value, 'money')} · Ny`
     map.appendChild(star)
+    // Kartan ska gå att läsa: de äldsta nya stjärnorna försvinner när det blir trångt.
+    const added = map.querySelectorAll('.star-new')
+    if (added.length > 3) added[0].remove()
   })
 }
 
