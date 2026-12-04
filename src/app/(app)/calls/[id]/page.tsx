@@ -298,48 +298,6 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
           </div>
 
           <aside className="space-y-6">
-            {call.is_lead && (
-              <div id="dela" className="scroll-mt-24">
-                <SharePanel callId={call.id} message={shareText} path={`/calls/${call.id}`} />
-              </div>
-            )}
-
-            {call.is_lead && (
-              <div id="offert" className="scroll-mt-24">
-                <QuoteCard
-                  callId={call.id}
-                  customer={a.customer_name || title}
-                  company={a.company || null}
-                  seller={call.seller_name}
-                  basis={a.value_basis || null}
-                  lines={quoteLinesFor(call)}
-                />
-              </div>
-            )}
-
-            <section className="card overflow-hidden p-0">
-              <div className="flex items-center justify-between px-6 pt-5">
-                <h2 className="micro rule flex-1 pr-3">Agenternas steg</h2>
-                <span className="font-mono text-[10.5px] text-faint">{runs.length} körningar</span>
-              </div>
-              {/* Kedjan: samtal in, analys, och sedan varje agent. */}
-              <div className="flex items-center gap-1.5 px-6 pt-4 font-mono text-[10px] tracking-[0.08em] uppercase">
-                {['Samtal', 'Analys', ...runs.slice().reverse().map((r) => r.agent)].slice(0, 6).map((step, i, all) => {
-                  const run = runs.find((r) => r.agent === step)
-                  const tone = !run ? 'text-ink bg-white/10' : run.status === 'done' ? 'text-ok bg-ok-soft' : run.status === 'needs_approval' ? 'text-wait bg-wait-soft' : run.status === 'failed' ? 'text-bad bg-bad-soft' : 'text-muted bg-chip'
-                  return (
-                    <span key={step + i} className="flex items-center gap-1.5">
-                      <span className={`rounded-full px-2 py-1 ${tone}`}>{STEP_LABELS[step] ?? step}</span>
-                      {i < all.length - 1 && <span className="run-line relative block h-px w-3 overflow-hidden bg-white/15" />}
-                    </span>
-                  )
-                })}
-              </div>
-              <div className="px-6 pb-2">
-                <ActivityFeed runs={runs} empty="Inga agenter har körts för samtalet." />
-              </div>
-            </section>
-
             {draft && (
               <section className="card overflow-hidden p-0">
                 <div className="flex items-center justify-between gap-3 border-b border-line bg-white/[0.03] px-5 py-3">
@@ -374,40 +332,91 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
               </section>
             )}
 
-            {a.coaching_tip && (
-              <section className="card p-6">
-                <h2 className="micro rule">Tips till säljaren</h2>
-                <p className="mt-2 text-[14px] leading-relaxed">{a.coaching_tip}</p>
-              </section>
+            {call.is_lead && (
+              <div id="offert" className="scroll-mt-24">
+                <QuoteCard
+                  callId={call.id}
+                  customer={a.customer_name || title}
+                  company={a.company || null}
+                  seller={call.seller_name}
+                  basis={a.value_basis || null}
+                  lines={quoteLinesFor(call)}
+                />
+              </div>
             )}
 
-            {metrics && metrics.speakers.length > 0 && (
-              <section className="card instr p-6">
-                <h2 className="micro rule">Samtalsmått</h2>
-                {sellerShare != null && (
-                  <div className="mt-3">
-                    <div className="flex justify-between text-xs text-muted">
-                      <span>Säljaren {Math.round(sellerShare * 100)} %</span>
-                      <span>Kunden {Math.round((1 - sellerShare) * 100)} %</span>
-                    </div>
-                    <div className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
-                      <i className="bg-ink" style={{ width: `${sellerShare * 100}%` }} />
-                      <i className="flex-1 bg-violet" />
-                    </div>
-                  </div>
-                )}
-                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]">
-                  {metrics.speakers.map((s) => (
-                    <div key={s.speaker}>
-                      <dt className="label">{speakerLabel(s.speaker)}</dt>
-                      <dd className="mt-0.5 tabular-nums">
-                        {s.wordsPerMinute} ord/min · {s.interruptions} avbrott
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+            {/* Det som inte behövs för nästa steg ligger ihopfällt. */}
+            <details className="more-details group" data-open-on-hash>
+              <summary className="more-summary">
+                <span>Mer om samtalet</span>
+                <span className="text-faint">Dela, agenternas steg, tips och samtalsmått</span>
+              </summary>
+              <div className="mt-6 space-y-6">
+              {call.is_lead && (
+                <div id="dela" className="scroll-mt-24">
+                  <SharePanel callId={call.id} message={shareText} path={`/calls/${call.id}`} />
+                </div>
+              )}
+
+              <section className="card overflow-hidden p-0">
+                <div className="flex items-center justify-between px-6 pt-5">
+                  <h2 className="micro rule flex-1 pr-3">Agenternas steg</h2>
+                  <span className="font-mono text-[10.5px] text-faint">{runs.length} körningar</span>
+                </div>
+                {/* Kedjan: samtal in, analys, och sedan varje agent. */}
+                <div className="flex items-center gap-1.5 px-6 pt-4 font-mono text-[10px] tracking-[0.08em] uppercase">
+                  {['Samtal', 'Analys', ...runs.slice().reverse().map((r) => r.agent)].slice(0, 6).map((step, i, all) => {
+                    const run = runs.find((r) => r.agent === step)
+                    const tone = !run ? 'text-ink bg-white/10' : run.status === 'done' ? 'text-ok bg-ok-soft' : run.status === 'needs_approval' ? 'text-wait bg-wait-soft' : run.status === 'failed' ? 'text-bad bg-bad-soft' : 'text-muted bg-chip'
+                    return (
+                      <span key={step + i} className="flex items-center gap-1.5">
+                        <span className={`rounded-full px-2 py-1 ${tone}`}>{STEP_LABELS[step] ?? step}</span>
+                        {i < all.length - 1 && <span className="run-line relative block h-px w-3 overflow-hidden bg-white/15" />}
+                      </span>
+                    )
+                  })}
+                </div>
+                <div className="px-6 pb-2">
+                  <ActivityFeed runs={runs} empty="Inga agenter har körts för samtalet." />
+                </div>
               </section>
-            )}
+
+              {a.coaching_tip && (
+                <section className="card p-6">
+                  <h2 className="micro rule">Tips till säljaren</h2>
+                  <p className="mt-2 text-[14px] leading-relaxed">{a.coaching_tip}</p>
+                </section>
+              )}
+
+              {metrics && metrics.speakers.length > 0 && (
+                <section className="card instr p-6">
+                  <h2 className="micro rule">Samtalsmått</h2>
+                  {sellerShare != null && (
+                    <div className="mt-3">
+                      <div className="flex justify-between text-xs text-muted">
+                        <span>Säljaren {Math.round(sellerShare * 100)} %</span>
+                        <span>Kunden {Math.round((1 - sellerShare) * 100)} %</span>
+                      </div>
+                      <div className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
+                        <i className="bg-ink" style={{ width: `${sellerShare * 100}%` }} />
+                        <i className="flex-1 bg-violet" />
+                      </div>
+                    </div>
+                  )}
+                  <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]">
+                    {metrics.speakers.map((s) => (
+                      <div key={s.speaker}>
+                        <dt className="label">{speakerLabel(s.speaker)}</dt>
+                        <dd className="mt-0.5 tabular-nums">
+                          {s.wordsPerMinute} ord/min · {s.interruptions} avbrott
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+              </div>
+            </details>
           </aside>
         </div>
       )}

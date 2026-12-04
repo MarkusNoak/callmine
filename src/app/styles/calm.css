@@ -1,0 +1,150 @@
+/*
+ * Lugnare gränssnitt. Grundregel: det som rör sig ska betyda att något händer.
+ * Bakgrundseffekter står still. Flöden spelas några varv när sidan öppnas och
+ * stannar sedan. Nova vilar tills hon arbetar, lyssnar eller larmar.
+ * Läggs sist så att den vinner över komponenternas egna animationer.
+ */
+
+/* Ramen runt huvudkortet och bakgrundsljuset: stilla. */
+.card-glow::before,
+body::after,
+.aurora::before,
+.mo-sky i {
+  animation: none !important;
+}
+
+/* Flöden och kometer: två varv vid sidladdning, sedan stilla. */
+.comet,
+.run,
+.run-line::after,
+.lf-flow {
+  animation-iteration-count: 2 !important;
+}
+
+/* Pingar runt stjärnor och punkter: tre gånger, sedan stilla. */
+.ping-ring,
+.semap-pulse {
+  animation-iteration-count: 3 !important;
+}
+
+/* Radarns svep: långsammare och svagare, så att det inte drar blicken. */
+.sweep {
+  animation-duration: 12s !important;
+  opacity: 0.55 !important;
+}
+
+/* Nova vilar. Hon rör sig när hon arbetar, lyssnar eller har något att säga. */
+.nova-ring,
+.nova-orb::before,
+.nova-core > i {
+  animation-play-state: paused !important;
+}
+.nova-busy .nova-ring,
+.nova-listening .nova-ring,
+.nova-alert .nova-ring,
+.nova-open .nova-ring,
+.nova-busy .nova-orb::before,
+.nova-listening .nova-orb::before,
+.nova-alert .nova-orb::before,
+.nova-busy .nova-core > i,
+.nova-listening .nova-core > i {
+  animation-play-state: running !important;
+}
+
+/* Menyn Mer: en lugn panel under fliken. */
+.nav-more-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  min-width: 240px;
+  padding: 6px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--color-paper) 92%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 24px 60px -20px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(18px);
+}
+.nav-more-panel a {
+  display: grid;
+  gap: 1px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: var(--color-ink);
+}
+.nav-more-panel a small {
+  font-size: 11.5px;
+  color: var(--color-faint);
+}
+.nav-more-panel a:hover,
+.nav-more-panel a[aria-current='page'] {
+  background: rgb(255 255 255 / 0.06);
+}
+@media (max-width: 1023px) {
+  .nav-more-panel {
+    position: fixed;
+    top: 112px;
+    right: 16px;
+    left: 16px;
+  }
+}
+
+/* Nova i vila är bara klotet, så att hon inte täcker innehållet. Texten
+   glider fram vid hovring, fokus eller när hon har något att säga. */
+.nova-launch-label {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width 0.35s ease,
+    opacity 0.25s ease;
+}
+.nova-launch {
+  gap: 0 !important;
+  padding-right: 7px !important;
+  transition:
+    gap 0.35s ease,
+    padding 0.35s ease;
+}
+.nova-launch:hover,
+.nova-launch:focus-visible,
+.nova-alert .nova-launch {
+  gap: 12px !important;
+  padding-right: 20px !important;
+}
+.nova-launch:hover .nova-launch-label,
+.nova-launch:focus-visible .nova-launch-label,
+.nova-alert .nova-launch-label {
+  max-width: 220px;
+  opacity: 1;
+}
+
+/* Ihopfällt "Mer om samtalet" på leadsidan. */
+.more-summary {
+  display: flex;
+  cursor: pointer;
+  list-style: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 13.5px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition: background 0.2s ease;
+}
+.more-summary::-webkit-details-marker {
+  display: none;
+}
+.more-summary:hover {
+  background: rgb(255 255 255 / 0.03);
+}
+.more-summary span:last-child {
+  font-size: 12px;
+}
+.more-details[open] > .more-summary {
+  background: rgb(255 255 255 / 0.03);
+}

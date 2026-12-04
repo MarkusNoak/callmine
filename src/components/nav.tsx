@@ -7,14 +7,23 @@ import { ThemeToggle } from './theme-toggle'
 import { Icon } from './ui/icons'
 import { Mark } from './ui/mark'
 
+// Fyra flikar för det man gör varje dag. Resten ligger under Mer.
 const TABS = [
   { href: '/', label: 'Översikt' },
   { href: '/ringlista', label: 'Ringlista' },
-  { href: '/prospektering', label: 'Prospektering' },
   { href: '/resultat', label: 'Resultat' },
   { href: '/coach', label: 'Coach' },
-  { href: '/agenter', label: 'Agenter' },
-  { href: '/automationer', label: 'Automationer' },
+]
+
+const MORE = [
+  { href: '/kunder', label: 'Kunder', hint: 'Varje kund över tid' },
+  { href: '/prospektering', label: 'Prospektering', hint: 'Nya bolag att ringa' },
+  { href: '/agenter', label: 'Agenter', hint: 'Vad AI:n gjort' },
+  { href: '/automationer', label: 'Automationer', hint: 'Regler och luckor' },
+  { href: '/veckans-affar', label: 'Veckans affär', hint: 'Dela en vinst' },
+  { href: '/tv', label: 'TV-läge', hint: 'För säljgolvet' },
+  { href: '/profil', label: 'Verksamhetsprofil', hint: 'Produkter och tonläge' },
+  { href: '/integrationer', label: 'Integrationer', hint: 'CRM, telefoni, Slack' },
 ]
 
 const isActive = (href: string, path: string | null) =>
@@ -34,7 +43,34 @@ function TabLinks({ path, className }: { path: string | null; className: string 
           {tab.label}
         </Link>
       ))}
+      <MoreMenu path={path} />
     </nav>
+  )
+}
+
+/** Allt som inte är vardag. En <details>, så att den fungerar även utan React. */
+function MoreMenu({ path }: { path: string | null }) {
+  const active = MORE.some((m) => path?.startsWith(m.href))
+  return (
+    <details className="nav-more relative" data-menu>
+      <summary
+        aria-current={active ? 'page' : undefined}
+        className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3.5 py-1.5 text-[13.5px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:text-ink [&::-webkit-details-marker]:hidden"
+      >
+        Mer
+        <svg viewBox="0 0 10 6" className="size-2.5 opacity-60" aria-hidden>
+          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        </svg>
+      </summary>
+      <div className="nav-more-panel">
+        {MORE.map((m) => (
+          <Link key={m.href} href={m.href} aria-current={path?.startsWith(m.href) ? 'page' : undefined}>
+            <span>{m.label}</span>
+            <small>{m.hint}</small>
+          </Link>
+        ))}
+      </div>
+    </details>
   )
 }
 
@@ -62,15 +98,6 @@ export function Nav({ badge }: { badge?: React.ReactNode }) {
         <Tabs className="hidden gap-1 rounded-full bg-white/[0.03] p-1 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] lg:flex" />
         <div className="flex items-center justify-end gap-3">
           {badge}
-          <Link href="/kunder" className="hidden text-[13px] text-muted transition-colors hover:text-ink xl:inline">
-            Kunder
-          </Link>
-          <Link href="/profil" className="hidden text-[13px] text-muted transition-colors hover:text-ink xl:inline">
-            Profil
-          </Link>
-          <Link href="/integrationer" className="hidden text-[13px] text-muted transition-colors hover:text-ink xl:inline">
-            Integrationer
-          </Link>
           <ThemeToggle />
           {/* Säljarens ringläge, för telefonen. På större skärmar räcker ringlistan. */}
           <Link href="/ring" className="nav-ring btn lg:hidden" aria-label="Ringläge">
