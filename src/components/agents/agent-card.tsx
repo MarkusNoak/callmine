@@ -47,39 +47,28 @@ export function AgentCard({
   const approvals = runs.filter((r) => r.status === 'needs_approval').length
   return (
     <article
-      className={`card group relative flex flex-col overflow-hidden p-0 transition-transform duration-300 hover:-translate-y-1 ${on ? 'card-glow' : ''}`}
+      className="card card-glow agent-card group relative flex flex-col overflow-hidden p-0 transition-transform duration-300 hover:-translate-y-1"
       style={{ '--accent': accent } as React.CSSProperties}
     >
-      {/* Agentens färg som ett norrsken i hörnet. */}
-      <span
-        className={`pointer-events-none absolute -top-24 -right-16 size-64 rounded-full blur-3xl transition-opacity duration-500 ${on ? 'opacity-30 group-hover:opacity-50' : 'opacity-0'}`}
-        style={{ background: accent }}
-        aria-hidden
-      />
+      {/* Utseendet styrs av reglagets läge i CSS, så att kortet tänds direkt när agenten slås på. */}
+      <span className="agent-aura pointer-events-none absolute -top-24 -right-16 size-64 rounded-full blur-3xl" aria-hidden />
       <div className="relative flex items-start gap-4 p-6 pb-4">
-        <span
-          className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl"
-          style={
-            on
-              ? {
-                  background: `linear-gradient(140deg, ${accent}, color-mix(in srgb, ${accent} 45%, #0b0c10))`,
-                  boxShadow: `0 10px 30px -8px ${accent}, inset 0 1px 0 rgb(255 255 255/.35)`,
-                  color: '#06070a',
-                }
-              : { background: 'rgb(255 255 255 / .05)', boxShadow: 'var(--shadow-chip)', color: 'var(--color-muted)' }
-          }
-        >
+        <span className="agent-icon relative flex size-12 shrink-0 items-center justify-center rounded-2xl">
           <Icon name={agent.id} className="size-[20px]" />
-          {on && <span className="ping-ring absolute inset-0 rounded-2xl border" style={{ borderColor: accent }} />}
+          <span className="agent-ping ping-ring absolute inset-0 rounded-2xl border" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className={`text-[17px] tracking-[-0.02em] ${on ? 'text-ink' : 'text-muted'}`}>{agent.name}</h2>
+          <h2 className="agent-title text-[17px] tracking-[-0.02em]">{agent.name}</h2>
           <p className="mt-1 flex items-center gap-1.5 font-mono text-[10.5px] tracking-[0.06em] text-faint uppercase">
-            <i
-              className={`size-1.5 rounded-full ${on ? 'animate-pulse' : ''}`}
-              style={{ background: on ? accent : 'var(--color-faint)', boxShadow: on ? `0 0 8px ${accent}` : undefined }}
-            />
-            {!agent.ready ? 'Kommer snart' : on ? (last ? `Körde ${formatClock(last.created_at)}` : 'Lyssnar') : 'Pausad'}
+            <i className="agent-dot size-1.5 rounded-full" />
+            {!agent.ready ? (
+              'Kommer snart'
+            ) : (
+              <>
+                <span className="agent-on-only">{last ? `Körde ${formatClock(last.created_at)}` : 'Aktiv · lyssnar'}</span>
+                <span className="agent-off-only">Pausad</span>
+              </>
+            )}
           </p>
         </div>
         <AgentToggle id={agent.id} enabled={on} soon={!agent.ready} locked={locked} bare />
@@ -90,10 +79,8 @@ export function AgentCard({
       {/* Från utlösare till resultat. */}
       <div className="relative mt-5 flex items-center gap-2 px-6 font-mono text-[10.5px]">
         <span className="truncate rounded-full bg-white/[0.06] px-2.5 py-1 whitespace-nowrap text-muted">{agent.trigger}</span>
-        <span className="run-line relative block h-px min-w-4 flex-1 overflow-hidden" style={{ background: `linear-gradient(90deg, rgb(255 255 255/.1), ${on ? accent : 'rgb(255 255 255/.1)'})` }} />
-        <span className="shrink-0 rounded-full px-2.5 py-1 whitespace-nowrap" style={on ? { color: accent, background: `color-mix(in srgb, ${accent} 12%, transparent)` } : { color: 'var(--color-faint)', background: 'rgb(255 255 255/.04)' }}>
-          {OUTPUT[agent.id] ?? 'Resultat'}
-        </span>
+        <span className="agent-line run-line relative block h-px min-w-4 flex-1 overflow-hidden" />
+        <span className="agent-out shrink-0 rounded-full px-2.5 py-1 whitespace-nowrap">{OUTPUT[agent.id] ?? 'Resultat'}</span>
       </div>
 
       <div className="relative mt-5 grid grid-cols-3 border-t border-line">

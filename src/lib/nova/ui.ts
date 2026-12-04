@@ -7,6 +7,10 @@ import { answer, briefing, SUGGESTIONS, type NovaAction, type NovaLead, type Nov
 
 type Msg = { role: 'user' | 'assistant'; content: string }
 
+/** Orben: en mörk kärna med ljusmoln som rör sig, och en ring av ljusbågar runt. */
+const orb = (size = '') =>
+  `<span class="nova-orb ${size}" aria-hidden><span class="nova-ring"></span><span class="nova-core"><i></i><i></i><i></i></span></span>`
+
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string) => {
   const e = document.createElement(tag)
   if (cls) e.className = cls
@@ -67,7 +71,7 @@ export function mountNova() {
     <div data-nova-toast class="nova-toast" hidden></div>
     <section data-nova-panel class="nova-panel" hidden aria-label="Nova">
       <header class="flex items-center gap-3 border-b border-white/10 px-5 py-4">
-        <span class="nova-orb nova-orb-sm" aria-hidden><i></i></span>
+        ${orb('nova-orb-sm')}
         <div class="flex-1">
           <p class="text-[14px] text-ink">Nova</p>
           <p data-nova-state class="font-mono text-[10px] tracking-[0.12em] text-faint uppercase">Redo</p>
@@ -86,8 +90,11 @@ export function mountNova() {
       </form>
     </section>
     <button data-nova-open type="button" class="nova-launch" aria-label="Öppna Nova (⌘K)">
-      <span class="nova-orb" aria-hidden><i></i></span>
-      <span class="nova-launch-label">Fråga Nova <kbd>⌘K</kbd></span>
+      ${orb()}
+      <span class="nova-launch-label">
+        <span class="nova-name">Nova</span>
+        <span data-nova-sub class="nova-sub"><i></i><span>Fråga vad som helst</span><kbd>⌘K</kbd></span>
+      </span>
     </button>`
   document.body.appendChild(root)
 
@@ -185,6 +192,9 @@ export function mountNova() {
     panel.hidden = false
     toast.hidden = true
     root.classList.add('nova-open')
+    root.classList.remove('nova-alert')
+    unseen = 0
+    sub.textContent = 'Fråga vad som helst'
     requestAnimationFrame(() => input.focus())
     if (!greeted) {
       greeted = true
@@ -255,12 +265,17 @@ export function mountNova() {
 
   // Nova hör av sig själv när livelagret hittar en möjlighet.
   let toastTimer: ReturnType<typeof setTimeout>
+  let unseen = 0
+  const sub = $('[data-nova-sub] > span')
   const onOpportunity = (e: Event) => {
     if (!panel.hidden) return
     const d = (e as CustomEvent<{ who: string; value: string; signal: string }>).detail
     toast.innerHTML = ''
-    toast.append(el('span', 'nova-orb nova-orb-sm'), el('p', '', `${d.signal} hos ${d.who}, ${d.value}. Vill du att jag tar fram underlaget?`))
-    toast.firstElementChild!.appendChild(el('i'))
+    toast.insertAdjacentHTML('beforeend', orb('nova-orb-sm'))
+    toast.append(el('p', '', `${d.signal} hos ${d.who}, ${d.value}. Vill du att jag tar fram underlaget?`))
+    unseen++
+    sub.textContent = `${unseen} ${unseen === 1 ? 'ny signal' : 'nya signaler'}`
+    root.classList.add('nova-alert')
     toast.hidden = false
     toast.onclick = () => {
       openPanel()

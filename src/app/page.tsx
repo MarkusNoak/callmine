@@ -47,15 +47,16 @@ export default async function Overview() {
       <section className="card card-glow overflow-hidden">
         <div className="grid gap-10 px-6 pt-7 pb-8 sm:px-10 sm:pt-9 lg:grid-cols-[1fr_300px] lg:items-center">
           <div>
-            <div className="flex items-center gap-3">
-              <span className="flex items-center gap-2 rounded-full bg-buy/12 px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-buy uppercase shadow-[inset_0_0_0_1px_rgb(52_211_153/.35)]">
-                <span className="relative flex size-1.5">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-buy" />
-                  <span className="relative size-1.5 rounded-full bg-buy" />
-                </span>
-                Live
+            {/* Som en sändning: en punkt som sänder, klockan som går och vad talet är. */}
+            <div className="flex items-center gap-4 text-[13.5px]">
+              <span className="onair" aria-label="Live">
+                <i />
               </span>
-              <p className="micro">Hittat i samtal idag</p>
+              <time data-clock className="font-mono text-[12px] tracking-[0.04em] text-ink tabular-nums">
+                {formatClock(new Date().toISOString())}
+              </time>
+              <span className="h-3.5 w-px bg-white/15" aria-hidden />
+              <p className="text-muted">Hittat i samtal i dag</p>
             </div>
             <div className="relative inline-block">
               <Rolling

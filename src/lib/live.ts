@@ -7,16 +7,25 @@
  * mellanrum och talen rullar till de nya värdena från databasen.
  */
 
-const DIGITS = '0123456789'
+const DIGITS = '01234567890123456789'
 
 const fmt = (n: number, format: string | undefined) =>
   format === 'money' ? `${Math.round(n).toLocaleString('sv-SE')} kr` : Math.round(n).toLocaleString('sv-SE')
 
-/** Skriver om ett räkneverk till en ny text. Befintliga siffror rullar vidare på sin plats. */
+/**
+ * Skriver om ett räkneverk till en ny text. Siffrorna rullar framåt på sin
+ * plats, även förbi 9, och nya siffror till vänster glider in.
+ */
 export function setOdometer(el: HTMLElement, text: string) {
+  const before = Number((el.getAttribute('aria-label') ?? '').replace(/\D/g, '')) || 0
+  const up = (Number(text.replace(/\D/g, '')) || 0) >= before
   const chars = [...text]
   const existing = new Map<number, HTMLElement>()
-  for (const child of Array.from(el.children) as HTMLElement[]) existing.set(Number(child.dataset.pos), child)
+  for (const child of Array.from(el.children) as HTMLElement[]) {
+    // Kolumner från React saknar data-pos; räkna då platsen från höger.
+    const pos = Number(child.dataset.pos) || el.children.length - Array.from(el.children).indexOf(child)
+    existing.set(pos, child)
+  }
   const next: HTMLElement[] = []
   chars.forEach((ch, i) => {
     const pos = chars.length - i
@@ -25,13 +34,11 @@ export function setOdometer(el: HTMLElement, text: string) {
     if (node && node.classList.contains('roll') !== isDigit) node = undefined
     if (!node) {
       node = document.createElement('span')
-      node.dataset.pos = String(pos)
       node.setAttribute('aria-hidden', 'true')
       if (isDigit) {
-        node.className = 'roll'
+        node.className = 'roll enter'
         const strip = document.createElement('span')
-        strip.style.setProperty('--d', '0')
-        strip.style.animation = 'none'
+        strip.style.setProperty('--d', ch)
         for (const d of DIGITS) {
           const cell = document.createElement('i')
           cell.textContent = d
@@ -41,14 +48,30 @@ export function setOdometer(el: HTMLElement, text: string) {
       } else {
         node.className = 'whitespace-pre'
       }
-    }
-    if (isDigit) {
+    } else if (isDigit) {
       const strip = node.firstElementChild as HTMLElement
-      // Nästa bildruta, så att en ny kolumn hinner ritas på 0 och rullar in.
-      requestAnimationFrame(() => requestAnimationFrame(() => strip.style.setProperty('--d', ch)))
-    } else {
-      node.textContent = ch
+      strip.style.animation = 'none'
+      const cur = Number(strip.style.getPropertyValue('--d') || getComputedStyle(strip).getPropertyValue('--d')) % 10
+      const target = Number(ch)
+      if (target !== cur) {
+        const pos2 = up && target < cur ? target + 10 : target
+        strip.classList.remove('snap')
+        strip.style.setProperty('--d', String(pos2))
+        if (pos2 >= 10) {
+          strip.addEventListener(
+            'transitionend',
+            () => {
+              strip.classList.add('snap')
+              strip.style.setProperty('--d', String(target))
+              requestAnimationFrame(() => requestAnimationFrame(() => strip.classList.remove('snap')))
+            },
+            { once: true },
+          )
+        }
+      }
     }
+    node.dataset.pos = String(pos)
+    if (!isDigit) node.textContent = ch
     next.push(node)
   })
   el.replaceChildren(...next)

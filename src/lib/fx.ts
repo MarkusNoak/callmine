@@ -17,5 +17,16 @@ export function startFx() {
     card.style.setProperty('--my', `${e.clientY - r.top}px`)
   }
   document.addEventListener('pointermove', move, { passive: true })
-  return () => document.removeEventListener('pointermove', move)
+
+  // Klockor som går i realtid, med sekunder.
+  const tick = () => {
+    const now = new Date().toLocaleTimeString('sv-SE', { timeZone: 'Europe/Stockholm' })
+    document.querySelectorAll<HTMLElement>('[data-clock]').forEach((el) => (el.textContent = now))
+  }
+  tick()
+  const clock = setInterval(tick, 1000)
+  return () => {
+    document.removeEventListener('pointermove', move)
+    clearInterval(clock)
+  }
 }
