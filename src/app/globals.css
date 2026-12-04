@@ -1,60 +1,73 @@
 @import "tailwindcss";
 
-/* Riktning A, ljus klarhet: frostat glas, svart text, en accentfärg. */
+/*
+ * Ljus, lugn och redaktionell: varmvit yta, svart text, tunna rubriker,
+ * små versala etiketter och en enda guldton som accent. Färg används bara
+ * för signalerna i samtalen.
+ */
 @theme {
   --font-sans: "Geist", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --color-ink: #0d0f18;
-  --color-muted: #6b7183;
-  --color-faint: #9aa0b2;
-  --color-line: rgb(13 15 24 / 0.07);
-  --color-accent: #5b6cff;
-  --color-accent-soft: #eef0ff;
-  --color-accent-ink: #3d4bdb;
+  --color-ink: #0b0b0c;
+  --color-muted: #6e6e73;
+  --color-faint: #a1a1a6;
+  --color-line: rgb(11 11 12 / 0.08);
+  --color-paper: #f5f5f3;
+  --color-chip: #efefec;
+  --color-gold: #c9a23a;
 
-  --color-buy: #10b981;
-  --color-miss: #f59e0b;
-  --color-up: #6d5dfc;
-  --color-churn: #f43f5e;
+  --color-accent: #0b0b0c;
+  --color-accent-soft: #efefec;
+  --color-accent-ink: #0b0b0c;
 
-  --color-ok: #0e8a5f;
-  --color-ok-soft: #e5f7ef;
-  --color-wait: #a86400;
-  --color-wait-soft: #fff3df;
-  --color-bad: #c81e3a;
-  --color-bad-soft: #ffe8ec;
+  --color-buy: #2f9e6b;
+  --color-miss: #c98a1a;
+  --color-up: #6b63d9;
+  --color-churn: #d0485d;
 
-  --shadow-card: 0 0 0 1px rgb(13 15 24 / 0.06), 0 1px 2px rgb(13 15 24 / 0.04), 0 12px 32px -16px rgb(40 50 90 / 0.18);
-  --shadow-chip: 0 0 0 1px rgb(13 15 24 / 0.07), 0 2px 6px -2px rgb(13 15 24 / 0.12);
+  --color-ok: #1f7a4a;
+  --color-ok-soft: #e8f4ec;
+  --color-wait: #94650c;
+  --color-wait-soft: #f8f0dc;
+  --color-bad: #b4233c;
+  --color-bad-soft: #fbe9ec;
+
+  --shadow-card: 0 0 0 1px rgb(11 11 12 / 0.06), 0 1px 2px rgb(11 11 12 / 0.03), 0 18px 40px -24px rgb(11 11 12 / 0.16);
+  --shadow-chip: 0 0 0 1px rgb(11 11 12 / 0.08);
 }
 
 @layer base {
   html {
     min-height: 100%;
     color: var(--color-ink);
-    background-color: #f4f5f9;
-    background-image:
-      radial-gradient(60% 50% at 85% -10%, rgb(120 130 255 / 0.16), transparent 70%),
-      radial-gradient(50% 40% at -10% 10%, rgb(200 150 255 / 0.12), transparent 70%),
-      linear-gradient(160deg, #f7f8fb 0%, #eef1f8 45%, #f4eff8 100%);
-    background-attachment: fixed;
+    background: var(--color-paper);
   }
   body {
     min-height: 100dvh;
+    font-feature-settings: "ss01", "tnum" 0;
   }
   ::selection {
-    background: var(--color-accent-soft);
+    background: #ece3c6;
   }
 }
 
 @layer components {
   .card {
-    border-radius: 18px;
-    background: rgb(255 255 255 / 0.78);
+    border-radius: 16px;
+    background: #fff;
     box-shadow: var(--shadow-card);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+  }
+  /* Mjuk pastellbakgrund bakom ett produktkort, som en scen. */
+  .stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    background:
+      radial-gradient(60% 70% at 12% 0%, rgb(236 222 196 / 0.9), transparent 70%),
+      radial-gradient(55% 60% at 100% 100%, rgb(205 214 236 / 0.9), transparent 70%),
+      radial-gradient(40% 50% at 70% 10%, rgb(226 220 240 / 0.8), transparent 70%),
+      #ecebe8;
   }
   .btn {
     display: inline-flex;
@@ -62,30 +75,113 @@
     justify-content: center;
     gap: 6px;
     border-radius: 999px;
-    padding: 7px 14px;
+    padding: 7px 15px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 400;
     white-space: nowrap;
     color: #fff;
     background: var(--color-ink);
     transition: transform 0.15s, background 0.15s;
   }
   .btn:hover {
-    background: #262a38;
+    background: #2a2a2d;
   }
   .btn:active {
     transform: scale(0.98);
   }
   .btn-ghost {
     color: var(--color-ink);
-    background: #fff;
-    box-shadow: var(--shadow-chip);
+    background: var(--color-chip);
   }
   .btn-ghost:hover {
-    background: #f7f8fb;
+    background: #e6e6e2;
   }
   .label {
     font-size: 12px;
     color: var(--color-muted);
+  }
+  /* Små versala etiketter ovanför tal och kort. */
+  .micro {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    color: #fff;
+    background: var(--color-ink);
+  }
+  .tag-soft {
+    color: var(--color-ink);
+    background: var(--color-chip);
+  }
+  .display {
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+  }
+}
+
+/* Siffrorna rullar fram som på ett räkneverk. */
+@keyframes roll {
+  from {
+    transform: translateY(0);
+  }
+}
+.roll {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1;
+}
+.roll > span {
+  display: block;
+  transform: translateY(calc(var(--d) * -1em));
+  animation: roll 1.6s cubic-bezier(0.16, 0.8, 0.12, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+.roll > span > i {
+  display: block;
+  height: 1em;
+  font-style: normal;
+}
+
+/* Linjer växer fram från vänster. */
+@keyframes draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+.draw {
+  transform-origin: left center;
+  animation: draw 1.6s cubic-bezier(0.3, 0.7, 0.1, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll > span,
+  .draw,
+  .rise {
+    animation: none;
   }
 }

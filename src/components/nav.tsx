@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Suspense } from 'react'
+import { Mark } from './ui/mark'
 
 const TABS = [
   { href: '/', label: 'Översikt' },
@@ -15,7 +16,7 @@ const isActive = (href: string, path: string | null) =>
   path != null &&
   (href === '/' ? path === '/' : path.startsWith(href) || (href === '/ringlista' && path.startsWith('/calls')))
 
-function TabLinks({ path, className, linkClass }: { path: string | null; className: string; linkClass: string }) {
+function TabLinks({ path, className }: { path: string | null; className: string }) {
   return (
     <nav aria-label="Avsnitt" className={className}>
       {TABS.map((tab) => (
@@ -23,7 +24,7 @@ function TabLinks({ path, className, linkClass }: { path: string | null; classNa
           key={tab.href}
           href={tab.href}
           aria-current={isActive(tab.href, path) ? 'page' : undefined}
-          className={`rounded-full px-3.5 py-1.5 text-[13px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:bg-white aria-[current=page]:text-ink aria-[current=page]:shadow-chip ${linkClass}`}
+          className="relative px-1 py-1 text-[14px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-1 aria-[current=page]:after:-bottom-[3px] aria-[current=page]:after:h-px aria-[current=page]:after:bg-gold"
         >
           {tab.label}
         </Link>
@@ -32,12 +33,12 @@ function TabLinks({ path, className, linkClass }: { path: string | null; classNa
   )
 }
 
-function ActiveTabs(props: { className: string; linkClass: string }) {
+function ActiveTabs(props: { className: string }) {
   return <TabLinks path={usePathname()} {...props} />
 }
 
 /** Flikarna markerar aktiv sida; utan adressen (vid förrendering) visas de omarkerade. */
-function Tabs(props: { className: string; linkClass: string }) {
+function Tabs(props: { className: string }) {
   return (
     <Suspense fallback={<TabLinks path={null} {...props} />}>
       <ActiveTabs {...props} />
@@ -47,21 +48,21 @@ function Tabs(props: { className: string; linkClass: string }) {
 
 export function Nav({ badge }: { badge?: React.ReactNode }) {
   return (
-    <>
-      <header className="card sticky top-3 z-20 flex items-center justify-between gap-4 rounded-2xl py-2 pr-2 pl-4">
-        <Link href="/" className="flex items-center gap-2.5 text-[15px] font-medium tracking-tight">
-          <span className="size-5 rounded-md bg-gradient-to-br from-accent to-[#a06bff]" aria-hidden />
+    <header className="sticky top-0 z-20 -mx-4 bg-paper/85 px-4 backdrop-blur-md sm:-mx-6 sm:px-6">
+      <div className="grid h-16 grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" className="flex items-center gap-2.5 text-[17px] tracking-[-0.02em]">
+          <Mark className="size-6" />
           Callmine
         </Link>
-        <Tabs className="hidden gap-0.5 md:flex" linkClass="" />
-        <div className="flex items-center gap-3">
+        <Tabs className="hidden gap-6 md:flex" />
+        <div className="flex items-center justify-end gap-3">
           {badge}
-          <Link href="/ladda-upp" className="btn">
+          <Link href="/ladda-upp" className="btn btn-ghost">
             Ladda upp
           </Link>
         </div>
-      </header>
-      <Tabs className="mt-3 flex gap-1 overflow-x-auto md:hidden" linkClass="" />
-    </>
+      </div>
+      <Tabs className="flex gap-5 overflow-x-auto pb-3 md:hidden" />
+    </header>
   )
 }

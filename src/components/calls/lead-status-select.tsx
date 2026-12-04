@@ -39,7 +39,7 @@ export function LeadStatusSelect({
       <select
         value={current}
         onChange={(e) => void change(e.target.value as LeadStatus)}
-        className="rounded-full bg-white px-3 py-1.5 text-[13px] shadow-chip outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="rounded-full bg-chip px-3 py-1 text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {LEAD_STATUSES.map((status) => (
           <option key={status} value={status}>

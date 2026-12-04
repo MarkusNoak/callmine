@@ -8,8 +8,10 @@ import { CallTimeline } from '@/components/calls/call-timeline'
 import { LeadStatusSelect } from '@/components/calls/lead-status-select'
 import { CopyButton } from '@/components/ui/copy-button'
 import { NotConfigured } from '@/components/ui/page-head'
-import { ScoreRing } from '@/components/ui/score'
-import { Pill } from '@/components/ui/tag'
+import { Mark } from '@/components/ui/mark'
+import { Rolling } from '@/components/ui/rolling'
+import { confidence, Score } from '@/components/ui/score'
+import { Pill, SignalTag } from '@/components/ui/tag'
 import { getCall, isReady, listAgentRuns } from '@/lib/data'
 import {
   formatDate,
@@ -38,49 +40,51 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
   const sellerShare = metrics?.speakers.find((s) => s.speaker === seller)?.talkShare
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-6">
       <AutoRefresh active={pending} />
       <Link href="/ringlista" className="text-[13px] text-muted hover:text-ink">
         ← Ringlista
       </Link>
 
-      <header className="card p-6">
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div className="min-w-0">
-            <h1 className="text-[30px] leading-tight font-medium tracking-[-0.035em]">{title}</h1>
-            <p className="mt-1 text-[13px] text-muted">
-              {[
-                a?.customer_name && a?.company,
-                call.seller_name && `Säljare ${call.seller_name}`,
-                formatDate(call.created_at),
-                call.duration_seconds != null && formatTime(call.duration_seconds),
-                a && OUTCOME_LABELS[a.outcome],
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              {call.is_lead && <LeadStatusSelect id={call.id} value={call.lead_status} />}
-              {call.crm_ref && <Pill tone="ok">Loggat i CRM</Pill>}
-              {pending && <Pill tone="accent">{STATUS_LABELS[call.status]}</Pill>}
-            </div>
+      <header className="flex flex-wrap items-end justify-between gap-8 pt-2">
+        <div className="min-w-0">
+          <p className="micro">
+            {call.is_lead ? 'Möjlighet' : 'Samtal'}
+            {a && <span className="ml-2 normal-case tracking-normal text-faint">{confidence(call.score)}</span>}
+          </p>
+          <h1 className="display mt-3 text-[40px] sm:text-[56px]">{title}</h1>
+          <p className="mt-3 text-[14px] text-muted">
+            {[
+              a?.customer_name && a?.company,
+              call.seller_name && `Säljare ${call.seller_name}`,
+              formatDate(call.created_at),
+              call.duration_seconds != null && formatTime(call.duration_seconds),
+              a && OUTCOME_LABELS[a.outcome],
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            {call.is_lead && <LeadStatusSelect id={call.id} value={call.lead_status} />}
+            {a && [...new Set(a.signals.map((s) => s.type))].map((t) => <SignalTag key={t} type={t} chip />)}
+            {call.crm_ref && <Pill tone="ok">Loggat i CRM</Pill>}
+            {pending && <Pill tone="accent">{STATUS_LABELS[call.status]}</Pill>}
           </div>
-          {a && (
-            <div className="flex items-center gap-6">
-              {call.deal_value ? (
-                <div className="text-right">
-                  <b className="block text-[26px] font-medium tracking-[-0.035em] tabular-nums">{formatMoney(call.deal_value)}</b>
-                  <span className="label">uppskattat värde</span>
-                </div>
-              ) : null}
-              <ScoreRing value={call.score ?? 0} />
-            </div>
-          )}
         </div>
-
-        {transcript && transcript.length > 0 && a && (
-          <div className="mt-6">
-            <CallTimeline turns={transcript} duration={call.duration_seconds ?? 0} seller={seller} signals={a.signals} />
+        {a && (
+          <div className="flex items-end gap-8">
+            {call.deal_value ? (
+              <div className="text-right">
+                <p className="micro">Uppskattat värde</p>
+                <Rolling text={formatMoney(call.deal_value)} className="display mt-2 text-[36px]" />
+              </div>
+            ) : null}
+            <div className="text-right">
+              <p className="micro">Sannolikhet</p>
+              <div className="mt-2">
+                <Score value={call.score} large />
+              </div>
+            </div>
           </div>
         )}
       </header>
@@ -92,54 +96,108 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
         </p>
       )}
 
+      {transcript && transcript.length > 0 && a && (
+        <section className="card px-6 pt-6 pb-5 sm:px-8">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+            <p className="micro">Chansen till affär, genom samtalet</p>
+            <p className="text-xs text-muted">Kurvan landar på {call.score} av 100</p>
+          </div>
+          <CallTimeline
+            turns={transcript}
+            duration={call.duration_seconds ?? 0}
+            seller={seller}
+            signals={a.signals}
+            score={call.score ?? 0}
+          />
+        </section>
+      )}
+
       {a && (
-        <div className="grid gap-3.5 lg:grid-cols-[7fr_5fr]">
-          <div className="space-y-3.5">
+        <div className="grid gap-6 lg:grid-cols-[7fr_5fr]">
+          <div className="space-y-6">
             {a.signals.length > 0 && (
-              <section className="card space-y-2.5 p-5">
-                <h2 className="text-[15px] font-medium">Vad kunden sa</h2>
-                {a.signals.map((s, i) => (
-                  <div key={i} className="rounded-xl border-l-[3px] bg-[#f7f8fb] px-4 py-3" style={{ borderColor: SIGNAL_COLORS[s.type] }}>
-                    <div className="flex items-center justify-between text-[11.5px] font-medium" style={{ color: SIGNAL_COLORS[s.type] }}>
-                      <span className="flex items-center gap-2">
-                        <span className="flex size-4 items-center justify-center rounded-full text-[9.5px] text-white" style={{ background: SIGNAL_COLORS[s.type] }}>
-                          {i + 1}
-                        </span>
-                        {SIGNAL_LABELS[s.type] ?? s.type}
+              <section className="card px-6 py-2 sm:px-8">
+                <p className="micro pt-5 pb-2">Vad kunden sa</p>
+                <ol>
+                  {a.signals.map((s, i) => (
+                    <li key={i} className="grid grid-cols-[28px_1fr] gap-3 border-t border-line py-5 first:border-t-0">
+                      <span
+                        className="mt-0.5 flex size-[22px] items-center justify-center rounded-full font-mono text-[10.5px] text-white"
+                        style={{ background: SIGNAL_COLORS[s.type] }}
+                      >
+                        {i + 1}
                       </span>
-                      <span className="font-mono font-normal text-muted">{s.timestamp}</span>
-                    </div>
-                    <p className="mt-1.5 text-[15px] tracking-[-0.01em]">”{s.quote}”</p>
-                    <p className="mt-1 text-xs text-muted">{s.explanation}</p>
-                  </div>
-                ))}
+                      <div>
+                        <div className="flex items-baseline justify-between gap-3 text-xs">
+                          <span style={{ color: SIGNAL_COLORS[s.type] }}>{SIGNAL_LABELS[s.type] ?? s.type}</span>
+                          <span className="font-mono text-faint">{s.timestamp}</span>
+                        </div>
+                        <p className="mt-1.5 text-[18px] leading-snug tracking-[-0.015em]">”{s.quote}”</p>
+                        <p className="mt-1.5 text-[13px] text-muted">{s.explanation}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </section>
             )}
 
             {a.suggested_opener && (
-              <section className="flex flex-col items-start justify-between gap-4 rounded-[18px] bg-ink p-5 text-white sm:flex-row sm:items-center">
-                <div>
-                  <span className="text-[11.5px] text-white/60">Öppna med</span>
-                  <p className="mt-1 text-[15px] leading-snug">{a.suggested_opener}</p>
-                  {a.suggested_close && <p className="mt-2 text-xs text-white/60">Nästa steg: {a.suggested_close}</p>}
+              <section className="stage p-5 sm:p-10">
+                <div className="card mx-auto max-w-[520px] p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="micro">Förberedelse</p>
+                      <p className="mt-1.5 text-[20px] tracking-[-0.02em]">{title}</p>
+                    </div>
+                    <Score value={call.score} />
+                  </div>
+                  <dl className="mt-4 grid grid-cols-3 gap-3 text-[13px]">
+                    <div>
+                      <dt className="text-[11px] text-muted">Säljare</dt>
+                      <dd className="mt-0.5">{call.seller_name ?? '–'}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] text-muted">Värde</dt>
+                      <dd className="mt-0.5 tabular-nums">{call.deal_value ? formatMoney(call.deal_value) : '–'}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] text-muted">Produkt</dt>
+                      <dd className="mt-0.5 truncate">{a.products[0] ?? '–'}</dd>
+                    </div>
+                  </dl>
+                  <div className="mt-4 flex gap-3 border-t border-line pt-4">
+                    <Mark className="mt-0.5 size-5 shrink-0" />
+                    <div>
+                      <p className="text-[15px] leading-snug">{a.suggested_opener}</p>
+                      {a.suggested_close && <p className="mt-2 text-[13px] text-muted">Nästa steg: {a.suggested_close}</p>}
+                    </div>
+                  </div>
+                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+                    <CopyButton text={a.suggested_opener} className="btn btn-ghost" />
+                    <a href="#transkript" className="btn btn-ghost">Transkript</a>
+                    {call.customer_phone && (
+                      <a href={`tel:${call.customer_phone.replace(/\s/g, '')}`} className="btn ml-auto">
+                        Ring nu
+                      </a>
+                    )}
+                  </div>
                 </div>
-                <CopyButton text={a.suggested_opener} className="btn bg-white text-ink hover:bg-white/90" />
               </section>
             )}
 
-            <section className="card grid gap-5 p-5 sm:grid-cols-2">
+            <section className="card grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
               <div>
-                <h2 className="label">Sammanfattning</h2>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed">{a.summary || '–'}</p>
+                <h2 className="micro">Sammanfattning</h2>
+                <p className="mt-2 text-[14px] leading-relaxed">{a.summary || '–'}</p>
               </div>
               <div>
-                <h2 className="label">{call.is_lead ? 'Varför det är ett lead' : 'Bedömning'}</h2>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed">{a.why_lead || '–'}</p>
+                <h2 className="micro">{call.is_lead ? 'Varför det är ett lead' : 'Bedömning'}</h2>
+                <p className="mt-2 text-[14px] leading-relaxed">{a.why_lead || '–'}</p>
               </div>
               {a.value_basis && (
                 <div>
-                  <h2 className="label">Värdet bygger på</h2>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed">{a.value_basis}</p>
+                  <h2 className="micro">Värdet bygger på</h2>
+                  <p className="mt-2 text-[14px] leading-relaxed">{a.value_basis}</p>
                 </div>
               )}
               {[
@@ -149,10 +207,10 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
               ].map(([label, items]) =>
                 (items as string[]).length ? (
                   <div key={label as string}>
-                    <h2 className="label">{label as string}</h2>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <h2 className="micro">{label as string}</h2>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
                       {(items as string[]).map((x) => (
-                        <span key={x} className="rounded-full bg-[#f1f2f8] px-2.5 py-1 text-xs">{x}</span>
+                        <span key={x} className="tag tag-soft">{x}</span>
                       ))}
                     </div>
                   </div>
@@ -161,19 +219,19 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
             </section>
           </div>
 
-          <aside className="space-y-3.5">
-            <section className="card px-5 pt-4 pb-2">
-              <h2 className="pb-1 text-[15px] font-medium">Agenternas steg</h2>
+          <aside className="space-y-6">
+            <section className="card px-6 pt-5 pb-2">
+              <h2 className="micro pb-1">Agenternas steg</h2>
               <ActivityFeed runs={runs} empty="Inga agenter har körts för samtalet." />
             </section>
 
             {draft && (
-              <section className="card p-5">
+              <section className="card p-6">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-[15px] font-medium">Mejlutkast</h2>
+                  <h2 className="micro">Mejlutkast</h2>
                   <Pill tone="wait">Väntar på dig</Pill>
                 </div>
-                <p className="mt-3 text-[13px] font-medium">{String(draft.payload?.subject ?? '')}</p>
+                <p className="mt-3 text-[15px]">{String(draft.payload?.subject ?? '')}</p>
                 <p className="mt-1.5 text-[13px] leading-relaxed whitespace-pre-line text-muted">{String(draft.payload?.body ?? '')}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <CopyButton text={`${draft.payload?.subject ?? ''}\n\n${draft.payload?.body ?? ''}`} label="Kopiera mejlet" />
@@ -183,15 +241,15 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
             )}
 
             {a.coaching_tip && (
-              <section className="card p-5">
-                <h2 className="text-[15px] font-medium">Tips till säljaren</h2>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{a.coaching_tip}</p>
+              <section className="card p-6">
+                <h2 className="micro">Tips till säljaren</h2>
+                <p className="mt-2 text-[14px] leading-relaxed">{a.coaching_tip}</p>
               </section>
             )}
 
             {metrics && metrics.speakers.length > 0 && (
-              <section className="card p-5">
-                <h2 className="text-[15px] font-medium">Samtalsmått</h2>
+              <section className="card p-6">
+                <h2 className="micro">Samtalsmått</h2>
                 {sellerShare != null && (
                   <div className="mt-3">
                     <div className="flex justify-between text-xs text-muted">
@@ -199,8 +257,8 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
                       <span>Kunden {Math.round((1 - sellerShare) * 100)} %</span>
                     </div>
                     <div className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
-                      <i className="bg-accent" style={{ width: `${sellerShare * 100}%` }} />
-                      <i className="flex-1 bg-[#22c3e6]" />
+                      <i className="bg-ink" style={{ width: `${sellerShare * 100}%` }} />
+                      <i className="flex-1 bg-[#8f93b8]" />
                     </div>
                   </div>
                 )}
@@ -221,16 +279,16 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
       )}
 
       {transcript && transcript.length > 0 && (
-        <details className="card group p-5">
-          <summary className="cursor-pointer list-none text-[15px] font-medium">
-            Transkript <span className="text-xs font-normal text-muted group-open:hidden">· visa</span>
+        <details id="transkript" className="card group p-6">
+          <summary className="micro cursor-pointer list-none">
+            Transkript <span className="normal-case tracking-normal text-faint group-open:hidden">· visa</span>
           </summary>
-          <div className="mt-4 space-y-2.5 text-[13.5px]">
+          <div className="mt-4 space-y-2.5 text-[14px] leading-relaxed">
             {transcript.map((t, i) => (
               <p key={i} className="grid grid-cols-[48px_1fr] gap-3">
                 <span className="font-mono text-xs text-faint tabular-nums">{formatTime(t.start)}</span>
                 <span>
-                  <span className={`font-medium ${t.speaker === seller ? 'text-accent-ink' : 'text-[#0e8fae]'}`}>{speakerLabel(t.speaker)}:</span> {t.text}
+                  <span className={`font-medium ${t.speaker === seller ? 'text-ink' : 'text-[#5d6290]'}`}>{speakerLabel(t.speaker)}:</span> {t.text}
                 </span>
               </p>
             ))}

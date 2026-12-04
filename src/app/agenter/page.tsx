@@ -14,20 +14,21 @@ export default async function Agents() {
   return (
     <div>
       <PageHead
-        title="Agenter"
+        eyebrow="Agenter"
+        title="Nästa steg tas innan säljaren hunnit lägga på"
         lede="Agenterna tar nästa steg efter varje samtal. Inget skickas till en kund utan att säljaren godkänt det."
       />
-      <div className="grid gap-3.5 lg:grid-cols-[7fr_5fr]">
-        <div className="grid content-start gap-3.5 sm:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-[7fr_5fr]">
+        <div className="grid content-start gap-4 sm:grid-cols-2">
           {AGENTS.map((agent) => (
-            <article key={agent.id} className={`card flex flex-col gap-3 p-5 ${states[agent.id] ? '' : 'opacity-75'}`}>
+            <article key={agent.id} className={`card flex flex-col gap-3 p-6 transition-opacity ${states[agent.id] ? '' : 'opacity-70'}`}>
               <div className="flex items-center justify-between gap-3">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+                <span className={`flex size-9 items-center justify-center rounded-full ${states[agent.id] ? 'bg-ink text-white' : 'bg-chip text-ink'}`}>
                   <Icon name={agent.id} className="size-[17px]" />
                 </span>
                 <AgentToggle id={agent.id} enabled={states[agent.id]} soon={!agent.ready} locked={isDemo()} />
               </div>
-              <h2 className="text-[15px] font-medium">{agent.name}</h2>
+              <h2 className="mt-2 text-[18px] tracking-[-0.02em]">{agent.name}</h2>
               <p className="text-[13px] leading-relaxed text-muted">{agent.description}</p>
               <div className="mt-auto flex justify-between gap-3 border-t border-line pt-3 text-xs text-faint">
                 <span>{agent.trigger}</span>
@@ -36,8 +37,8 @@ export default async function Agents() {
             </article>
           ))}
         </div>
-        <aside className="card self-start px-5 pt-4 pb-2">
-          <h2 className="pb-1 text-[15px] font-medium">Aktivitet</h2>
+        <aside className="card self-start px-6 pt-5 pb-2">
+          <h2 className="micro pb-1">Aktivitet</h2>
           <ActivityFeed runs={runs} empty="Agenterna har inte gjort något än." />
         </aside>
       </div>

@@ -113,10 +113,10 @@ export function UploadZone() {
           dragging ? 'ring-2 ring-accent' : 'hover:bg-white'
         }`}
       >
-        <span className="mx-auto mb-4 flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
+        <span className="mx-auto mb-4 flex size-11 items-center justify-center rounded-full bg-chip text-ink">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
         </span>
-        <span className="block text-[15px] font-medium">
+        <span className="block text-[17px] tracking-[-0.01em]">
           Släpp samtalsinspelningar här eller klicka för att välja
         </span>
         <span className="mt-1 block text-sm text-muted">

@@ -47,10 +47,10 @@ export function AgentToggle({
         aria-label={on ? 'Pausa agenten' : 'Aktivera agenten'}
         disabled={soon || locked}
         onClick={() => void toggle()}
-        className="relative h-[18px] w-[30px] shrink-0 rounded-full bg-[#dfe2ec] transition-colors aria-checked:bg-accent disabled:opacity-40"
+        className="relative h-[22px] w-[38px] shrink-0 rounded-full bg-[#e2e2de] transition-colors duration-300 aria-checked:bg-ink disabled:cursor-not-allowed"
       >
         <span
-          className={`absolute top-[3px] left-[3px] size-3 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-3' : ''}`}
+          className={`absolute top-[3px] left-[3px] size-4 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/.25)] transition-transform duration-300 ${on ? 'translate-x-4' : ''}`}
         />
       </button>
     </span>

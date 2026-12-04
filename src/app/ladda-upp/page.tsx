@@ -8,7 +8,8 @@ export default async function Upload() {
   return (
     <div className="max-w-3xl">
       <PageHead
-        title="Ladda upp samtal"
+        eyebrow="Ladda upp"
+        title="Inspelningar utanför telefonin"
         lede="För inspelningar som inte kommer via telefonin. Varje fil transkriberas och analyseras, och leads hamnar i ringlistan."
       />
       {isDemo() ? (

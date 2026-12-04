@@ -20,35 +20,35 @@ export default async function CallList() {
   const processing = others.some((c) => c.status !== 'done' && c.status !== 'failed')
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-6">
       <AutoRefresh active={processing} />
-      <PageHead title="Ringlista" lede="Samtalen där en affär missades, sorterade på hur sannolikt ett nytt samtal ger resultat." />
+      <PageHead eyebrow="Ringlista" title="Affärerna som redan finns i samtalen" lede="Samtalen där en affär missades, sorterade på hur sannolikt ett nytt samtal ger resultat." />
 
       <section className="card overflow-hidden">
-        <div className="flex items-baseline justify-between px-5 pt-4 pb-3">
-          <h2 className="text-[15px] font-medium">Att ringa</h2>
+        <div className="flex items-baseline justify-between px-6 pt-5 pb-3">
+          <h2 className="micro">Att ringa</h2>
           <span className="text-xs text-muted">{open.length} leads</span>
         </div>
         {open.length ? (
           <LeadTable calls={open} />
         ) : (
-          <p className="border-t border-line px-5 py-6 text-sm text-muted">Inga öppna leads just nu.</p>
+          <p className="border-t border-line px-6 py-6 text-sm text-muted">Inga öppna leads just nu.</p>
         )}
       </section>
 
       {handled.length > 0 && (
         <section className="card overflow-hidden">
-          <h2 className="px-5 pt-4 pb-3 text-[15px] font-medium">Hanterade</h2>
+          <h2 className="micro px-6 pt-5 pb-3">Hanterade</h2>
           <LeadTable calls={handled} showStatus />
         </section>
       )}
 
       {others.length > 0 && (
         <section className="card overflow-hidden">
-          <h2 className="px-5 pt-4 pb-3 text-[15px] font-medium">Övriga samtal</h2>
+          <h2 className="micro px-6 pt-5 pb-3">Övriga samtal</h2>
           <ul>
             {others.map((c) => (
-              <li key={c.id} className="grid grid-cols-[1fr_auto] items-center gap-3 border-t border-line px-5 py-3 text-[13px] sm:grid-cols-[1fr_140px_auto]">
+              <li key={c.id} className="grid grid-cols-[1fr_auto] items-center gap-3 border-t border-line px-6 py-3.5 text-[13.5px] sm:grid-cols-[1fr_140px_auto]">
                 <Link href={`/calls/${c.id}`} className="truncate hover:underline">
                   {c.analysis ? customerOf(c) : c.file_name}
                 </Link>

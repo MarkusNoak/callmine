@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { formatMoney, LEAD_STATUS_LABELS } from '@/lib/utils'
 import type { CallRow } from '@/types'
+import { Avatar } from '../ui/mark'
 import { Score } from '../ui/score'
 import { SignalTag } from '../ui/tag'
 
@@ -13,17 +14,19 @@ export function LeadTable({ calls, showStatus = false }: { calls: CallRow[]; sho
       {calls.map((call) => {
         const first = call.analysis?.signals[0]?.type
         return (
-          <li key={call.id} className="relative border-t border-line first:border-t-0 hover:bg-[#f7f8ff]">
-            <div className="grid grid-cols-[1fr_44px_72px] items-center gap-3 px-5 py-3 text-[13px] sm:grid-cols-[1fr_130px_110px_44px_72px]">
-              <div className="min-w-0">
-                <Link href={`/calls/${call.id}`} className="block truncate font-medium after:absolute after:inset-0">
-                  {customerOf(call)}
-                </Link>
-                <span className="block truncate text-xs text-muted">
-                  {[call.analysis?.customer_name && call.analysis?.company, call.seller_name]
-                    .filter(Boolean)
-                    .join(' · ') || ' '}
-                </span>
+          <li key={call.id} className="relative border-t border-line transition-colors hover:bg-[#fafaf8]">
+            <div className="grid grid-cols-[1fr_48px_72px] items-center gap-3 px-6 py-3.5 text-[13.5px] sm:grid-cols-[1fr_130px_110px_48px_72px]">
+              <div className="flex min-w-0 items-center gap-3">
+                <Avatar name={customerOf(call)} className="hidden size-8 text-[11px] sm:inline-flex" />
+                <div className="min-w-0">
+                  <Link href={`/calls/${call.id}`} className="block truncate after:absolute after:inset-0">
+                    {customerOf(call)}
+                  </Link>
+                  <span className="block truncate text-xs text-muted">
+                    {[call.analysis?.customer_name && call.analysis?.company, call.seller_name].filter(Boolean).join(' · ') ||
+                      ' '}
+                  </span>
+                </div>
               </div>
               <span className="hidden sm:block">{first && <SignalTag type={first} />}</span>
               <span className="hidden text-right tabular-nums sm:block">

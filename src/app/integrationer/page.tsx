@@ -2,13 +2,14 @@ import { connection } from 'next/server'
 import { Icon } from '@/components/ui/icons'
 import { PageHead } from '@/components/ui/page-head'
 import { Pill } from '@/components/ui/tag'
+import { SourcesDiagram } from '@/components/sources-diagram'
 import { CRM_PROVIDERS } from '@/lib/crm'
 import { isDemo } from '@/lib/data'
 import { TELEPHONY_PROVIDERS } from '@/lib/telephony'
 
 function Row({ name, on, soon, note }: { name: string; on: boolean; soon?: boolean; note?: string }) {
   return (
-    <li className="flex items-center justify-between gap-3 border-t border-line py-3 text-[13px] first:border-t-0">
+    <li className="flex items-center justify-between gap-3 border-t border-line py-3.5 text-[13.5px] first:border-t-0">
       <span>
         {name}
         {note && <span className="block text-xs text-muted">{note}</span>}
@@ -20,12 +21,12 @@ function Row({ name, on, soon, note }: { name: string; on: boolean; soon?: boole
 
 function Group({ icon, title, lede, children }: { icon: Parameters<typeof Icon>[0]['name']; title: string; lede: string; children: React.ReactNode }) {
   return (
-    <section className="card p-5">
+    <section className="card p-6">
       <div className="flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+        <span className="flex size-9 items-center justify-center rounded-full bg-chip text-ink">
           <Icon name={icon} className="size-[17px]" />
         </span>
-        <h2 className="text-[15px] font-medium">{title}</h2>
+        <h2 className="text-[18px] tracking-[-0.02em]">{title}</h2>
       </div>
       <p className="mt-2 text-[13px] text-muted">{lede}</p>
       <ul className="mt-3">{children}</ul>
@@ -43,10 +44,12 @@ export default async function Integrations() {
   return (
     <div>
       <PageHead
-        title="Integrationer"
+        eyebrow="Integrationer"
+        title="Kopplas till de system ni redan har"
         lede="Appen kopplas till kundens befintliga system. Analysen och agenterna fungerar likadant oavsett vilket CRM eller vilken operatör som används."
       />
-      <div className="grid gap-3.5 md:grid-cols-2">
+      <SourcesDiagram />
+      <div className="mt-6 grid gap-6 md:grid-cols-2">
         <Group icon="phone" title="Telefoni" lede="Avslutade samtal skickas till appens webhook med en länk till inspelningen. Analysen startar direkt.">
           {TELEPHONY_PROVIDERS.map((p) => (
             <Row

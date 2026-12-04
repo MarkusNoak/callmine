@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         />
       </head>
       <body className="font-sans">
-        <div className="mx-auto max-w-[1240px] px-4 pt-3 pb-16 sm:px-6">
+        <div className="mx-auto max-w-[1200px] px-4 pb-24 sm:px-6">
           <Nav
             badge={
               <Suspense>
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               </Suspense>
             }
           />
-          <main className="mt-6">{children}</main>
+          <main className="mt-8">{children}</main>
         </div>
       </body>
     </html>
