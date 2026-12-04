@@ -6,6 +6,7 @@ import { createAdminClient, RECORDINGS_BUCKET } from '@/lib/supabase/admin'
 import { transcribe } from '@/lib/transcribe'
 import { computeVoiceMetrics } from '@/lib/voice-metrics'
 import type { Call } from '@/types'
+import { getBusinessProfile } from '@/lib/profile/store'
 
 const SIGNED_URL_TTL_SECONDS = 60 * 30
 
@@ -52,7 +53,7 @@ export async function processCall(id: string): Promise<void> {
       voice_metrics: voiceMetrics,
     })
 
-    const analysis = await analyzeCall(transcription.turns, voiceMetrics)
+    const analysis = await analyzeCall(transcription.turns, voiceMetrics, await getBusinessProfile())
 
     await update({
       status: 'done',

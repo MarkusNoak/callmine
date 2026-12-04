@@ -6,6 +6,7 @@ import { formatMoney } from '@/lib/utils'
 import { computeVoiceMetrics } from '@/lib/voice-metrics'
 import type { Call } from '@/types'
 import { getAgentStates, runAgentsForCall } from './run'
+import { getBusinessProfile } from '@/lib/profile/store'
 
 const label = (c: Call) => [c.analysis?.customer_name, c.analysis?.company].filter(Boolean).join(', ') || c.file_name
 const link = (id: string) => (process.env.APP_URL ? `${process.env.APP_URL.replace(/\/$/, '')}/calls/${id}` : '')
@@ -61,7 +62,7 @@ async function scanMail() {
     const { data: existing } = await supabase.from('calls').select('id').eq('source', 'email').eq('external_id', m.threadId).maybeSingle()
     if (existing) continue
     const turns = [{ speaker: 'Kund', start: 0, end: 0, text: `${m.subject}\n\n${m.text}` }]
-    const analysis = await analyzeCall(turns, computeVoiceMetrics(turns))
+    const analysis = await analyzeCall(turns, computeVoiceMetrics(turns), await getBusinessProfile())
     const { data: row } = await supabase
       .from('calls')
       .insert({

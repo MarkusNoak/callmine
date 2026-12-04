@@ -1,0 +1,195 @@
+/* share: Veckans affär, kortet som ska se ut som PNG-bilden */
+
+.deal-share-grid {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .deal-share-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+/* Kortet skalar med bredden: allt mäts i cqw så att proportionerna blir bildens, 1200 x 630. */
+.deal-card-wrap {
+  container-type: inline-size;
+}
+.deal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1200 / 630;
+  padding: 4.67cqw 5.33cqw;
+  overflow: hidden;
+  border: 1px solid rgb(233 216 166 / 0.22);
+  border-radius: 1.6cqw;
+  /* Fasta färger, även i ljust tema: kortet är en bild, inte en del av gränssnittet. */
+  color: #f2f1ee;
+  background:
+    radial-gradient(circle at 88% 8%, rgb(233 216 166 / 0.2), transparent 46%),
+    radial-gradient(circle at 6% 100%, rgb(185 180 255 / 0.16), transparent 50%),
+    #06070a;
+  box-shadow: 0 30px 80px -30px rgb(233 216 166 / 0.25);
+}
+.deal-card p {
+  margin: 0;
+}
+.deal-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.deal-card-eyebrow {
+  font-size: 1.67cqw;
+  letter-spacing: 0.33cqw;
+  text-transform: uppercase;
+  color: #e9d8a6;
+}
+.deal-card-pill {
+  padding: 0.67cqw 1.5cqw;
+  border: 1px solid rgb(163 230 196 / 0.4);
+  border-radius: 999px;
+  font-size: 1.5cqw;
+  letter-spacing: 0.17cqw;
+  text-transform: uppercase;
+  color: #a3e6c4;
+}
+.deal-card[data-kind='open'] .deal-card-pill {
+  border-color: rgb(233 216 166 / 0.4);
+  color: #e9d8a6;
+}
+.deal-card-value {
+  font-size: 10.67cqw;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.33cqw;
+  color: #f7f1df;
+  text-shadow: 0 0 4cqw rgb(233 216 166 / 0.25);
+}
+.deal-card-customer {
+  margin-top: 1.83cqw !important;
+  font-size: 3cqw;
+}
+.deal-card-seller {
+  margin-top: 0.67cqw !important;
+  font-size: 2cqw;
+  color: #9b9ba4;
+}
+.deal-card-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4cqw;
+}
+.deal-card-quote {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+  padding-left: 2cqw;
+  border-left: 0.25cqw solid #e9d8a6;
+}
+.deal-card-quote[hidden] {
+  display: none;
+}
+.deal-card-quote span {
+  font-size: 1.33cqw;
+  letter-spacing: 0.25cqw;
+  text-transform: uppercase;
+  color: #9b9ba4;
+}
+.deal-card-quote q {
+  margin-top: 0.83cqw;
+  font-size: 2.17cqw;
+  line-height: 1.35;
+}
+.deal-card-quote q::before {
+  content: '"';
+}
+.deal-card-quote q::after {
+  content: '"';
+}
+.deal-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  text-align: right;
+}
+.deal-card-days {
+  font-size: 3.67cqw;
+  color: #e9d8a6;
+}
+.deal-card-note {
+  font-size: 1.5cqw;
+  color: #9b9ba4;
+}
+.deal-card-brand {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  margin-top: 2.17cqw !important;
+  font-size: 1.67cqw;
+}
+.deal-card-mark {
+  width: 2.83cqw;
+  height: 2.83cqw;
+}
+
+/* Panelen med reglagen bredvid kortet. */
+.deal-share-panel {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+.deal-share-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 14px;
+  cursor: pointer;
+}
+.deal-share-row input {
+  margin-top: 3px;
+  accent-color: var(--color-gold-soft);
+}
+.deal-share-row small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+.deal-share-field {
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--color-muted);
+}
+.deal-share-field select,
+.deal-share-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--color-chip);
+}
+.deal-share-field textarea {
+  resize: vertical;
+}
+.deal-share-actions {
+  display: grid;
+  gap: 8px;
+}
+.deal-share-actions .btn {
+  justify-content: center;
+}
+.deal-share-hint {
+  font-size: 12px;
+  color: var(--color-faint);
+}

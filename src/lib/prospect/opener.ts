@@ -1,6 +1,8 @@
 import 'server-only'
 import Anthropic from '@anthropic-ai/sdk'
 import { openerFor, type IdealProfile } from './engine'
+import { getBusinessProfile } from '@/lib/profile/store'
+import { profileContext } from '@/lib/profile/types'
 
 /**
  * Ett första mejl till ett nytt bolag, på kundernas eget språk. Med Claude om
@@ -11,6 +13,8 @@ export async function writeOpener(input: { company: string; note: string; indust
   if (!process.env.ANTHROPIC_API_KEY) return fallback
   try {
     const client = new Anthropic()
+    // Bolagets egen profil ger rätt erbjudande och rätt tonläge i första kontakten.
+    const business = profileContext(await getBusinessProfile())
     const res = await client.messages.create({
       model: 'claude-opus-5-5',
       max_tokens: 2000,
@@ -21,7 +25,7 @@ export async function writeOpener(input: { company: string; note: string; indust
       messages: [
         {
           role: 'user',
-          content: `Bolag: ${input.company}\nBransch: ${input.industry ?? 'okänd'}\nVad vi vet: ${input.note || 'inget mer'}\n\nVad liknande kunder sagt:\n${profile.quotes.map((q) => `- "${q.text}"`).join('\n') || '- inget'}\nVanligaste behoven:\n${profile.needs.map((n) => `- ${n}`).join('\n') || '- inget'}`,
+          content: `${business ? `Om oss, säljarens bolag:\n${business}\n\n` : ''}Bolag att kontakta: ${input.company}\nBransch: ${input.industry ?? 'okänd'}\nVad vi vet: ${input.note || 'inget mer'}\n\nVad liknande kunder sagt:\n${profile.quotes.map((q) => `- "${q.text}"`).join('\n') || '- inget'}\nVanligaste behoven:\n${profile.needs.map((n) => `- ${n}`).join('\n') || '- inget'}`,
         },
       ],
     })

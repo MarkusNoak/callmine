@@ -4,6 +4,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { z } from 'zod'
 import type { Turn } from '@/types'
 import type { VoiceMetrics } from '@/lib/voice-metrics'
+import { profileContext, type BusinessProfile } from '@/lib/profile/types'
 
 const SignalSchema = z.object({
   type: z.enum([
@@ -100,7 +101,8 @@ Regler:
 - Ett samtal som slutade i affär utan kvarvarande möjlighet är inget lead. Ett samtal utan signaler är inget lead. Sätt då is_lead till false och en låg poäng.
 - Poängen ska spegla hur sannolikt ett uppföljande samtal ger resultat: 80+ betyder tydligt, uttalat intresse som aldrig fångades upp; 50–79 rimlig möjlighet; under 50 svagt eller osäkert.
 - Öppningsrepliken ska knyta an till något kunden faktiskt sa, så att uppringningen känns motiverad för kunden.
-- Affärsvärdet ska bygga på det som sägs i samtalet: antal användare, nämnda priser, avtalets storlek. Gissa inte fritt; saknas underlag, sätt 0.
+- Affärsvärdet ska bygga på det som sägs i samtalet: antal användare, nämnda priser, avtalets storlek. Finns en prislista i verksamhetsprofilen, räkna med den och skriv i value_basis vilka rader du använt. Gissa inte fritt; saknas underlag, sätt 0.
+- Verksamhetsprofilen, om den finns, beskriver säljarens eget bolag. Använd dess signalfraser som ledtrådar, inte som bevis: citatet avgör. Skriv öppningsrepliken och uppföljningsmejlet i profilens tonläge.
 - Uppföljningsmejlet ska vara kort, sakligt och utgå från det kunden bad om. Lova inget som inte sades i samtalet.
 
 Skriv alla fritextfält på svenska, kort och konkret.`
@@ -118,7 +120,9 @@ export function formatTranscript(turns: Turn[]) {
 export async function analyzeCall(
   turns: Turn[],
   metrics: VoiceMetrics,
+  profile?: BusinessProfile,
 ): Promise<Analysis> {
+  const business = profile ? profileContext(profile) : ''
   const client = new Anthropic()
 
   const response = await client.beta.messages.parse({
@@ -131,7 +135,7 @@ export async function analyzeCall(
     messages: [
       {
         role: 'user',
-        content: `<transkript>\n${formatTranscript(turns)}\n</transkript>\n\n<samtalsmatt>\n${JSON.stringify(metrics, null, 2)}\n</samtalsmatt>`,
+        content: `${business ? `<verksamhet>\n${business}\n</verksamhet>\n\n` : ''}<transkript>\n${formatTranscript(turns)}\n</transkript>\n\n<samtalsmatt>\n${JSON.stringify(metrics, null, 2)}\n</samtalsmatt>`,
       },
     ],
     output_config: {

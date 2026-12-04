@@ -1,3 +1,5 @@
+import { mountStarZoom } from './star-zoom'
+
 /**
  * Små effekter som inte behöver React: ljuset som följer pekaren över korten.
  * Används både i appen och i den statiska förhandsvisningen.
@@ -25,8 +27,10 @@ export function startFx() {
   }
   tick()
   const clock = setInterval(tick, 1000)
+  const unzoom = mountStarZoom()
   return () => {
     document.removeEventListener('pointermove', move)
     clearInterval(clock)
+    unzoom()
   }
 }

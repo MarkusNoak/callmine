@@ -1,0 +1,130 @@
+/* Verksamhetsprofilen. */
+.profile-row {
+  animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (max-width: 720px) {
+  .profile-row {
+    grid-template-columns: 1fr 1fr auto;
+  }
+}
+.profile-x {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--color-faint);
+  transition: color 0.2s, background 0.2s;
+}
+.profile-x:hover {
+  color: var(--color-bad);
+  background: var(--color-bad-soft);
+}
+.profile-seg {
+  flex: 1;
+  cursor: pointer;
+}
+.profile-seg span {
+  display: block;
+  border-radius: 9px;
+  padding: 7px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-muted);
+  transition: background 0.2s, color 0.2s;
+}
+.profile-seg input:checked + span {
+  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.09);
+  box-shadow: inset 0 0 0 1px rgb(233 216 166 / 0.35), 0 0 16px -6px rgb(233 216 166 / 0.7);
+}
+.profile-seg input:focus-visible + span {
+  outline: 2px solid #e9d8a6;
+}
+.profile-status[data-tone="ok"] {
+  color: var(--color-ok);
+}
+.profile-status[data-tone="bad"] {
+  color: var(--color-bad);
+}
+.profile-status[data-tone="muted"] {
+  color: var(--color-muted);
+}
+/* Medan AI:n läser webbplatsen snurrar en tunn ring i knappen. */
+.profile-spin {
+  display: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  animation: profile-spin 0.8s linear infinite;
+}
+[data-drafting="true"] .profile-spin {
+  display: inline-block;
+}
+@keyframes profile-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+/* När utkastet fylls i sveper ett guldsken över varje del. */
+.profile-flash {
+  animation: profile-flash 1.4s ease both;
+}
+@keyframes profile-flash {
+  0% {
+    box-shadow: var(--shadow-card), 0 0 0 1px rgb(233 216 166 / 0.6), 0 0 40px -6px rgb(233 216 166 / 0.6);
+  }
+}
+
+/* Stjärnan som växer ut till leadsidan (lib/star-zoom.ts). */
+.star-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.star-zoom-glow,
+.star-zoom-ring {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--r);
+  height: var(--r);
+  border-radius: 999px;
+  translate: -50% -50%;
+}
+.star-zoom-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent) 0%, color-mix(in srgb, var(--c) 18%, #06070a) 18%, #06070a 42%);
+  animation: star-zoom-grow 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.star-zoom-ring {
+  box-shadow: inset 0 0 0 1px var(--c), 0 0 40px var(--c);
+  animation: star-zoom-ring 0.6s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+@keyframes star-zoom-grow {
+  from {
+    scale: 0.004;
+    opacity: 0.6;
+  }
+}
+@keyframes star-zoom-ring {
+  from {
+    scale: 0.004;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.star-zoom-out {
+  animation: star-zoom-out 0.75s ease both;
+}
+@keyframes star-zoom-out {
+  to {
+    opacity: 0;
+  }
+}

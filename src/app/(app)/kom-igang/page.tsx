@@ -4,6 +4,8 @@ import { Dial } from '@/components/ui/dial'
 import { crmStatus } from '@/lib/crm'
 import { getAgentStates, isDemo, isReady, listCalls } from '@/lib/data'
 import { isSupabaseConfigured } from '@/lib/supabase/admin'
+import { getBusinessProfile } from '@/lib/profile/store'
+import { completeness } from '@/lib/profile/types'
 import { telephonyStatusAll } from '@/lib/telephony'
 
 interface Step {
@@ -16,7 +18,7 @@ interface Step {
 }
 
 /**
- * Kom igång: fyra steg från tomt konto till första hittade affären. Varje
+ * Kom igång: fem steg från tomt konto till första hittade affären. Varje
  * steg läser av om det redan är klart, så att listan alltid stämmer.
  */
 export default async function Onboarding() {
@@ -28,8 +30,17 @@ export default async function Onboarding() {
   const on = agents ? Object.values(agents).filter(Boolean).length : 0
   const calls = isReady() ? await listCalls() : []
   const found = calls.filter((c) => c.is_lead).length
+  const prof = completeness(await getBusinessProfile())
 
   const steps: Step[] = [
+    {
+      title: 'Beskriv verksamheten',
+      text: 'Produkter, priser, idealkund och tonläge. Klistra in er webbadress så fyller AI:n i ett utkast på en halv minut.',
+      done: prof.done >= 3,
+      href: '/profil',
+      action: 'Fyll i profilen',
+      detail: prof.done ? `${prof.done} av ${prof.total} delar ifyllda` : undefined,
+    },
     {
       title: 'Koppla telefonin',
       text: 'Lägg in Callmines webhook hos er operatör. Varje avslutat samtal skickas hit automatiskt.',
@@ -71,7 +82,7 @@ export default async function Onboarding() {
       <div>
         <p className="micro">Kom igång</p>
         <h1 className="display mt-4 text-[40px] leading-tight sm:text-[52px]">
-          {next ? 'Fyra steg till första affären.' : 'Allt är på plats.'}
+          {next ? 'Fem steg till första affären.' : 'Allt är på plats.'}
         </h1>
         <p className="mt-4 max-w-[420px] text-[15px] leading-relaxed text-muted">
           {next

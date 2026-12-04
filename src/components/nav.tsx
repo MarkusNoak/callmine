@@ -62,6 +62,12 @@ export function Nav({ badge }: { badge?: React.ReactNode }) {
         <Tabs className="hidden gap-1 rounded-full bg-white/[0.03] p-1 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] lg:flex" />
         <div className="flex items-center justify-end gap-3">
           {badge}
+          <Link href="/kunder" className="hidden text-[13px] text-muted transition-colors hover:text-ink xl:inline">
+            Kunder
+          </Link>
+          <Link href="/profil" className="hidden text-[13px] text-muted transition-colors hover:text-ink xl:inline">
+            Profil
+          </Link>
           <Link href="/integrationer" className="hidden text-[13px] text-muted transition-colors hover:text-ink xl:inline">
             Integrationer
           </Link>

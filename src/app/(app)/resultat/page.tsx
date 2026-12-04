@@ -48,9 +48,14 @@ export default async function Results() {
         lede="Varje affär här började som en signal i ett samtal som redan var ringt. Så här mycket har Callmine gett tillbaka."
 
       >
-        <Link href="/rapport" className="btn btn-ghost">
-          Veckorapporten
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/rapport" className="btn btn-ghost">
+            Veckorapporten
+          </Link>
+          <Link href="/veckans-affar" className="btn btn-ghost">
+            Veckans affär
+          </Link>
+        </div>
       </PageHead>
 
       <section className="card card-glow relative overflow-hidden p-8 sm:p-10">

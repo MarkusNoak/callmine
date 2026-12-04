@@ -8,6 +8,7 @@ import { CallTimeline, curvePoints } from '@/components/calls/call-timeline'
 import { QuoteCard } from '@/components/calls/quote-card'
 import { SharePanel } from '@/components/calls/share-panel'
 import { LeadStatusSelect } from '@/components/calls/lead-status-select'
+import { HistoryStrip } from '@/components/customer/history-strip'
 import { CopyButton } from '@/components/ui/copy-button'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Avatar, Mark } from '@/components/ui/mark'
@@ -16,7 +17,8 @@ import { Dial } from '@/components/ui/dial'
 import { confidence, Score } from '@/components/ui/score'
 import { Pill, SignalTag } from '@/components/ui/tag'
 import { quoteLinesFor } from '@/lib/agents/run'
-import { getCall, isReady, listAgentRuns } from '@/lib/data'
+import { customerKey, findCustomer } from '@/lib/customers'
+import { getCall, isReady, listAgentRuns, listCalls } from '@/lib/data'
 import {
   formatDate,
   formatMoney,
@@ -35,7 +37,10 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
   const { id } = await params
   const call = await getCall(id)
   if (!call) notFound()
-  const runs = await listAgentRuns({ callId: id, limit: 20 })
+  const key = customerKey(call)
+  const [runs, all] = await Promise.all([listAgentRuns({ callId: id, limit: 20 }), key ? listCalls() : null])
+  // Kundens tidigare samtal, för länken till kundens tidslinje.
+  const customer = key && all ? findCustomer(all, key) : null
 
   const { analysis: a, voice_metrics: metrics, transcript } = call
   const seller = a?.seller_speaker
@@ -117,6 +122,8 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
           </div>
         )}
       </header>
+
+      {customer && customer.calls.length > 1 && <HistoryStrip customer={customer} current={call.id} />}
 
       {call.status === 'failed' && (
         <p className="card p-4 text-sm text-bad">
