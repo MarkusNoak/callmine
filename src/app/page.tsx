@@ -4,6 +4,8 @@ import { ActivityFeed } from '@/components/agents/activity-feed'
 import { AutoRefresh } from '@/components/auto-refresh'
 import { LeadTable } from '@/components/calls/lead-table'
 import { FlowLine } from '@/components/overview/flow-line'
+import { Radar } from '@/components/overview/radar'
+import { Ticker } from '@/components/overview/ticker'
 import { OpportunityRoute } from '@/components/overview/opportunity-route'
 import { Avatar } from '@/components/ui/mark'
 import { NotConfigured } from '@/components/ui/page-head'
@@ -38,32 +40,38 @@ export default async function Overview() {
       <AutoRefresh active={processing.length > 0} />
       <h1 className="sr-only">Översikt</h1>
 
-      <section className="card px-6 pt-7 pb-8 sm:px-10 sm:pt-9 sm:pb-10">
-        <div className="flex items-center justify-between gap-4">
-          <p className="micro">Hittat i samtal idag</p>
-          <span className="flex items-center gap-2 text-xs text-muted">
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-buy/50" />
-              <span className="relative size-2 rounded-full bg-buy" />
-            </span>
-            {processing.length ? `${processing.length} samtal analyseras` : 'Live'}
-          </span>
-        </div>
-        <Rolling text={formatMoney(sum.foundToday)} className="display mt-4 text-[56px] sm:text-[88px]" />
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <i className="h-[2px] w-12 rounded-full bg-gold" aria-hidden />
-          <span className="text-[13px] text-muted">
-            {sum.latest ? (
-              <>
-                Senast <span className="text-ink">+{formatMoney(sum.latest.value)}</span> kl {formatClock(sum.latest.at)}
-              </>
-            ) : (
-              'Inga leads idag än'
-            )}
-          </span>
+      <section className="card card-glow overflow-hidden">
+        <div className="grid gap-10 px-6 pt-7 pb-8 sm:px-10 sm:pt-9 lg:grid-cols-[1fr_300px] lg:items-center">
+          <div>
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-2 rounded-full bg-ink px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-white uppercase">
+                <span className="relative flex size-1.5">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-buy" />
+                  <span className="relative size-1.5 rounded-full bg-buy" />
+                </span>
+                Live
+              </span>
+              <p className="micro">Hittat i samtal idag</p>
+            </div>
+            <Rolling text={formatMoney(sum.foundToday)} className="display mt-6 text-[56px] sm:text-[96px]" />
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <i className="h-[2px] w-12 rounded-full bg-gold shadow-[0_0_10px_rgb(201_162_58/.7)]" aria-hidden />
+              <span className="text-[13px] text-muted">
+                {sum.latest ? (
+                  <>
+                    Senast <span className="text-ink">+{formatMoney(sum.latest.value)}</span> kl {formatClock(sum.latest.at)}
+                  </>
+                ) : (
+                  'Inga leads idag än'
+                )}
+                {processing.length > 0 && <> · {processing.length} samtal analyseras just nu</>}
+              </span>
+            </div>
+          </div>
+          <Radar leads={open} />
         </div>
 
-        <div className="mt-12">
+        <div className="px-6 pt-4 pb-9 sm:px-10">
           <FlowLine
             stops={[
               { label: 'Samtal analyserade', value: String(analyzed.length), note: `${processing.length} pågår` },
@@ -71,6 +79,9 @@ export default async function Overview() {
               { label: 'Öppen pipeline', value: formatMoney(pipeline), note: `${formatMoney(sum.weighted)} viktat` },
             ]}
           />
+        </div>
+        <div className="px-6 sm:px-10">
+          <Ticker calls={calls} />
         </div>
       </section>
 

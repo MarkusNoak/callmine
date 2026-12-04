@@ -25,7 +25,9 @@ export function Avatar({ name, className = 'size-7 text-[10.5px]' }: { name: str
     .join('')
     .toUpperCase()
   return (
-    <span className={`inline-flex shrink-0 items-center justify-center rounded-full bg-chip font-medium text-muted ${className}`}>
+    <span
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-medium ${className.includes('bg-') ? '' : 'bg-chip text-muted'} ${className}`}
+    >
       {initials}
     </span>
   )

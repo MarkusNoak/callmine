@@ -60,6 +60,18 @@ function Curves({ dir }: { dir: 'in' | 'out' }) {
           vectorEffect="non-scaling-stroke"
         />
       ))}
+      {ys.map((y, i) => (
+        <path
+          key={`c${i}`}
+          d={dir === 'in' ? `M0 ${y} C 55 ${y}, 45 ${MID}, 100 ${MID}` : `M0 ${MID} C 55 ${MID}, 45 ${y}, 100 ${y}`}
+          fill="none"
+          stroke="#c9a23a"
+          strokeWidth="2.5"
+          pathLength={1}
+          className="comet"
+          style={{ '--delay': `${(dir === 'in' ? 0 : 1.4) + i * 0.35}s` } as React.CSSProperties}
+        />
+      ))}
     </svg>
   )
 }
@@ -81,8 +93,12 @@ export function SourcesDiagram() {
           <Curves dir="in" />
         </div>
         <div className="flex flex-col items-center justify-center lg:pt-7" style={{ minHeight: H }}>
-          <span className="rounded-[22px] bg-white/70 p-3 shadow-[var(--shadow-card)]">
-            <Mark className="size-12" />
+          <span className="relative">
+            <span className="ping-ring absolute inset-0 rounded-[22px] border border-ink/25" />
+            <span className="ping-ring absolute inset-0 rounded-[22px] border border-ink/20" style={{ animationDelay: '1.4s' }} />
+            <span className="relative block rounded-[22px] bg-white/80 p-3 shadow-[var(--shadow-card)]">
+              <Mark className="size-12" />
+            </span>
           </span>
           <span className="mt-2 text-[11px] text-muted">Analys och agenter</span>
         </div>

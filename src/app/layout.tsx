@@ -21,16 +21,14 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         />
       </head>
       <body className="font-sans">
-        <div className="mx-auto max-w-[1200px] px-4 pb-24 sm:px-6">
-          <Nav
-            badge={
-              <Suspense>
-                <DemoBadge />
-              </Suspense>
-            }
-          />
-          <main className="mt-8">{children}</main>
-        </div>
+        <Nav
+          badge={
+            <Suspense>
+              <DemoBadge />
+            </Suspense>
+          }
+        />
+        <main className="mx-auto mt-8 max-w-[1200px] px-4 pb-24 sm:px-6">{children}</main>
       </body>
     </html>
   )

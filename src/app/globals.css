@@ -41,7 +41,21 @@
   html {
     min-height: 100%;
     color: var(--color-ink);
-    background: var(--color-paper);
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(50% 32% at 50% -6%, rgb(214 208 255 / 0.55), transparent 70%),
+      radial-gradient(30% 22% at 92% 2%, rgb(255 226 178 / 0.45), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(rgb(11 11 12 / 0.09) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(90% 60% at 50% 0%, #000 20%, transparent 75%);
   }
   body {
     min-height: 100dvh;
@@ -68,6 +82,61 @@
       radial-gradient(55% 60% at 100% 100%, rgb(205 214 236 / 0.9), transparent 70%),
       radial-gradient(40% 50% at 70% 10%, rgb(226 220 240 / 0.8), transparent 70%),
       #ecebe8;
+  }
+  /* Kort med en tunn skimrande kant, för det viktigaste på sidan. */
+  .card-glow {
+    position: relative;
+    isolation: isolate;
+  }
+  .card-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--angle, 0deg), #e9d8a6, #c7c4ff, #b6e3ff, #f3c9e4, #e9d8a6);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: spin-angle 8s linear infinite;
+  }
+  /* Mörk scen med norrsken, för det som ska kännas levande. */
+  .aurora {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    color: #f4f4f2;
+    background: #07080b;
+    isolation: isolate;
+  }
+  .aurora::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    z-index: -1;
+    background:
+      radial-gradient(30% 35% at 30% 40%, rgb(64 120 140 / 0.55), transparent 70%),
+      radial-gradient(28% 30% at 70% 55%, rgb(110 90 200 / 0.45), transparent 70%),
+      radial-gradient(22% 25% at 55% 30%, rgb(200 160 90 / 0.25), transparent 70%);
+    filter: blur(30px);
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .aurora::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(#000, transparent 85%);
+  }
+  .glass {
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 20px 50px -20px rgb(0 0 0 / 0.6);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
   }
   .btn {
     display: inline-flex;
@@ -102,9 +171,10 @@
   }
   /* Små versala etiketter ovanför tal och kort. */
   .micro {
+    font-family: var(--font-mono);
     font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
+    font-weight: 400;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-muted);
   }
@@ -178,10 +248,110 @@
   animation-delay: var(--delay, 0s);
 }
 
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate3d(6%, -4%, 0) rotate(8deg);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin {
+  animation: spin 14s linear infinite;
+}
+.spin-slow {
+  animation: spin 40s linear infinite;
+}
+/* Ett ljus som sveper över ytan, som en radar. */
+.sweep {
+  background: conic-gradient(from 0deg, transparent 0 300deg, rgb(201 162 58 / 0.28) 355deg, transparent 360deg);
+  animation: spin 5s linear infinite;
+}
+@keyframes ping-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.ping-ring {
+  animation: ping-ring 2.8s cubic-bezier(0.2, 0.6, 0.2, 1) infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .card-glow::before,
+  .aurora::before,
+  .spin,
+  .spin-slow,
+  .sweep,
+  .ping-ring,
+  .marquee,
   .roll > span,
   .draw,
   .rise {
     animation: none;
+  }
+}
+
+/* En ljuspunkt som åker längs en linje. Linjen behöver pathLength="1". */
+@keyframes comet {
+  from {
+    stroke-dashoffset: 0.08;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+.comet {
+  stroke-dasharray: 0.08 1;
+  stroke-linecap: round;
+  animation: comet 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes run {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+.run {
+  animation: run 3.4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .comet,
+  .run {
+    animation: none;
+    opacity: 0;
   }
 }

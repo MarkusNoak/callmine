@@ -39,6 +39,13 @@ export function FlowLine({ stops }: { stops: Stop[] }) {
             vectorEffect="non-scaling-stroke"
           />
         </svg>
+        {[0, 1.7].map((d) => (
+          <span
+            key={d}
+            className="run absolute top-1/2 h-[3px] w-10 -translate-x-full -translate-y-1/2 rounded-full bg-gradient-to-r from-transparent to-gold shadow-[0_0_12px_2px_rgb(201_162_58/.45)]"
+            style={{ animationDelay: `${d}s` }}
+          />
+        ))}
         {stops.map((s, i) => (
           <i
             key={s.label}

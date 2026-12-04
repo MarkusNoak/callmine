@@ -68,16 +68,16 @@ export function CallTimeline({
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="draw block h-[200px] w-full" aria-hidden>
           <defs>
             <linearGradient id="curve-line" x1="0" x2="1">
-              <stop offset="0" stopColor="#c9c9c4" />
-              <stop offset="1" stopColor="#0b0b0c" />
+              <stop offset="0" stopColor="#ffffff" stopOpacity=".35" />
+              <stop offset="1" stopColor="#e9d8a6" />
             </linearGradient>
             <linearGradient id="curve-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#8f93b8" stopOpacity=".16" />
-              <stop offset="1" stopColor="#8f93b8" stopOpacity="0" />
+              <stop offset="0" stopColor="#b9b4ff" stopOpacity=".22" />
+              <stop offset="1" stopColor="#b9b4ff" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[25, 50, 75].map((g) => (
-            <line key={g} x1="0" x2={W} y1={y(g)} y2={y(g)} stroke="#0b0b0c" strokeOpacity=".06" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
+            <line key={g} x1="0" x2={W} y1={y(g)} y2={y(g)} stroke="#fff" strokeOpacity=".09" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
           ))}
           <path d={area} fill="url(#curve-fill)" />
           <path
@@ -86,10 +86,12 @@ export function CallTimeline({
             stroke="url(#curve-line)"
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
+            style={{ filter: 'drop-shadow(0 0 6px rgb(233 216 166 / .6))' }}
           />
+          <path d={d} fill="none" stroke="#fff" strokeWidth="3" pathLength={1} className="comet" style={{ filter: 'drop-shadow(0 0 6px #fff)' }} />
         </svg>
-        <span className="absolute top-0 right-0 font-mono text-[10.5px] text-faint">100</span>
-        <span className="absolute right-0 bottom-0 font-mono text-[10.5px] text-faint">0</span>
+        <span className="absolute top-0 right-0 font-mono text-[10.5px] text-white/35">100</span>
+        <span className="absolute right-0 bottom-0 font-mono text-[10.5px] text-white/35">0</span>
         {points.map((p) => (
           <span
             key={p.n}
@@ -98,7 +100,7 @@ export function CallTimeline({
             title={`${SIGNAL_LABELS[p.type] ?? p.type} vid ${p.timestamp}`}
           >
             <span
-              className="flex size-[22px] items-center justify-center rounded-full font-mono text-[10.5px] text-white ring-4 ring-white"
+              className="flex size-[22px] items-center justify-center rounded-full font-mono text-[10.5px] text-white ring-4 ring-[#0b0c10] shadow-[0_0_16px_currentColor]"
               style={{ background: SIGNAL_COLORS[p.type] }}
             >
               {p.n}
@@ -110,14 +112,14 @@ export function CallTimeline({
       <div className="mt-4 space-y-1.5">
         {[true, false].map((isSeller) => (
           <div key={String(isSeller)} className="grid grid-cols-[56px_1fr] items-center gap-3">
-            <span className="text-[11px] text-muted">{isSeller ? 'Säljare' : 'Kund'}</span>
-            <div className="relative h-[5px] rounded-full bg-[#f0f0ed]">
+            <span className="text-[11px] text-white/50">{isSeller ? 'Säljare' : 'Kund'}</span>
+            <div className="relative h-[5px] rounded-full bg-white/8">
               {turns
                 .filter((t) => (t.speaker === seller) === isSeller)
                 .map((t, i) => (
                   <i
                     key={i}
-                    className={`absolute inset-y-0 rounded-full ${isSeller ? 'bg-ink' : 'bg-[#8f93b8]'}`}
+                    className={`absolute inset-y-0 rounded-full ${isSeller ? 'bg-white' : 'bg-[#b9b4ff]'}`}
                     style={{ left: `${pct(t.start)}%`, width: `max(3px, ${pct(t.end - t.start)}%)` }}
                   />
                 ))}
@@ -125,7 +127,7 @@ export function CallTimeline({
           </div>
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-[56px_1fr] gap-3 font-mono text-[10.5px] text-faint">
+      <div className="mt-2 grid grid-cols-[56px_1fr] gap-3 font-mono text-[10.5px] text-white/35">
         <span />
         <span className="flex justify-between">
           <span>00:00</span>

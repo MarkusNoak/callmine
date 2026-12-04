@@ -48,8 +48,8 @@ function Tabs(props: { className: string }) {
 
 export function Nav({ badge }: { badge?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 -mx-4 bg-paper/85 px-4 backdrop-blur-md sm:-mx-6 sm:px-6">
-      <div className="grid h-16 grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
+    <header className="sticky top-0 z-20 border-b border-line/60 bg-paper/70 backdrop-blur-xl">
+      <div className="mx-auto grid h-16 max-w-[1200px] px-4 sm:px-6 grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="flex items-center gap-2.5 text-[17px] tracking-[-0.02em]">
           <Mark className="size-6" />
           Callmine
@@ -62,7 +62,7 @@ export function Nav({ badge }: { badge?: React.ReactNode }) {
           </Link>
         </div>
       </div>
-      <Tabs className="flex gap-5 overflow-x-auto pb-3 md:hidden" />
+      <Tabs className="mx-auto flex max-w-[1200px] gap-5 overflow-x-auto px-4 pb-3 sm:px-6 md:hidden" />
     </header>
   )
 }

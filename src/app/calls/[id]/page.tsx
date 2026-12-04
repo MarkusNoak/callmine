@@ -97,10 +97,15 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
       )}
 
       {transcript && transcript.length > 0 && a && (
-        <section className="card px-6 pt-6 pb-5 sm:px-8">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-            <p className="micro">Chansen till affär, genom samtalet</p>
-            <p className="text-xs text-muted">Kurvan landar på {call.score} av 100</p>
+        <section className="aurora px-6 pt-7 pb-6 sm:px-10">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="font-mono text-[10.5px] tracking-[0.12em] text-white/45 uppercase">Chansen till affär, genom samtalet</p>
+              <p className="mt-2 text-[22px] tracking-[-0.02em] text-white">
+                Från {Math.min(20, call.score ?? 0)} till <span className="text-[#e9d8a6]">{call.score}</span> på {formatTime(call.duration_seconds ?? 0)}
+              </p>
+            </div>
+            <p className="font-mono text-[10.5px] tracking-[0.12em] text-white/45 uppercase">{a.signals.length} signaler</p>
           </div>
           <CallTimeline
             turns={transcript}
