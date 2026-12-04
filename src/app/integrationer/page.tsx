@@ -3,9 +3,10 @@ import { Icon } from '@/components/ui/icons'
 import { PageHead } from '@/components/ui/page-head'
 import { Pill } from '@/components/ui/tag'
 import { SourcesDiagram } from '@/components/sources-diagram'
-import { CRM_PROVIDERS } from '@/lib/crm'
+import { CRM_PROVIDERS, crmStatus } from '@/lib/crm'
 import { isDemo } from '@/lib/data'
-import { TELEPHONY_PROVIDERS } from '@/lib/telephony'
+import { TELEPHONY_PROVIDERS, telephonyStatusAll } from '@/lib/telephony'
+import { isGoogleConfigured } from '@/lib/google'
 
 function Row({ name, on, soon, note }: { name: string; on: boolean; soon?: boolean; note?: string }) {
   return (
@@ -23,7 +24,7 @@ function Group({ icon, title, lede, children }: { icon: Parameters<typeof Icon>[
   return (
     <section className="card p-6">
       <div className="flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-full bg-chip text-ink">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-gold-soft to-gold text-paper shadow-[0_8px_28px_-6px_rgb(226_192_107/.7)]">
           <Icon name={icon} className="size-[17px]" />
         </span>
         <h2 className="text-[18px] tracking-[-0.02em]">{title}</h2>
@@ -39,7 +40,8 @@ export default async function Integrations() {
   await connection()
   const demo = isDemo()
   const env = (k: string) => demo || Boolean(process.env[k])
-  const crm = process.env.CRM_PROVIDER ?? 'hubspot'
+  const crm = crmStatus()
+  const phones = new Map(telephonyStatusAll().map((t) => [t.provider, t]))
 
   return (
     <div>
@@ -55,22 +57,28 @@ export default async function Integrations() {
             <Row
               key={p.id}
               name={p.name}
-              on={p.id === 'generic' && env('TELEPHONY_WEBHOOK_SECRET')}
+              on={demo ? p.id === 'telness' : !!phones.get(p.id)?.connected}
               soon={!p.available}
-              note={p.id === 'generic' ? 'POST /api/telephony/webhook' : undefined}
+              note={p.available ? `POST ${phones.get(p.id)?.webhookPath ?? `/api/telephony/${p.id}`}` : undefined}
             />
           ))}
         </Group>
         <Group icon="crm" title="CRM" lede="CRM-agenten loggar samtal och skapar affärer i kundens eget CRM.">
           {CRM_PROVIDERS.map((p) => (
-            <Row key={p.id} name={p.name} on={p.id === crm && p.id === 'hubspot' && env('HUBSPOT_ACCESS_TOKEN')} soon={!p.available} />
+            <Row
+              key={p.id}
+              name={p.name}
+              on={demo ? p.id === 'hubspot' : p.id === crm.provider && crm.connected}
+              soon={!p.available}
+              note={p.id === 'webhook' ? 'Vilket CRM som helst via Zapier, Make eller n8n' : 'beta' in p && p.beta ? 'Beta' : undefined}
+            />
           ))}
         </Group>
         <Group icon="slack" title="Slack" lede="Pingen till säljaren när ett samtal blir ett lead.">
           <Row name="Slack" on={env('SLACK_WEBHOOK_URL')} note={env('SLACK_USER_MAP') ? 'Säljare nämns med namn i Slack' : undefined} />
         </Group>
         <Group icon="mail" title="Mejl och kalender" lede="Mejlanalys och bokning läser säljarnas inkorgar och kalendrar.">
-          <Row name="Google Workspace" on={false} soon />
+          <Row name="Google Workspace" on={demo || isGoogleConfigured()} note="Gmail och Google Kalender" />
           <Row name="Microsoft 365" on={false} soon />
         </Group>
       </div>

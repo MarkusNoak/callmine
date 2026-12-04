@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
+import { Fx } from '@/components/fx'
 import { Nav } from '@/components/nav'
+import { Nova } from '@/components/nova'
+import { listCalls } from '@/lib/data'
+import { toNovaLeads } from '@/lib/nova/data'
 import { isDemo } from '@/lib/data'
 import './globals.css'
 
@@ -21,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         />
       </head>
       <body className="font-sans">
+        <Fx />
         <Nav
           badge={
             <Suspense>
@@ -28,6 +33,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             </Suspense>
           }
         />
+        <Nova />
+        <Suspense>
+          <NovaData />
+        </Suspense>
         <main className="mx-auto mt-8 max-w-[1200px] px-4 pb-24 sm:px-6">{children}</main>
       </body>
     </html>
@@ -38,4 +47,12 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 async function DemoBadge() {
   await connection()
   return isDemo() ? <span className="hidden text-xs text-faint sm:inline">Exempeldata</span> : null
+}
+
+/** I exempelläget får Nova leadsen i sidan, så att hon kan svara även utan server. */
+async function NovaData() {
+  await connection()
+  if (!isDemo()) return null
+  const leads = toNovaLeads(await listCalls())
+  return <script id="nova-data" type="application/json" dangerouslySetInnerHTML={{ __html: JSON.stringify(leads).replace(/</g, '\\u003c') }} />
 }

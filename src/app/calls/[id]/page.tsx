@@ -14,6 +14,7 @@ import { Avatar, Mark } from '@/components/ui/mark'
 import { Rolling } from '@/components/ui/rolling'
 import { confidence, Score } from '@/components/ui/score'
 import { Pill, SignalTag } from '@/components/ui/tag'
+import { quoteLinesFor } from '@/lib/agents/run'
 import { getCall, isReady, listAgentRuns } from '@/lib/data'
 import {
   formatDate,
@@ -25,22 +26,7 @@ import {
   STATUS_LABELS,
 } from '@/lib/utils'
 
-const NUMBERS: Record<string, number> = { en: 1, ett: 1, två: 2, tre: 3, fyra: 4, fem: 5, sex: 6, sju: 7, åtta: 8, nio: 9, tio: 10 }
-
-/** Förslag på offertrader: antal och à-pris om samtalet nämnde dem, annars hela värdet på en rad. */
-function quoteLines(products: string[], basis: string | null | undefined, value: number | null) {
-  const name = products[0] ?? 'Tjänst'
-  const m = basis?.match(/(\d+|\p{L}+)\s+[^à]*?à\s*([\d\s]+)\s*kr/iu)
-  const qty = m ? Number(m[1]) || NUMBERS[m[1].toLowerCase()] : 0
-  const price = m ? Number(m[2].replace(/\s/g, '')) : 0
-  if (qty && price) {
-    const rest = (value ?? 0) - qty * price
-    return [{ name, qty, price }, ...(rest > 0 ? [{ name: 'Övrigt enligt samtal', qty: 1, price: rest }] : [])]
-  }
-  return [{ name, qty: 1, price: value ?? 0 }]
-}
-
-const STEP_LABELS: Record<string, string> = { crm: 'CRM', followup: 'Mejl', slack: 'Slack', coach: 'Coach' }
+const STEP_LABELS: Record<string, string> = { crm: 'CRM', followup: 'Mejl', slack: 'Slack', coach: 'Coach', quote: 'Offert', churn: 'Larm', booking: 'Möte' }
 
 export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
   await connection()
@@ -312,11 +298,12 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
             {call.is_lead && (
               <div id="offert" className="scroll-mt-24">
                 <QuoteCard
+                  callId={call.id}
                   customer={a.customer_name || title}
                   company={a.company || null}
                   seller={call.seller_name}
                   basis={a.value_basis || null}
-                  lines={quoteLines(a.products, a.value_basis, call.deal_value)}
+                  lines={quoteLinesFor(call)}
                 />
               </div>
             )}

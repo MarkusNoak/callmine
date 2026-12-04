@@ -41,7 +41,7 @@ export interface Call {
   score: number | null
   is_lead: boolean
   lead_status: LeadStatus
-  source: 'upload' | 'telephony'
+  source: 'upload' | 'telephony' | 'email'
   external_id: string | null
   seller_name: string | null
   seller_email: string | null
@@ -54,7 +54,17 @@ export interface Call {
 /** Samtal utan de tunga fälten, för listor. */
 export type CallRow = Omit<Call, 'transcript' | 'voice_metrics'>
 
-export type AgentId = 'slack' | 'crm' | 'followup' | 'coach' | 'mail' | 'booking'
+export type AgentId =
+  | 'slack'
+  | 'crm'
+  | 'followup'
+  | 'quote'
+  | 'churn'
+  | 'nudge'
+  | 'briefing'
+  | 'coach'
+  | 'mail'
+  | 'booking'
 
 export type AgentRunStatus = 'done' | 'needs_approval' | 'skipped' | 'failed'
 

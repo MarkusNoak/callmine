@@ -45,6 +45,46 @@ export const AGENTS: AgentDefinition[] = [
     ready: true,
   },
   {
+    id: 'quote',
+    name: 'Offert-agent',
+    description:
+      'Gör en offert med rader och priser när kunden ber om en, redo att skickas för signering via CRM:et.',
+    trigger: 'Kunden vill ha offert',
+    needs: 'Ingen',
+    defaultEnabled: true,
+    ready: true,
+  },
+  {
+    id: 'churn',
+    name: 'Churnlarm',
+    description:
+      'Larmar ansvarig chef direkt när en kund låter som att den kan lämna, med citatet och värdet som står på spel.',
+    trigger: 'Vid risk att kunden lämnar',
+    needs: 'Slack',
+    defaultEnabled: true,
+    ready: true,
+  },
+  {
+    id: 'nudge',
+    name: 'Påminnelse',
+    description:
+      'Påminner säljaren om leads som legat orörda i två dagar, med det bästa sättet att öppna samtalet.',
+    trigger: 'Varje morgon',
+    needs: 'Slack',
+    defaultEnabled: true,
+    ready: true,
+  },
+  {
+    id: 'briefing',
+    name: 'Morgonbrief',
+    description:
+      'Skickar teamet en kort brief varje morgon: vad som hittades igår, vem som ska ringas först och vad som står på spel.',
+    trigger: 'Vardagar 07:45',
+    needs: 'Slack',
+    defaultEnabled: false,
+    ready: true,
+  },
+  {
     id: 'coach',
     name: 'Säljcoach',
     description:
@@ -62,16 +102,16 @@ export const AGENTS: AgentDefinition[] = [
     trigger: 'Varje nytt mejl',
     needs: 'Google Workspace',
     defaultEnabled: false,
-    ready: false,
+    ready: true,
   },
   {
     id: 'booking',
     name: 'Bokning',
-    description: 'Föreslår lediga tider ur säljarens kalender när kunden vill ses.',
+    description: 'Föreslår lediga tider ur säljarens kalender när kunden vill ses, och bokar när säljaren godkänt.',
     trigger: 'När kunden vill ses',
     needs: 'Google Workspace',
     defaultEnabled: false,
-    ready: false,
+    ready: true,
   },
 ]
 

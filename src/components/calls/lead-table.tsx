@@ -4,18 +4,25 @@ import type { CallRow } from '@/types'
 import { Avatar } from '../ui/mark'
 import { Score } from '../ui/score'
 import { SignalTag } from '../ui/tag'
+import { Spark } from './spark'
+import { SIGNAL_COLORS } from '@/lib/utils'
 
 export const customerOf = (c: CallRow) => c.analysis?.customer_name || c.analysis?.company || c.file_name
 
 /** Ringlistan: en rad per lead, bäst först. */
 export function LeadTable({ calls, showStatus = false }: { calls: CallRow[]; showStatus?: boolean }) {
   return (
-    <ul>
+    <ul className="@container">
       {calls.map((call) => {
         const first = call.analysis?.signals[0]?.type
         return (
-          <li key={call.id} className="relative border-t border-line transition-colors hover:bg-white/[0.03]">
-            <div className="grid grid-cols-[1fr_48px_72px] items-center gap-3 px-6 py-3.5 text-[13.5px] sm:grid-cols-[1fr_130px_110px_48px_72px]">
+          <li key={call.id} className="group relative border-t border-line transition-colors hover:bg-white/[0.03]">
+            {/* Signalens färg som en glödande kant när raden hålls över. */}
+            <i
+              className="absolute inset-y-2 left-0 w-[2px] rounded-full opacity-0 transition-opacity group-hover:opacity-100"
+              style={{ background: SIGNAL_COLORS[first ?? ''], boxShadow: `0 0 12px ${SIGNAL_COLORS[first ?? '']}` }}
+            />
+            <div className="grid grid-cols-[1fr_40px_72px] items-center gap-3 px-6 py-3.5 text-[13.5px] sm:grid-cols-[1fr_120px_110px_40px_72px] @3xl:grid-cols-[1fr_120px_130px_110px_40px_72px]">
               <div className="flex min-w-0 items-center gap-3">
                 <Avatar name={customerOf(call)} className="hidden size-8 text-[11px] sm:inline-flex" />
                 <div className="min-w-0">
@@ -29,6 +36,11 @@ export function LeadTable({ calls, showStatus = false }: { calls: CallRow[]; sho
                 </div>
               </div>
               <span className="hidden sm:block">{first && <SignalTag type={first} />}</span>
+              <span className="hidden @3xl:block">
+                {call.analysis && (
+                  <Spark signals={call.analysis.signals} score={call.score ?? 0} duration={call.duration_seconds ?? 0} />
+                )}
+              </span>
               <span className="hidden text-right tabular-nums sm:block">
                 {call.deal_value ? formatMoney(call.deal_value) : '–'}
               </span>

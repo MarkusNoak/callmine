@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { formatMoney, SIGNAL_LABELS } from '@/lib/utils'
 import type { AgentId, AgentRunStatus, Call } from '@/types'
 import { AGENTS } from './registry'
+import { freeSlots, isGoogleConfigured } from '@/lib/google'
 
 interface Outcome {
   status: AgentRunStatus
@@ -142,7 +143,77 @@ async function coachAgent(call: Call): Promise<Outcome> {
   }
 }
 
+const QUOTE_WORDS = /offert|prisförslag|kostnadsförslag|quote|avtal/i
+
+/** Offertrader ur det AI:n hörde: antal och à-pris om de nämndes, annars hela värdet på en rad. */
+export function quoteLinesFor(call: Call) {
+  const a = call.analysis!
+  const name = a.products[0] ?? 'Tjänst'
+  const words: Record<string, number> = { en: 1, ett: 1, två: 2, tre: 3, fyra: 4, fem: 5, sex: 6, sju: 7, åtta: 8, nio: 9, tio: 10 }
+  const m = a.value_basis?.match(/(\d+|\p{L}+)\s+[^à]*?à\s*([\d\s]+)\s*kr/iu)
+  const qty = m ? Number(m[1]) || words[m[1].toLowerCase()] : 0
+  const price = m ? Number(m[2].replace(/\s/g, '')) : 0
+  const value = call.deal_value ?? a.estimated_value_sek
+  if (qty && price) {
+    const rest = value - qty * price
+    return [{ name, qty, price }, ...(rest > 0 ? [{ name: 'Övrigt enligt samtal', qty: 1, price: rest }] : [])]
+  }
+  return [{ name, qty: 1, price: value }]
+}
+
+async function quoteAgent(call: Call): Promise<Outcome> {
+  const a = call.analysis!
+  const asked = a.signals.some((s) => QUOTE_WORDS.test(s.quote)) || QUOTE_WORDS.test(a.suggested_close ?? '')
+  if (!a.is_lead || !asked) return { status: 'skipped', summary: 'Kunden bad inte om offert.' }
+  const lines = quoteLinesFor(call)
+  const total = lines.reduce((s, l) => s + l.qty * l.price, 0)
+  return {
+    status: 'needs_approval',
+    summary: `Gjorde en offert till ${customerLabel(call)} på ${formatMoney(total)}. Väntar på att skickas för signering.`,
+    payload: { lines, total },
+  }
+}
+
+async function churnAgent(call: Call): Promise<Outcome> {
+  const risk = call.analysis!.signals.find((s) => s.type === 'churn_risk')
+  if (!risk) return { status: 'skipped', summary: 'Ingen risk att kunden lämnar.' }
+  const webhook = process.env.SLACK_MANAGER_WEBHOOK_URL ?? process.env.SLACK_WEBHOOK_URL
+  const text = `:rotating_light: Risk att ${customerLabel(call)} lämnar${call.deal_value ? ` (${formatMoney(call.deal_value)})` : ''}\n>${risk.quote}\n${appUrl(call.id) ?? ''}`
+  if (webhook) {
+    const res = await fetch(webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })
+    if (!res.ok) throw new Error(`Slack svarade ${res.status}`)
+  }
+  return {
+    status: webhook ? 'done' : 'needs_approval',
+    summary: webhook
+      ? `Larmade chefen om att ${customerLabel(call)} kan lämna.`
+      : `${customerLabel(call)} kan lämna. Koppla Slack så larmas chefen direkt.`,
+  }
+}
+
+const MEETING_WORDS = /möte|ses|träffas|genomgång|demo|boka/i
+
+async function bookingAgent(call: Call): Promise<Outcome> {
+  const a = call.analysis!
+  if (!MEETING_WORDS.test(`${a.suggested_close ?? ''} ${a.signals.map((s) => s.quote).join(' ')}`)) {
+    return { status: 'skipped', summary: 'Kunden ville inte ses.' }
+  }
+  if (!isGoogleConfigured() || !call.seller_email) return { status: 'skipped', summary: 'Google Workspace är inte kopplat.' }
+  const slots = await freeSlots(call.seller_email, { count: 3 })
+  if (!slots.length) return { status: 'skipped', summary: 'Inga lediga tider de närmaste dagarna.' }
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  return {
+    status: 'needs_approval',
+    summary: `Hittade tider för ett möte med ${customerLabel(call)}: ${slots.map(fmt).join(', ')}.`,
+    payload: { slots, minutes: 30 },
+  }
+}
+
 const RUNNERS: Partial<Record<AgentId, (call: Call) => Promise<Outcome>>> = {
+  quote: quoteAgent,
+  churn: churnAgent,
+  booking: bookingAgent,
   crm: crmAgent,
   followup: followupAgent,
   slack: slackAgent,

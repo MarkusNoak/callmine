@@ -12,12 +12,14 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
  * att ändra; offerten skickas som mejl, delas i chatt eller sparas som PDF.
  */
 export function QuoteCard({
+  callId,
   customer,
   company,
   seller,
   lines: initial,
   basis,
 }: {
+  callId: string
   customer: string
   company: string | null
   seller: string | null
@@ -27,9 +29,13 @@ export function QuoteCard({
   const [lines, setLines] = useState<Line[]>(initial.length ? initial : [{ name: 'Tjänst', qty: 1, price: 0 }])
   const [days, setDays] = useState(14)
   const [state, setState] = useState('')
+  const [sent, setSent] = useState<{ summary?: string; url?: string | null; error?: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  // Tidpunkten låses när kortet ritas, så att giltighetsdatumet inte hoppar.
+  const [now] = useState(() => Date.now())
   const total = lines.reduce((s, l) => s + l.qty * l.price, 0)
   const set = (i: number, patch: Partial<Line>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)))
-  const valid = new Date(Date.now() + days * 864e5).toLocaleDateString('sv-SE')
+  const valid = new Date(now + days * 864e5).toLocaleDateString('sv-SE')
   const to = company ?? customer
 
   const text = [
@@ -57,6 +63,17 @@ ${lines.map((l) => `<tr><td>${esc(l.name)}</td><td class="r">${l.qty}</td><td cl
 <p class="m">Offerten gäller till ${valid}.</p>${seller ? `<p>Vänliga hälsningar,<br>${esc(seller)}</p>` : ''}
 <script>print()</script></body></html>`)
     w.document.close()
+  }
+
+  const sign = async () => {
+    setBusy(true)
+    const res = await fetch(`/api/calls/${callId}/quote`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lines, validUntil: new Date(Date.now() + days * 864e5).toISOString().slice(0, 10) }),
+    }).catch(() => null)
+    setSent(res ? await res.json().catch(() => ({ error: 'Gick inte' })) : { error: 'Ingen kontakt med servern' })
+    setBusy(false)
   }
 
   const mark = (label: string) => {
@@ -132,12 +149,25 @@ ${lines.map((l) => `<tr><td>${esc(l.name)}</td><td class="r">${l.qty}</td><td cl
         <p className="display glow-text text-[30px] tabular-nums">{money(total)}</p>
       </div>
 
+      {sent && (
+        <p className={`mx-6 mt-4 rounded-xl px-3 py-2 text-[12.5px] ${sent.error ? 'bg-bad-soft text-bad' : 'bg-ok-soft text-ok'}`}>
+          {sent.error ?? sent.summary}
+          {sent.url && (
+            <a href={sent.url} target="_blank" rel="noreferrer" className="ml-2 underline">
+              Öppna offerten
+            </a>
+          )}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2 p-6 pt-5">
+        <button type="button" className="btn shadow-[0_0_30px_-6px_rgb(233_216_166/.7)]" onClick={sign} disabled={busy}>
+          {busy ? 'Skickar…' : 'Skicka för signering'}
+        </button>
         <a
-          className="btn"
+          className="btn btn-ghost"
           href={`mailto:?subject=${encodeURIComponent(`Offert till ${to}`)}&body=${encodeURIComponent(text)}`}
         >
-          Skicka offert
+          Mejla
         </a>
         <button type="button" className="btn btn-ghost" onClick={pdf}>
           PDF

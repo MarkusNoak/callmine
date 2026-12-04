@@ -87,3 +87,16 @@ export function revenueSummary(calls: CallRow[]) {
     atRisk: open.filter(isRisk).reduce((s, c) => s + value(c), 0),
   }
 }
+
+/** Samtal med röstmått, för coachningen. Utan transkript, som är tungt. */
+export async function listCallMetrics(): Promise<Omit<Call, 'transcript'>[]> {
+  if (isDemo()) return DEMO_CALLS
+  const { data, error } = await createAdminClient()
+    .from('calls')
+    .select(`${LIST_COLUMNS}, voice_metrics`)
+    .eq('status', 'done')
+    .order('created_at', { ascending: false })
+    .limit(500)
+  if (error) throw new Error(`Kunde inte läsa samtalen: ${error.message}`)
+  return (data ?? []) as Omit<Call, 'transcript'>[]
+}

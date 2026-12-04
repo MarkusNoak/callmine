@@ -1,61 +1,154 @@
 import 'server-only'
-import { timingSafeEqual } from 'node:crypto'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { externalKey, ingestCall, MAX_RECORDING_BYTES } from './ingest'
+import { elks } from './providers/elks'
+import { generic } from './providers/generic'
+import { telness } from './providers/telness'
+import { twilio } from './providers/twilio'
+import type { TelephonyProvider } from './types'
+import { parseBody } from './util'
 
-/**
- * Inkommande samtal från en operatör. Formatet är appens eget, så att varje
- * operatör (Telness, Telavox, Aircall, Teams) eller en mellanhand som Zapier
- * kan översättas hit. En operatörsspecifik adapter lägger till sin egen
- * parsning ovanpå parseGenericCall.
- */
-export interface IncomingCall {
-  externalId: string
-  recordingUrl: string
-  sellerName: string | null
-  sellerEmail: string | null
-  customerPhone: string | null
-  startedAt: string | null
+export type { CallDirection, ParsedCall, TelephonyProvider } from './types'
+export type { IngestResult } from './ingest'
+export { ingestCall, MAX_RECORDING_BYTES }
+
+/** Alla operatörer med adapter, nycklade på id (samma som i webhookadressen). */
+export const PROVIDERS: Record<string, TelephonyProvider> = {
+  [telness.id]: telness,
+  [elks.id]: elks,
+  [twilio.id]: twilio,
+  [generic.id]: generic,
 }
 
-export const TELEPHONY_PROVIDERS = [
-  { id: 'generic', name: 'Webhook (alla operatörer)', available: true },
-  { id: 'telness', name: 'Telness', available: false },
+/** Lista för gränssnittet. Operatörer utan adapter visas som "kommer snart". */
+export const TELEPHONY_PROVIDERS: ReadonlyArray<{ id: string; name: string; available: boolean }> = [
+  ...Object.values(PROVIDERS).map((p) => ({ id: p.id, name: p.name, available: true })),
   { id: 'telavox', name: 'Telavox', available: false },
   { id: 'aircall', name: 'Aircall', available: false },
   { id: 'teams', name: 'Microsoft Teams', available: false },
-] as const
+]
 
-export const MAX_RECORDING_BYTES = 200 * 1024 * 1024
+export function getProvider(id: string | null | undefined): TelephonyProvider | null {
+  if (!id) return null
+  return Object.hasOwn(PROVIDERS, id) ? PROVIDERS[id] : null
+}
 
-const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+/** Operatören som TELEPHONY_PROVIDER pekar ut. Standard är den allmänna webhooken. */
+export function defaultProvider(): TelephonyProvider {
+  return getProvider(process.env.TELEPHONY_PROVIDER?.trim().toLowerCase()) ?? generic
+}
 
-export function parseGenericCall(body: unknown): IncomingCall | string {
-  if (!body || typeof body !== 'object') return 'Kroppen måste vara JSON'
-  const b = body as Record<string, unknown>
-  const externalId = str(b.external_id)
-  const recordingUrl = str(b.recording_url)
-  if (!externalId) return 'external_id saknas'
-  if (!recordingUrl) return 'recording_url saknas'
-  try {
-    if (new URL(recordingUrl).protocol !== 'https:') return 'recording_url måste vara https'
-  } catch {
-    return 'recording_url är ingen giltig adress'
-  }
+export interface TelephonyStatus {
+  provider: string
+  name: string
+  connected: boolean
+  webhookPath: string
+}
+
+/** Status för den valda operatören, för gränssnittet. */
+export function telephonyStatus(): TelephonyStatus {
+  const p = defaultProvider()
   return {
-    externalId: externalId.slice(0, 200),
-    recordingUrl,
-    sellerName: str(b.seller_name),
-    sellerEmail: str(b.seller_email)?.toLowerCase() ?? null,
-    customerPhone: str(b.customer_phone),
-    startedAt: str(b.started_at),
+    provider: p.id,
+    name: p.name,
+    connected: p.isConfigured(),
+    webhookPath: `/api/telephony/${p.id}`,
   }
 }
 
-/** Jämför webhook-hemligheten i konstant tid. */
-export function isAuthorized(request: Request) {
-  const secret = process.env.TELEPHONY_WEBHOOK_SECRET
-  if (!secret) return false
-  const given = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
-  const a = Buffer.from(given)
-  const b = Buffer.from(secret)
-  return a.length === b.length && timingSafeEqual(a, b)
+/** Status för alla operatörer med adapter. */
+export function telephonyStatusAll(): TelephonyStatus[] {
+  return Object.values(PROVIDERS).map((p) => ({
+    provider: p.id,
+    name: p.name,
+    connected: p.isConfigured(),
+    webhookPath: `/api/telephony/${p.id}`,
+  }))
+}
+
+export interface WebhookResult {
+  status: number
+  body: Record<string, unknown>
+}
+
+/** Tar emot ett webhookanrop från operatören: kontroll, tolkning och inläsning. */
+export async function handleWebhook(provider: TelephonyProvider, request: Request): Promise<WebhookResult> {
+  const rawBody = await request.text()
+  if (!(await provider.verify(request, rawBody))) {
+    return { status: 401, body: { error: 'Obehörig' } }
+  }
+  const payload = parseBody(rawBody, request.headers.get('content-type'))
+  if (!payload) return { status: 400, body: { error: 'Kroppen kunde inte tolkas' } }
+
+  const parsed = provider.parse(payload)
+  if (!parsed) {
+    return provider.ignoreUnparsed
+      ? { status: 202, body: { ignored: true } }
+      : { status: 400, body: { error: 'external_id och recording_url krävs' } }
+  }
+
+  const result = await ingestCall(provider, parsed)
+  if (result.status === 'error') return { status: result.httpStatus, body: { error: result.error } }
+  if (result.status === 'duplicate') return { status: 200, body: { id: result.id, duplicate: true } }
+  return { status: 202, body: { id: result.id } }
+}
+
+export interface PollResult {
+  provider: string
+  supported: boolean
+  found: number
+  created: string[]
+  duplicates: number
+  skipped: number
+  errors: string[]
+}
+
+/**
+ * Hämtar nya inspelningar för operatörer som kan lista dem (46elks, Twilio).
+ * Fönstret styrs av TELEPHONY_POLL_HOURS (standard 24) och antalet nya samtal
+ * per körning av TELEPHONY_POLL_LIMIT (standard 5), eftersom varje samtal
+ * transkriberas och analyseras inom samma tidsgräns.
+ */
+export async function pollRecent(providerOrId: TelephonyProvider | string): Promise<PollResult> {
+  const provider = typeof providerOrId === 'string' ? getProvider(providerOrId) : providerOrId
+  const result: PollResult = {
+    provider: provider?.id ?? String(providerOrId),
+    supported: Boolean(provider?.listRecent),
+    found: 0,
+    created: [],
+    duplicates: 0,
+    skipped: 0,
+    errors: [],
+  }
+  if (!provider?.listRecent) return result
+
+  const hours = Number(process.env.TELEPHONY_POLL_HOURS) || 24
+  const limit = Number(process.env.TELEPHONY_POLL_LIMIT) || 5
+  const since = new Date(Date.now() - hours * 60 * 60 * 1000)
+
+  let calls
+  try {
+    calls = await provider.listRecent(since)
+  } catch (err) {
+    result.errors.push(err instanceof Error ? err.message : String(err))
+    return result
+  }
+  result.found = calls.length
+  if (calls.length === 0) return result
+
+  const supabase = createAdminClient()
+  const keys = calls.map((c) => externalKey(provider.id, c.externalId))
+  const { data: existing } = await supabase.from('calls').select('external_id').in('external_id', keys)
+  const known = new Set((existing ?? []).map((r) => r.external_id as string))
+  const fresh = calls.filter((c) => !known.has(externalKey(provider.id, c.externalId)))
+  result.duplicates = calls.length - fresh.length
+  result.skipped = Math.max(0, fresh.length - limit)
+
+  for (const call of fresh.slice(0, limit)) {
+    const r = await ingestCall(provider, call)
+    if (r.status === 'created') result.created.push(r.id)
+    else if (r.status === 'duplicate') result.duplicates++
+    else result.errors.push(`${call.externalId}: ${r.error}`)
+  }
+  return result
 }

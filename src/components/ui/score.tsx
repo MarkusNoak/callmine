@@ -1,15 +1,33 @@
-/** Poängen som en mjuk etikett: grön när den är hög, grå annars. */
+/**
+ * Poängen som en glödande ring: hur stor del av cirkeln som är fylld är
+ * sannolikheten. Grön när den är hög, guld i mitten, grå när den är låg.
+ */
 export function Score({ value, large = false }: { value: number | null; large?: boolean }) {
   if (value == null) return <span className="text-sm text-faint">–</span>
-  const tone = value >= 75 ? 'bg-ok-soft text-ok' : value >= 50 ? 'bg-chip text-ink' : 'bg-chip text-muted'
+  const color = value >= 75 ? '#34d399' : value >= 50 ? '#e9d8a6' : '#62636c'
+  const size = large ? 64 : 36
+  const r = large ? 27 : 15
+  const c = 2 * Math.PI * r
   return (
-    <span
-      className={`inline-block rounded-full text-center font-mono tabular-nums ${tone} ${
-        large ? 'min-w-14 px-3 py-1.5 text-[17px]' : 'min-w-10 px-2.5 py-0.5 text-[12.5px]'
-      }`}
-      title={`Sannolikhet ${value} av 100`}
-    >
-      {value}
+    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }} title={`Sannolikhet ${value} av 100`}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90" aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fff" strokeOpacity=".08" strokeWidth={large ? 4 : 3} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth={large ? 4 : 3}
+          strokeLinecap="round"
+          strokeDasharray={`${(value / 100) * c} ${c}`}
+          className="ring-draw"
+          style={{ filter: `drop-shadow(0 0 ${large ? 8 : 4}px ${color})`, '--c': c } as React.CSSProperties}
+        />
+      </svg>
+      <span className={`relative font-mono tabular-nums ${large ? 'text-[19px]' : 'text-[11.5px]'}`} style={{ color: value >= 50 ? color : undefined }}>
+        {value}
+      </span>
     </span>
   )
 }

@@ -8,6 +8,7 @@ export function AgentToggle({
   enabled,
   soon = false,
   locked = false,
+  bare = false,
 }: {
   id: string
   enabled: boolean
@@ -15,6 +16,8 @@ export function AgentToggle({
   soon?: boolean
   /** Går inte att ändra, t.ex. i exempelläget. */
   locked?: boolean
+  /** Bara reglaget, utan text bredvid. */
+  bare?: boolean
 }) {
   const router = useRouter()
   const [on, setOn] = useState(enabled)
@@ -39,7 +42,7 @@ export function AgentToggle({
   return (
     <span className="flex items-center gap-2">
       {failed && <span className="text-xs text-bad">Kunde inte spara</span>}
-      <span className="text-xs text-muted">{soon ? 'Kommer snart' : on ? 'Aktiv' : 'Pausad'}</span>
+      <span className={bare ? 'sr-only' : 'text-xs text-muted'}>{soon ? 'Kommer snart' : on ? 'Aktiv' : 'Pausad'}</span>
       <button
         type="button"
         role="switch"

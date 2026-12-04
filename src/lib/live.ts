@@ -205,6 +205,7 @@ export function startDemoFeed() {
       addBlip(score)
       bumpSeller(value)
       pushTicker({ at: clock(), who, what: s.label, whatColor: s.color, value: `+${fmt(value, 'money')}` })
+      window.dispatchEvent(new CustomEvent('callmine:opportunity', { detail: { who, value: fmt(value, 'money'), signal: s.label } }))
       const company = who.split(', ')[1]
       setTimeout(() => pushAgentRun('CRM-agent', `Loggade samtalet i HubSpot och skapade affären ${company}, ${fmt(value, 'money')}.`), 900)
       setTimeout(() => pushAgentRun('Ping i Slack', `Pingade säljaren i Slack om ${who}.`), 1700)

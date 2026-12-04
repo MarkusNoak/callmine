@@ -31,9 +31,9 @@ const base = {
 const turns = (lines: [string, number, number, string][]): Turn[] =>
   lines.map(([speaker, start, end, text]) => ({ speaker, start, end, text }))
 
-const metrics = (sellerShare: number) => ({
+const metrics = (sellerShare: number, wpm = 162, interruptions = 2) => ({
   speakers: [
-    { speaker: 'speaker_0', talkSeconds: 200, talkShare: sellerShare, wordsPerMinute: 162, turns: 14, longestTurnSeconds: 41, avgResponseLatency: 0.6, interruptions: 2 },
+    { speaker: 'speaker_0', talkSeconds: 200, talkShare: sellerShare, wordsPerMinute: wpm, turns: 14, longestTurnSeconds: 41, avgResponseLatency: 0.6, interruptions },
     { speaker: 'speaker_1', talkSeconds: 120, talkShare: 1 - sellerShare, wordsPerMinute: 141, turns: 13, longestTurnSeconds: 28, avgResponseLatency: 0.9, interruptions: 0 },
   ],
   longPauses: [{ at: 121, seconds: 3.4, brokenBy: 'speaker_1' }],
@@ -80,7 +80,7 @@ export const DEMO_CALLS: Call[] = [
       ['speaker_1', 120, 128, 'Kan du skicka en offert på sex användare till? Helst före fredag.'],
       ['speaker_0', 129, 134, 'Absolut. Jag återkommer om det, jag har ett möte nu.'],
     ]),
-    voice_metrics: metrics(0.61),
+    voice_metrics: metrics(0.44, 148, 1),
     analysis: analysis({
       customer_name: 'Peter Wall',
       company: 'Wallgrens Måleri',
@@ -121,7 +121,7 @@ export const DEMO_CALLS: Call[] = [
       ['speaker_1', 151, 160, 'Vad skulle det kosta för 24 användare med samtalsinspelning?'],
       ['speaker_0', 161, 170, 'Det beror lite på, jag får räkna på det.'],
     ]),
-    voice_metrics: metrics(0.72),
+    voice_metrics: metrics(0.41, 151, 0),
     analysis: analysis({
       customer_name: 'Anna Lindqvist',
       company: 'Nordvik Bygg AB',
@@ -154,7 +154,7 @@ export const DEMO_CALLS: Call[] = [
     lead_status: 'new',
     deal_value: 48000,
     transcript: turns([['speaker_1', 40, 52, 'Vi har två nya kontor på gång, så vi behöver nog fler nummer.']]),
-    voice_metrics: metrics(0.55),
+    voice_metrics: metrics(0.63, 171, 3),
     analysis: analysis({
       customer_name: 'Johan Ek',
       company: 'Ekdala Redovisning',
@@ -179,7 +179,7 @@ export const DEMO_CALLS: Call[] = [
     lead_status: 'new',
     deal_value: 220000,
     transcript: turns([['speaker_1', 80, 92, 'Ärligt talat funderar vi på att byta när avtalet går ut i mars.']]),
-    voice_metrics: metrics(0.48),
+    voice_metrics: metrics(0.66, 176, 4),
     analysis: analysis({
       customer_name: 'Sara Holm',
       company: 'Holmtorp Fastigheter',
@@ -205,7 +205,7 @@ export const DEMO_CALLS: Call[] = [
     lead_status_changed_at: today('10:00', 1),
     deal_value: 36000,
     transcript: [],
-    voice_metrics: metrics(0.5),
+    voice_metrics: metrics(0.47, 150, 1),
     analysis: analysis({
       customer_name: 'Mikael Strand',
       company: 'Strandmark Transport',
@@ -250,10 +250,14 @@ export const DEMO_CALLS: Call[] = [
 ]
 
 export const DEMO_RUNS: AgentRun[] = [
+  { id: 'r0', created_at: today('09:43'), call_id: 'demo-peter', agent: 'quote', status: 'needs_approval', summary: 'Gjorde en offert till Peter Wall, Wallgrens Måleri på 86 400 kr. Väntar på att skickas för signering.', payload: { total: 86400 } },
   { id: 'r1', created_at: today('09:42'), call_id: 'demo-peter', agent: 'crm', status: 'done', summary: 'Loggade samtalet i HubSpot och skapade affären Wallgrens Måleri, 86 400 kr.', payload: null },
   { id: 'r2', created_at: today('09:42'), call_id: 'demo-peter', agent: 'followup', status: 'needs_approval', summary: 'Skrev ett uppföljningsmejl till Peter Wall, Wallgrens Måleri. Väntar på godkännande.', payload: { subject: 'Offert: sex användare till', body: DEMO_CALLS[0].analysis!.follow_up_email.body } },
   { id: 'r3', created_at: today('09:42'), call_id: 'demo-peter', agent: 'slack', status: 'done', summary: 'Pingade Elin Berg i Slack om Peter Wall, Wallgrens Måleri.', payload: null },
+  { id: 'r3b', created_at: today('09:05'), call_id: 'demo-sara', agent: 'churn', status: 'done', summary: 'Larmade chefen om att Sara Holm, Holmtorp Fastigheter kan lämna. 220 000 kr står på spel.', payload: null },
   { id: 'r4', created_at: today('09:04'), call_id: 'demo-sara', agent: 'crm', status: 'done', summary: 'Loggade samtalet på kontakten i HubSpot.', payload: null },
   { id: 'r5', created_at: today('08:58'), call_id: 'demo-johan', agent: 'slack', status: 'done', summary: 'Pingade Elin Berg i Slack om Johan Ek, Ekdala Redovisning.', payload: null },
+  { id: 'r5b', created_at: today('07:45'), call_id: null, agent: 'nudge', status: 'done', summary: 'Påminde Oskar Nyström om Anna Lindqvist, Nordvik Bygg AB.', payload: null },
+  { id: 'r5c', created_at: today('07:45'), call_id: null, agent: 'briefing', status: 'done', summary: 'Skickade morgonbriefen: 3 nya möjligheter, 254 400 kr. Ring Anna Lindqvist först.', payload: null },
   { id: 'r6', created_at: today('08:13'), call_id: 'demo-anna', agent: 'crm', status: 'done', summary: 'Loggade samtalet i HubSpot och skapade affären Nordvik Bygg AB, 120 000 kr.', payload: null },
 ]

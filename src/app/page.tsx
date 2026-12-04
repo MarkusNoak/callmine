@@ -14,7 +14,7 @@ import { Avatar } from '@/components/ui/mark'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Rolling } from '@/components/ui/rolling'
 import { isDemo, isOpen, isReady, listAgentRuns, listCalls, revenueSummary } from '@/lib/data'
-import { formatClock, formatMoney, SIGNAL_COLORS, STATUS_LABELS } from '@/lib/utils'
+import { formatClock, formatMoney, SIGNAL_COLORS } from '@/lib/utils'
 
 export default async function Overview() {
   // Översikten ska alltid läsas vid anropet, aldrig förrenderas vid bygget.
@@ -57,7 +57,7 @@ export default async function Overview() {
               </span>
               <p className="micro">Hittat i samtal idag</p>
             </div>
-            <div className="relative">
+            <div className="relative inline-block">
               <Rolling
                 text={formatMoney(sum.foundToday)}
                 live="found"
@@ -65,7 +65,7 @@ export default async function Overview() {
                 format="money"
                 className="display glow-text mt-6 text-[56px] sm:text-[96px]"
               />
-              <span data-live-float className="pointer-events-none absolute -top-2 left-2" aria-hidden />
+              <span data-live-float className="pointer-events-none absolute top-8 left-full ml-5 hidden sm:block" aria-hidden />
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
               <i className="h-[2px] w-12 rounded-full bg-gold shadow-[0_0_10px_rgb(201_162_58/.7)]" aria-hidden />
@@ -220,20 +220,42 @@ export default async function Overview() {
 
       {processing.length > 0 && (
         <section className="card p-6">
-          <p className="micro">Analyseras nu</p>
+          <div className="flex items-center justify-between">
+            <p className="micro">Analyseras nu</p>
+            <span className="font-mono text-[10.5px] text-faint">{processing.length} i kö</span>
+          </div>
           <ul className="mt-3">
-            {processing.map((c) => (
-              <li key={c.id} className="flex justify-between gap-3 border-t border-line py-2.5 text-[13px] first:border-t-0">
-                <span className="truncate">
-                  {c.seller_name ? `${c.seller_name} · ` : ''}
-                  {c.file_name}
-                </span>
-                <span className="flex items-center gap-2 whitespace-nowrap text-muted">
-                  <i className="size-1.5 animate-pulse rounded-full bg-gold" />
-                  {STATUS_LABELS[c.status]}
-                </span>
-              </li>
-            ))}
+            {processing.map((c) => {
+              const step = c.status === 'uploaded' ? 0 : c.status === 'transcribing' ? 1 : 2
+              return (
+                <li key={c.id} className="scan grid items-center gap-4 rounded-2xl border-t border-line py-3 first:border-t-0 sm:grid-cols-[auto_1fr_auto]">
+                  <span className="wave flex h-8 items-center gap-[3px] px-1" aria-hidden>
+                    {Array.from({ length: 14 }, (_, i) => (
+                      <i key={i} style={{ '--i': i } as React.CSSProperties} />
+                    ))}
+                  </span>
+                  <span className="min-w-0 truncate text-[13.5px]">
+                    {c.seller_name ? `${c.seller_name} · ` : ''}
+                    {c.file_name}
+                  </span>
+                  <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.08em] uppercase">
+                    {['Tar emot', 'Transkriberar', 'Analyserar', 'Agenter'].map((label, i) => (
+                      <span key={label} className="flex items-center gap-1.5">
+                        <span
+                          className={`rounded-full px-2 py-1 ${
+                            i < step ? 'bg-ok-soft text-ok' : i === step ? 'bg-gold-soft/15 text-gold-soft shadow-[inset_0_0_0_1px_rgb(233_216_166/.4)]' : 'text-faint'
+                          }`}
+                        >
+                          {i === step && <i className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full bg-gold-soft align-middle" />}
+                          {label}
+                        </span>
+                        {i < 3 && <span className="run-line relative block h-px w-3 overflow-hidden bg-white/15" />}
+                      </span>
+                    ))}
+                  </span>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}

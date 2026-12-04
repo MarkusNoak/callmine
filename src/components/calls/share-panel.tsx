@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 type Target = { id: string; label: string; color: string; glyph: string; href?: (text: string, url: string) => string }
 
@@ -40,8 +40,12 @@ export function SharePanel({ callId, message, path }: { callId: string; message:
   const [text, setText] = useState(message)
   const [state, setState] = useState<Record<string, string>>({})
   // Hela adressen sätts efter laddning, så att servern och webbläsaren ritar samma sak först.
-  const [url, setUrl] = useState(path)
-  useEffect(() => setUrl(new URL(path, window.location.href).toString()), [path])
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => '',
+  )
+  const url = `${origin}${path}`
   const full = `${text}\n${url}`
   const mark = (id: string, label: string) => {
     setState((s) => ({ ...s, [id]: label }))

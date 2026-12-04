@@ -29,6 +29,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Telefoniwebhooken skyddas med en egen hemlighet i stället.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/telephony/).*)'],
+  // Telefoniwebhooken och schemaläggaren skyddas med egna hemligheter i stället.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/telephony/|api/cron/).*)'],
 }
