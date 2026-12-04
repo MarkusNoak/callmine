@@ -18,6 +18,18 @@ function host() {
   return stack
 }
 
+/** Den översta raden visar hur många fler som väntar bakom. */
+function sync() {
+  const bars = [...host().children] as HTMLElement[]
+  bars.forEach((b) => b.querySelector('.undo-more')?.remove())
+  const top = bars.at(-1)
+  if (!top || bars.length < 2) return
+  const more = document.createElement('span')
+  more.className = 'undo-more font-mono'
+  more.textContent = `+${bars.length - 1}`
+  top.querySelector('.undo-count')?.before(more)
+}
+
 /** Visar raden och kör `commit` när tiden gått ut, om ingen ångrat. */
 export function undo(text: string, commit: () => void | Promise<unknown> = () => {}, opts: Opts = {}) {
   const ms = opts.ms ?? 10000
@@ -30,6 +42,7 @@ export function undo(text: string, commit: () => void | Promise<unknown> = () =>
   const btn = bar.querySelector<HTMLButtonElement>('.undo-btn')!
   host().appendChild(bar)
   while (host().children.length > 3) host().firstElementChild?.remove()
+  sync()
 
   const start = Date.now()
   const tick = setInterval(() => {
@@ -47,7 +60,10 @@ export function undo(text: string, commit: () => void | Promise<unknown> = () =>
       btn.remove()
       setTimeout(() => bar.classList.add('undo-out'), 1400)
     } else bar.classList.add('undo-out')
-    setTimeout(() => bar.remove(), 1900)
+    setTimeout(() => {
+      bar.remove()
+      sync()
+    }, 1900)
   }
   const timer = setTimeout(() => {
     Promise.resolve(commit()).catch(() => {})

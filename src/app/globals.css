@@ -1572,3 +1572,54 @@ html::after {
 .field:focus {
   box-shadow: inset 0 0 0 1px rgb(233 216 166 / 0.5), 0 0 24px -10px rgb(233 216 166 / 0.6);
 }
+
+/* Flera ångra-rader läggs som en kortlek: bara den senaste syns helt,
+   de äldre skymtar bakom. Hovra för att fälla ut dem. */
+.undo-stack {
+  display: grid;
+  justify-items: center;
+}
+.undo-stack > .undo-bar {
+  grid-area: 1 / 1;
+  transition:
+    translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.35s;
+}
+.undo-stack > .undo-bar:not(:last-child) {
+  translate: 0 -9px;
+  scale: 0.94;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.undo-stack > .undo-bar:nth-last-child(n + 3) {
+  translate: 0 -17px;
+  scale: 0.88;
+  opacity: 0.25;
+}
+.undo-stack > .undo-bar:not(:last-child) > * {
+  visibility: hidden;
+}
+.undo-stack:hover {
+  display: flex;
+}
+.undo-stack:hover > .undo-bar {
+  translate: 0 0;
+  scale: 1;
+  opacity: 1;
+  pointer-events: auto;
+}
+.undo-stack:hover > .undo-bar > * {
+  visibility: visible;
+}
+.undo-more {
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  color: #e9d8a6;
+  background: rgb(233 216 166 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(233 216 166 / 0.22);
+}
+.undo-stack:hover .undo-more {
+  display: none;
+}
