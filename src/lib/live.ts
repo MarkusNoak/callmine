@@ -225,6 +225,12 @@ export function startDemoFeed() {
       bump('weighted', Math.round((value * score) / 100))
       bump('toCall', 1)
       floatUp(`+${fmt(value, 'money')}`)
+      document.querySelectorAll<HTMLElement>('[data-listen]').forEach((el) => {
+        el.classList.remove('hit')
+        void el.offsetWidth
+        el.classList.add('hit')
+        setTimeout(() => el.classList.remove('hit'), 1200)
+      })
       addBlip(score)
       bumpSeller(value)
       pushTicker({ at: clock(), who, what: s.label, whatColor: s.color, value: `+${fmt(value, 'money')}` })

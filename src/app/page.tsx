@@ -50,9 +50,13 @@ export default async function Overview() {
       <section className="card card-glow overflow-hidden">
         <div className="grid gap-10 px-6 pt-7 pb-8 sm:px-10 sm:pt-9 lg:grid-cols-[1fr_300px] lg:items-center">
           <div>
-            {/* Som en sändning: en punkt som sänder, klockan som går och vad talet är. */}
+            {/* En signal som lyssnar, klockan som går och vad talet är. */}
             <div className="flex items-center gap-4 text-[13.5px]">
-              <span className="onair" aria-label="Live">
+              <span className="listen" role="img" aria-label="Lyssnar live" data-listen>
+                <i />
+                <i />
+                <i />
+                <i />
                 <i />
               </span>
               <time data-clock suppressHydrationWarning className="font-mono text-[12px] tracking-[0.04em] text-ink tabular-nums">
