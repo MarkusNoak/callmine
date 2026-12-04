@@ -13,6 +13,8 @@ import { OpportunityRoute } from '@/components/overview/opportunity-route'
 import { Avatar } from '@/components/ui/mark'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Rolling } from '@/components/ui/rolling'
+import { GapList } from '@/components/automations/gap-list'
+import { detectGaps } from '@/lib/automations/gaps'
 import { isDemo, isOpen, isReady, listAgentRuns, listCalls, revenueSummary } from '@/lib/data'
 import { formatClock, formatMoney, SIGNAL_COLORS } from '@/lib/utils'
 
@@ -21,7 +23,8 @@ export default async function Overview() {
   await connection()
   if (!isReady()) return <NotConfigured />
 
-  const [calls, runs] = await Promise.all([listCalls(), listAgentRuns({ limit: 6 })])
+  const [calls, runs] = await Promise.all([listCalls(), listAgentRuns({ limit: 200 })])
+  const gaps = detectGaps(calls, runs)
   const sum = revenueSummary(calls)
   const demo = isDemo()
   const processing = calls.filter((c) => c.status === 'uploaded' || c.status === 'transcribing' || c.status === 'analyzing')
@@ -52,7 +55,7 @@ export default async function Overview() {
               <span className="onair" aria-label="Live">
                 <i />
               </span>
-              <time data-clock className="font-mono text-[12px] tracking-[0.04em] text-ink tabular-nums">
+              <time data-clock suppressHydrationWarning className="font-mono text-[12px] tracking-[0.04em] text-ink tabular-nums">
                 {formatClock(new Date().toISOString())}
               </time>
               <span className="h-3.5 w-px bg-white/15" aria-hidden />
@@ -195,6 +198,23 @@ export default async function Overview() {
         </section>
       </div>
 
+      {gaps.length > 0 && (
+        <section className="card mt-5 overflow-hidden p-0">
+          <div className="flex items-end justify-between gap-4 px-6 pt-6 pb-4">
+            <div>
+              <p className="micro">Luckor att täppa till</p>
+              <h2 className="display mt-2 text-[24px]">
+                {formatMoney(gaps.reduce((s, g) => s + (g.value ?? 0), 0))} håller på att glida iväg
+              </h2>
+            </div>
+            <Link href="/automationer" className="btn btn-ghost">
+              Alla luckor
+            </Link>
+          </div>
+          <GapList gaps={gaps} limit={3} />
+        </section>
+      )}
+
       {newest?.analysis && (
         <section className="pt-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -284,7 +304,7 @@ export default async function Overview() {
               Alla agenter
             </Link>
           </div>
-          <ActivityFeed runs={runs} empty="Agenterna har inte gjort något än." live />
+          <ActivityFeed runs={runs.slice(0, 6)} empty="Agenterna har inte gjort något än." live />
         </section>
       </div>
     </div>

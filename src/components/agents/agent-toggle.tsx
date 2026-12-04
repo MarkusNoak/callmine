@@ -9,6 +9,7 @@ export function AgentToggle({
   soon = false,
   locked = false,
   bare = false,
+  endpoint,
 }: {
   id: string
   enabled: boolean
@@ -18,6 +19,8 @@ export function AgentToggle({
   locked?: boolean
   /** Bara reglaget, utan text bredvid. */
   bare?: boolean
+  /** Adressen som tar emot ändringen. Standard: agentens. */
+  endpoint?: string
 }) {
   const router = useRouter()
   const [on, setOn] = useState(enabled)
@@ -27,7 +30,7 @@ export function AgentToggle({
     const next = !on
     setOn(next)
     setFailed(false)
-    const res = await fetch(`/api/agents/${id}`, {
+    const res = await fetch(endpoint ?? `/api/agents/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ enabled: next }),

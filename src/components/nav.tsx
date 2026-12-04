@@ -11,6 +11,7 @@ const TABS = [
   { href: '/resultat', label: 'Resultat' },
   { href: '/coach', label: 'Coach' },
   { href: '/agenter', label: 'Agenter' },
+  { href: '/automationer', label: 'Automationer' },
   { href: '/integrationer', label: 'Integrationer' },
 ]
 

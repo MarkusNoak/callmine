@@ -48,7 +48,7 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
   const top = a?.signals[0]
   const shareText = a
     ? [
-        `🔥 Möjlighet: ${title}${call.deal_value ? ` · ${formatMoney(call.deal_value)}` : ''} · ${call.score} % chans`,
+        `Möjlighet: ${title}${call.deal_value ? ` · ${formatMoney(call.deal_value)}` : ''} · ${call.score} % chans`,
         top && `”${top.quote}” (${SIGNAL_LABELS[top.type] ?? top.type}, ${top.timestamp})`,
         a.suggested_close && `Nästa steg: ${a.suggested_close}`,
         call.seller_name && `Säljare: ${call.seller_name}`,

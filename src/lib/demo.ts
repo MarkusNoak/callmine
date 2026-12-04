@@ -261,3 +261,10 @@ export const DEMO_RUNS: AgentRun[] = [
   { id: 'r5c', created_at: today('07:45'), call_id: null, agent: 'briefing', status: 'done', summary: 'Skickade morgonbriefen: 3 nya möjligheter, 254 400 kr. Ring Anna Lindqvist först.', payload: null },
   { id: 'r6', created_at: today('08:13'), call_id: 'demo-anna', agent: 'crm', status: 'done', summary: 'Loggade samtalet i HubSpot och skapade affären Nordvik Bygg AB, 120 000 kr.', payload: null },
 ]
+
+export const DEMO_AUTOMATION_RUNS = [
+  { id: 'a1', created_at: today('09:44'), automation_id: 'hot-lead', call_id: 'demo-anna', summary: 'Het köpsignal går till säljaren direkt: pingade säljaren, nova säger till för Anna Lindqvist.' },
+  { id: 'a2', created_at: today('09:06'), automation_id: 'churn-escalate', call_id: 'demo-sara', summary: 'Kund på väg att lämna eskaleras: larmade chefen för Sara Holm.' },
+  { id: 'a3', created_at: today('08:17'), automation_id: 'quote-promise', call_id: 'demo-johan', summary: 'Lovad offert skickas samma dag: gjorde ett offertutkast, pingade säljaren för Johan Ek.' },
+  { id: 'a4', created_at: today('07:52', 1), automation_id: 'untouched-48', call_id: 'demo-mikael', summary: 'Orört lead i två dagar går vidare: gav leadet till Elin Berg för Mikael Strand.' },
+]

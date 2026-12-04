@@ -126,7 +126,7 @@ export function mountNova() {
         ok = !!res?.ok
       }
       if (!ok) await navigator.clipboard?.writeText(a.text).catch(() => {})
-      btn.textContent = ok ? 'Skickat ✓' : 'Kopierat, klistra in i Slack'
+      btn.textContent = ok ? 'Skickat' : 'Kopierat, klistra in i Slack'
     }
   }
 

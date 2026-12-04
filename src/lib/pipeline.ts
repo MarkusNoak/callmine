@@ -1,4 +1,5 @@
 import 'server-only'
+import { runAutomationsForCall } from '@/lib/automations/engine'
 import { runAgentsForCall } from '@/lib/agents/run'
 import { analyzeCall } from '@/lib/analyze'
 import { createAdminClient, RECORDINGS_BUCKET } from '@/lib/supabase/admin'
@@ -68,5 +69,8 @@ export async function processCall(id: string): Promise<void> {
 
   // Agenterna körs efter att analysen är sparad. Deras fel loggas per agent.
   const { data: done } = await supabase.from('calls').select('*').eq('id', id).single()
-  if (done) await runAgentsForCall(done as Call)
+  if (done) {
+    await runAgentsForCall(done as Call)
+    await runAutomationsForCall(done as Call)
+  }
 }

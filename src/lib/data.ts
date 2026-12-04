@@ -1,7 +1,9 @@
 import 'server-only'
 import { AGENTS } from '@/lib/agents/registry'
 import { getAgentStates as readAgentStates } from '@/lib/agents/run'
-import { DEMO_CALLS, DEMO_RUNS } from '@/lib/demo'
+import { loadAutomations } from '@/lib/automations/engine'
+import { DEFAULT_AUTOMATIONS, type Automation } from '@/lib/automations/types'
+import { DEMO_AUTOMATION_RUNS, DEMO_CALLS, DEMO_RUNS } from '@/lib/demo'
 import { createAdminClient, isSupabaseConfigured } from '@/lib/supabase/admin'
 import { stockholmDay } from '@/lib/utils'
 import type { AgentId, AgentRun, Call, CallRow } from '@/types'
@@ -99,4 +101,24 @@ export async function listCallMetrics(): Promise<Omit<Call, 'transcript'>[]> {
     .limit(500)
   if (error) throw new Error(`Kunde inte läsa samtalen: ${error.message}`)
   return (data ?? []) as Omit<Call, 'transcript'>[]
+}
+
+export interface AutomationRunRow {
+  id: string
+  created_at: string
+  automation_id: string
+  call_id: string | null
+  summary: string
+}
+
+/** Automationerna, i exempelläget standarduppsättningen. */
+export async function listAutomations(): Promise<Automation[]> {
+  if (isDemo()) return DEFAULT_AUTOMATIONS
+  return loadAutomations()
+}
+
+export async function listAutomationRuns(limit = 30): Promise<AutomationRunRow[]> {
+  if (isDemo()) return DEMO_AUTOMATION_RUNS
+  const { data } = await createAdminClient().from('automation_runs').select('*').order('created_at', { ascending: false }).limit(limit)
+  return (data ?? []) as AutomationRunRow[]
 }
