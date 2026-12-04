@@ -12,6 +12,7 @@ import { CopyButton } from '@/components/ui/copy-button'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Avatar, Mark } from '@/components/ui/mark'
 import { Rolling } from '@/components/ui/rolling'
+import { Dial } from '@/components/ui/dial'
 import { confidence, Score } from '@/components/ui/score'
 import { Pill, SignalTag } from '@/components/ui/tag'
 import { quoteLinesFor } from '@/lib/agents/run'
@@ -107,10 +108,10 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
                 <Rolling text={formatMoney(call.deal_value)} className="display mt-2 text-[36px]" />
               </div>
             ) : null}
-            <div className="text-right">
+            <div className="flex flex-col items-center">
               <p className="micro">Sannolikhet</p>
               <div className="mt-2">
-                <Score value={call.score} large />
+                <Dial value={call.score} />
               </div>
             </div>
           </div>
@@ -148,6 +149,7 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
             </div>
           </div>
           <CallTimeline
+            uid={call.id}
             turns={transcript}
             duration={call.duration_seconds ?? 0}
             seller={seller}
@@ -161,15 +163,15 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
         <div className="grid gap-6 lg:grid-cols-[7fr_5fr]">
           <div className="space-y-6">
             {a.signals.length > 0 && (
-              <section className="card p-6 sm:p-8">
-                <div className="flex items-center justify-between">
-                  <p className="micro">Vad kunden sa</p>
+              <section className="card instr p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <p className="micro rule flex-1">Vad kunden sa</p>
                   <span className="font-mono text-[10.5px] text-faint">{a.signals.length} ögonblick</span>
                 </div>
                 <ol className="relative mt-6">
                   {/* En glödande tråd genom samtalet. */}
                   <span
-                    className="absolute top-3 bottom-3 left-[13px] w-px bg-gradient-to-b from-gold-soft via-violet/60 to-transparent shadow-[0_0_10px_rgb(233_216_166/.6)]"
+                    className="absolute top-3 bottom-3 left-[13px] w-px bg-[repeating-linear-gradient(to_bottom,rgb(233_216_166/.45)_0_2px,transparent_2px_6px)]"
                     aria-hidden
                   />
                   {a.signals.map((s, i) => {
@@ -178,8 +180,8 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
                     return (
                       <li key={i} className="rise relative grid grid-cols-[28px_1fr] gap-4 pb-6 last:pb-0" style={{ '--delay': `${0.1 + i * 0.1}s` } as React.CSSProperties}>
                         <span
-                          className="relative z-10 mt-3 flex size-[27px] items-center justify-center rounded-full font-mono text-[11px] text-paper ring-4 ring-paper"
-                          style={{ background: color, boxShadow: `0 0 18px ${color}` }}
+                          className="moment z-10 mt-3 size-[27px] font-mono text-[11px] ring-4 ring-paper"
+                          style={{ '--c': color } as React.CSSProperties}
                         >
                           {i + 1}
                         </span>
@@ -254,7 +256,7 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
               </section>
             )}
 
-            <section className="card grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
+            <section className="card instr grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
               <div>
                 <h2 className="micro">Sammanfattning</h2>
                 <p className="mt-2 text-[14px] leading-relaxed">{a.summary || '–'}</p>
@@ -310,7 +312,7 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
 
             <section className="card overflow-hidden p-0">
               <div className="flex items-center justify-between px-6 pt-5">
-                <h2 className="micro">Agenternas steg</h2>
+                <h2 className="micro rule flex-1 pr-3">Agenternas steg</h2>
                 <span className="font-mono text-[10.5px] text-faint">{runs.length} körningar</span>
               </div>
               {/* Kedjan: samtal in, analys, och sedan varje agent. */}
@@ -367,14 +369,14 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
 
             {a.coaching_tip && (
               <section className="card p-6">
-                <h2 className="micro">Tips till säljaren</h2>
+                <h2 className="micro rule">Tips till säljaren</h2>
                 <p className="mt-2 text-[14px] leading-relaxed">{a.coaching_tip}</p>
               </section>
             )}
 
             {metrics && metrics.speakers.length > 0 && (
-              <section className="card p-6">
-                <h2 className="micro">Samtalsmått</h2>
+              <section className="card instr p-6">
+                <h2 className="micro rule">Samtalsmått</h2>
                 {sellerShare != null && (
                   <div className="mt-3">
                     <div className="flex justify-between text-xs text-muted">

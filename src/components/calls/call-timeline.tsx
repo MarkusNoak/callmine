@@ -69,7 +69,10 @@ export function CallTimeline({
   seller,
   signals,
   score,
+  uid = 'c',
 }: {
+  /** Gör SVG-id:n unika, så att flera kurvor kan finnas i samma dokument. */
+  uid?: string
   turns: Turn[]
   duration: number
   seller: string | undefined
@@ -107,11 +110,11 @@ export function CallTimeline({
       <div className="relative my-8">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="draw block h-[200px] w-full" aria-hidden>
           <defs>
-            <linearGradient id="curve-line" x1="0" x2="1">
+            <linearGradient id={`curve-line-${uid}`} x1="0" x2="1">
               <stop offset="0" stopColor="#ffffff" stopOpacity=".35" />
               <stop offset="1" stopColor="#e9d8a6" />
             </linearGradient>
-            <linearGradient id="curve-fill" x1="0" x2="0" y1="0" y2="1">
+            <linearGradient id={`curve-fill-${uid}`} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor="#b9b4ff" stopOpacity=".22" />
               <stop offset="1" stopColor="#b9b4ff" stopOpacity="0" />
             </linearGradient>
@@ -129,11 +132,11 @@ export function CallTimeline({
               vectorEffect="non-scaling-stroke"
             />
           ))}
-          <path d={area} fill="url(#curve-fill)" />
+          <path d={area} fill={`url(#curve-fill-${uid})`} />
           <path
             d={d}
             fill="none"
-            stroke="url(#curve-line)"
+            stroke={`url(#curve-line-${uid})`}
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
             style={{ filter: 'drop-shadow(0 0 6px rgb(233 216 166 / .6))' }}
