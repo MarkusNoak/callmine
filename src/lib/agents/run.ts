@@ -1,10 +1,15 @@
 import 'server-only'
 import { getCrm } from '@/lib/crm'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { ownsEnvIntegrations, type Scope } from '@/lib/tenant'
 import { formatMoney, SIGNAL_LABELS } from '@/lib/utils'
 import type { AgentId, AgentRunStatus, Call } from '@/types'
 import { AGENTS } from './registry'
 import { freeSlots, isGoogleConfigured } from '@/lib/google'
+
+/** Organisationen agenten körs för. shared: om miljövariablernas integrationer (Slack, CRM, Google) är dess. */
+interface Ctx extends Scope {
+  shared: boolean
+}
 
 interface Outcome {
   status: AgentRunStatus
@@ -20,16 +25,16 @@ const customerLabel = (call: Call) =>
   call.file_name
 
 /** Agentlägen: sparade val, annars agentens standardläge. */
-export async function getAgentStates(): Promise<Record<AgentId, boolean>> {
-  const { data } = await createAdminClient().from('agent_settings').select('agent, enabled')
+export async function getAgentStates({ db, orgId }: Scope): Promise<Record<AgentId, boolean>> {
+  const { data } = await db.from('agent_settings').select('agent, enabled').eq('org_id', orgId)
   const saved = new Map((data ?? []).map((r) => [r.agent as string, r.enabled as boolean]))
   return Object.fromEntries(
     AGENTS.map((a) => [a.id, a.ready && (saved.get(a.id) ?? a.defaultEnabled)]),
   ) as Record<AgentId, boolean>
 }
 
-async function crmAgent(call: Call): Promise<Outcome> {
-  const crm = getCrm()
+async function crmAgent(call: Call, ctx: Ctx): Promise<Outcome> {
+  const crm = ctx.shared ? getCrm() : null
   if (!crm) return { status: 'skipped', summary: 'Inget CRM är kopplat.' }
   const a = call.analysis!
   const signals = a.signals
@@ -70,7 +75,7 @@ async function crmAgent(call: Call): Promise<Outcome> {
     deal,
   )
   if (result.ref) {
-    await createAdminClient().from('calls').update({ crm_ref: result.ref }).eq('id', call.id)
+    await ctx.db.from('calls').update({ crm_ref: result.ref }).eq('org_id', ctx.orgId).eq('id', call.id)
   }
   return { status: 'done', summary: result.summary, payload: { crm: crm.id, ...result } }
 }
@@ -87,10 +92,10 @@ async function followupAgent(call: Call): Promise<Outcome> {
   }
 }
 
-async function slackAgent(call: Call): Promise<Outcome> {
+async function slackAgent(call: Call, ctx: Ctx): Promise<Outcome> {
   const a = call.analysis!
   if (!a.is_lead) return { status: 'skipped', summary: 'Inget lead, ingen ping.' }
-  const webhook = process.env.SLACK_WEBHOOK_URL
+  const webhook = ctx.shared ? process.env.SLACK_WEBHOOK_URL : undefined
   if (!webhook) return { status: 'skipped', summary: 'Slack är inte kopplat.' }
 
   // Valfri koppling från säljarens mejl till Slack-id, så att rätt person nämns.
@@ -174,10 +179,10 @@ async function quoteAgent(call: Call): Promise<Outcome> {
   }
 }
 
-async function churnAgent(call: Call): Promise<Outcome> {
+async function churnAgent(call: Call, ctx: Ctx): Promise<Outcome> {
   const risk = call.analysis!.signals.find((s) => s.type === 'churn_risk')
   if (!risk) return { status: 'skipped', summary: 'Ingen risk att kunden lämnar.' }
-  const webhook = process.env.SLACK_MANAGER_WEBHOOK_URL ?? process.env.SLACK_WEBHOOK_URL
+  const webhook = ctx.shared ? (process.env.SLACK_MANAGER_WEBHOOK_URL ?? process.env.SLACK_WEBHOOK_URL) : undefined
   const text = `:rotating_light: Risk att ${customerLabel(call)} lämnar${call.deal_value ? ` (${formatMoney(call.deal_value)})` : ''}\n>${risk.quote}\n${appUrl(call.id) ?? ''}`
   if (webhook) {
     const res = await fetch(webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })
@@ -193,12 +198,12 @@ async function churnAgent(call: Call): Promise<Outcome> {
 
 const MEETING_WORDS = /möte|ses|träffas|genomgång|demo|boka/i
 
-async function bookingAgent(call: Call): Promise<Outcome> {
+async function bookingAgent(call: Call, ctx: Ctx): Promise<Outcome> {
   const a = call.analysis!
   if (!MEETING_WORDS.test(`${a.suggested_close ?? ''} ${a.signals.map((s) => s.quote).join(' ')}`)) {
     return { status: 'skipped', summary: 'Kunden ville inte ses.' }
   }
-  if (!isGoogleConfigured() || !call.seller_email) return { status: 'skipped', summary: 'Google Workspace är inte kopplat.' }
+  if (!ctx.shared || !isGoogleConfigured() || !call.seller_email) return { status: 'skipped', summary: 'Google Workspace är inte kopplat.' }
   const slots = await freeSlots(call.seller_email, { count: 3 })
   if (!slots.length) return { status: 'skipped', summary: 'Inga lediga tider de närmaste dagarna.' }
   const fmt = (iso: string) =>
@@ -210,7 +215,7 @@ async function bookingAgent(call: Call): Promise<Outcome> {
   }
 }
 
-const RUNNERS: Partial<Record<AgentId, (call: Call) => Promise<Outcome>>> = {
+const RUNNERS: Partial<Record<AgentId, (call: Call, ctx: Ctx) => Promise<Outcome>>> = {
   quote: quoteAgent,
   churn: churnAgent,
   booking: bookingAgent,
@@ -224,17 +229,17 @@ const RUNNERS: Partial<Record<AgentId, (call: Call) => Promise<Outcome>>> = {
  * Kör de påslagna agenterna för ett färdiganalyserat samtal. Ett fel i en
  * agent sparas och stoppar inte de andra, och samtalet förblir analyserat.
  */
-export async function runAgentsForCall(call: Call): Promise<void> {
+export async function runAgentsForCall(call: Call, scope: Scope): Promise<void> {
   if (!call.analysis) return
-  const supabase = createAdminClient()
-  const states = await getAgentStates()
+  const ctx: Ctx = { ...scope, shared: ownsEnvIntegrations(scope.orgId) }
+  const states = await getAgentStates(scope)
 
   for (const agent of AGENTS) {
     const run = RUNNERS[agent.id]
     if (!run || !states[agent.id]) continue
     let outcome: Outcome
     try {
-      outcome = await run(call)
+      outcome = await run(call, ctx)
     } catch (err) {
       outcome = {
         status: 'failed',
@@ -242,7 +247,8 @@ export async function runAgentsForCall(call: Call): Promise<void> {
       }
     }
     if (outcome.status === 'skipped') continue
-    await supabase.from('agent_runs').insert({
+    await scope.db.from('agent_runs').insert({
+      org_id: scope.orgId,
       call_id: call.id,
       agent: agent.id,
       status: outcome.status,

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { isDemo, listCalls } from '@/lib/data'
 import { idealProfile } from '@/lib/prospect/engine'
 import { writeOpener } from '@/lib/prospect/opener'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { apiScope, unauthorized } from '@/lib/tenant'
 
 /** Lägger till ett bolag för hand. Callmine skriver det första mejlet. */
 export async function POST(request: Request) {
@@ -22,7 +22,9 @@ export async function POST(request: Request) {
     status: 'new',
   }
   if (!isDemo()) {
-    const { error } = await createAdminClient().from('prospects').insert(prospect)
+    const scope = await apiScope()
+    if (!scope) return unauthorized()
+    const { error } = await scope.db.from('prospects').insert({ ...prospect, org_id: scope.orgId })
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   }
   return NextResponse.json({ ok: true, prospect })

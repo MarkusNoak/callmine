@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server'
 import { isDemo } from '@/lib/data'
+import { apiScope, ownsEnvIntegrations, unauthorized } from '@/lib/tenant'
 
 /** Skickar en möjlighet till teamets Slack-kanal via den kopplade webhooken. */
 export async function POST(request: Request) {
   const { text } = (await request.json().catch(() => ({}))) as { text?: string }
   if (!text?.trim()) return NextResponse.json({ error: 'Meddelandet är tomt.' }, { status: 400 })
   if (isDemo()) return NextResponse.json({ ok: true, demo: true })
-  const webhook = process.env.SLACK_WEBHOOK_URL
+  const scope = await apiScope()
+  if (!scope) return unauthorized()
+  // Slack-webhooken i miljön tillhör bara PRIMARY_ORG_ID.
+  const webhook = ownsEnvIntegrations(scope.orgId) ? process.env.SLACK_WEBHOOK_URL : undefined
   if (!webhook) return NextResponse.json({ error: 'Slack är inte kopplat.' }, { status: 409 })
   const res = await fetch(webhook, {
     method: 'POST',

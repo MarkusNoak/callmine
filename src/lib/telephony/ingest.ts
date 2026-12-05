@@ -69,9 +69,9 @@ function extensionFor(type: string, url: string) {
 
 /**
  * Samma kedja som för uppladdade filer: hämta inspelningen, spara den i
- * lagringen, skapa samtalsraden och kör processCall efter svaret.
+ * lagringen under "<orgId>/", skapa samtalsraden och kör processCall efter svaret.
  */
-export async function ingestCall(provider: TelephonyProvider, parsed: ParsedCall): Promise<IngestResult> {
+export async function ingestCall(provider: TelephonyProvider, parsed: ParsedCall, orgId: string): Promise<IngestResult> {
   try {
     if (new URL(parsed.recordingUrl).protocol !== 'https:') {
       return { status: 'error', error: 'Inspelningens adress måste vara https', httpStatus: 400 }
@@ -85,6 +85,7 @@ export async function ingestCall(provider: TelephonyProvider, parsed: ParsedCall
   const { data: existing } = await supabase
     .from('calls')
     .select('id')
+    .eq('org_id', orgId)
     .eq('external_id', key)
     .maybeSingle()
   if (existing) return { status: 'duplicate', id: existing.id }
@@ -112,7 +113,7 @@ export async function ingestCall(provider: TelephonyProvider, parsed: ParsedCall
   }
 
   const id = crypto.randomUUID()
-  const storagePath = `${id}.${extension}`
+  const storagePath = `${orgId}/${id}.${extension}`
   const { error: uploadError } = await supabase.storage
     .from(RECORDINGS_BUCKET)
     .upload(storagePath, audio, { contentType: EXTENSIONS[type] ? type : 'audio/mpeg' })
@@ -124,6 +125,7 @@ export async function ingestCall(provider: TelephonyProvider, parsed: ParsedCall
   const phone = customerPhone(call)
   const { error: insertError } = await supabase.from('calls').insert({
     id,
+    org_id: orgId,
     ...(call.startedAt && { created_at: call.startedAt }),
     file_name: `Samtal ${phone ?? call.externalId}`.slice(0, 200),
     storage_path: storagePath,
@@ -136,9 +138,9 @@ export async function ingestCall(provider: TelephonyProvider, parsed: ParsedCall
   })
   if (insertError) {
     await supabase.storage.from(RECORDINGS_BUCKET).remove([storagePath])
-    // Unikt index på external_id: ett parallellt anrop hann före.
+    // Unikt index på (org_id, external_id): ett parallellt anrop hann före.
     if (insertError.code === '23505') {
-      const { data: winner } = await supabase.from('calls').select('id').eq('external_id', key).maybeSingle()
+      const { data: winner } = await supabase.from('calls').select('id').eq('org_id', orgId).eq('external_id', key).maybeSingle()
       if (winner) return { status: 'duplicate', id: winner.id }
     }
     return { status: 'error', error: `Kunde inte spara samtalet: ${insertError.message}`, httpStatus: 500 }
@@ -146,7 +148,7 @@ export async function ingestCall(provider: TelephonyProvider, parsed: ParsedCall
 
   after(async () => {
     try {
-      await processCall(id)
+      await processCall(id, orgId)
     } catch (err) {
       console.error(`Bearbetning av samtal ${id} misslyckades:`, err)
     }

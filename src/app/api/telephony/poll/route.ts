@@ -8,7 +8,9 @@ export const maxDuration = 300
 /**
  * Schemalagd hämtning (t.ex. Vercel Cron) för operatörer som kan lista
  * inspelningar. Skyddas med "Authorization: Bearer <CRON_SECRET>".
- * Valfritt ?provider=46elks, annars TELEPHONY_PROVIDER.
+ * Valfritt ?provider=46elks, annars TELEPHONY_PROVIDER. Samtalen läggs i
+ * organisationen ?org=<org_id>, annars PRIMARY_ORG_ID (operatörens konto i
+ * miljövariablerna hör till en organisation).
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET
@@ -17,11 +19,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Obehörig' }, { status: 401 })
   }
 
-  const id = new URL(request.url).searchParams.get('provider')
+  const params = new URL(request.url).searchParams
+  const orgId = params.get('org') ?? process.env.PRIMARY_ORG_ID?.trim()
+  if (!orgId) return NextResponse.json({ error: 'Ange ?org= eller sätt PRIMARY_ORG_ID' }, { status: 400 })
+  const id = params.get('provider')
   const provider = id ? getProvider(id) : defaultProvider()
   if (!provider) return NextResponse.json({ error: 'Okänd operatör' }, { status: 404 })
 
-  const result = await pollRecent(provider)
+  const result = await pollRecent(provider, orgId)
   if (!result.supported) {
     return NextResponse.json(
       { ...result, error: `${provider.name} stöder inte hämtning, använd webhooken` },

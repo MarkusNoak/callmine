@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getCrm } from '@/lib/crm'
 import { getCall, isDemo } from '@/lib/data'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { apiScope, ownsEnvIntegrations, unauthorized } from '@/lib/tenant'
 import { formatMoney } from '@/lib/utils'
 
 type Line = { name: string; qty: number; price: number }
@@ -18,9 +18,12 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     return NextResponse.json({ id: 'demo', url: null, signable: true, summary: `Exempelläge: offerten på ${formatMoney(total)} hade skickats för signering.` })
   }
 
-  const call = await getCall(id)
+  const scope = await apiScope()
+  if (!scope) return unauthorized()
+  const call = await getCall(id, scope)
   if (!call?.analysis) return NextResponse.json({ error: 'Samtalet hittades inte.' }, { status: 404 })
-  const crm = getCrm()
+  // CRM:et i miljövariablerna tillhör bara PRIMARY_ORG_ID.
+  const crm = ownsEnvIntegrations(scope.orgId) ? getCrm() : null
   if (!crm?.createQuote) return NextResponse.json({ error: 'Det kopplade CRM:et kan inte ta emot offerter.' }, { status: 409 })
 
   try {
@@ -35,8 +38,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       sellerEmail: call.seller_email,
     })
     const summary = `Skapade offerten på ${formatMoney(total)} i ${crm.name}${quote.signable ? ', redo för e-signering' : ''}.`
-    await createAdminClient().from('agent_runs').insert({ call_id: id, agent: 'quote', status: 'done', summary, payload: { ...quote, total } })
-    await createAdminClient().from('calls').update({ lead_status: 'contacted', lead_status_changed_at: new Date().toISOString() }).eq('id', id).eq('lead_status', 'new')
+    await scope.db.from('agent_runs').insert({ org_id: scope.orgId, call_id: id, agent: 'quote', status: 'done', summary, payload: { ...quote, total } })
+    await scope.db.from('calls').update({ lead_status: 'contacted', lead_status_changed_at: new Date().toISOString() }).eq('org_id', scope.orgId).eq('id', id).eq('lead_status', 'new')
     return NextResponse.json({ ...quote, summary })
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : 'Okänt fel' }, { status: 502 })

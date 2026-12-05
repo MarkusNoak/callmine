@@ -5,6 +5,7 @@ import { analyzeCall } from '@/lib/analyze'
 import { createAdminClient, RECORDINGS_BUCKET } from '@/lib/supabase/admin'
 import { transcribe } from '@/lib/transcribe'
 import { computeVoiceMetrics } from '@/lib/voice-metrics'
+import type { Scope } from '@/lib/tenant'
 import type { Call } from '@/types'
 import { getBusinessProfile } from '@/lib/profile/store'
 
@@ -12,19 +13,22 @@ const SIGNED_URL_TTL_SECONDS = 60 * 30
 
 /**
  * Kör hela kedjan för ett samtal: transkribering, samtalsmått, analys och agenter.
- * Status sparas efter varje steg så att gränssnittet kan visa var det står.
+ * Samtalet måste höra till orgId. Status sparas efter varje steg så att gränssnittet kan visa var det står.
  */
-export async function processCall(id: string): Promise<void> {
+export async function processCall(id: string, orgId: string): Promise<void> {
+  // Lagringen och agenterna behöver serverklienten, så varje rad filtreras på organisationen.
   const supabase = createAdminClient()
+  const admin: Scope = { db: supabase, orgId }
 
   const update = async (fields: Partial<Call>) => {
-    const { error } = await supabase.from('calls').update(fields).eq('id', id)
+    const { error } = await supabase.from('calls').update(fields).eq('org_id', orgId).eq('id', id)
     if (error) throw new Error(`Kunde inte spara samtalet: ${error.message}`)
   }
 
   const { data: call, error } = await supabase
     .from('calls')
     .select('id, storage_path, status')
+    .eq('org_id', orgId)
     .eq('id', id)
     .single()
   if (error || !call) throw new Error('Samtalet hittades inte')
@@ -53,7 +57,7 @@ export async function processCall(id: string): Promise<void> {
       voice_metrics: voiceMetrics,
     })
 
-    const analysis = await analyzeCall(transcription.turns, voiceMetrics, await getBusinessProfile())
+    const analysis = await analyzeCall(transcription.turns, voiceMetrics, await getBusinessProfile(admin))
 
     await update({
       status: 'done',
@@ -69,9 +73,9 @@ export async function processCall(id: string): Promise<void> {
   }
 
   // Agenterna körs efter att analysen är sparad. Deras fel loggas per agent.
-  const { data: done } = await supabase.from('calls').select('*').eq('id', id).single()
+  const { data: done } = await supabase.from('calls').select('*').eq('org_id', orgId).eq('id', id).single()
   if (done) {
-    await runAgentsForCall(done as Call)
-    await runAutomationsForCall(done as Call)
+    await runAgentsForCall(done as Call, admin)
+    await runAutomationsForCall(done as Call, admin)
   }
 }

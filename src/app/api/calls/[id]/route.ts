@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/admin'
 import { isDemo } from '@/lib/data'
+import { apiScope, unauthorized } from '@/lib/tenant'
 import { LEAD_STATUSES, type LeadStatus } from '@/types'
 
 /** Uppdaterar leadets status: återkopplingen som visar om listan gav affär. */
@@ -21,9 +21,12 @@ export async function PATCH(
   // Exempelläget har ingen databas: statusen gäller tills sidan laddas om.
   if (isDemo()) return NextResponse.json({ ok: true, demo: true })
 
-  const { error } = await createAdminClient()
+  const scope = await apiScope()
+  if (!scope) return unauthorized()
+  const { error } = await scope.db
     .from('calls')
     .update({ lead_status: leadStatus, lead_status_changed_at: new Date().toISOString() })
+    .eq('org_id', scope.orgId)
     .eq('id', id)
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })

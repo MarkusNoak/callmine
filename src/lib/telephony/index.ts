@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { externalKey, ingestCall, MAX_RECORDING_BYTES } from './ingest'
 import { elks } from './providers/elks'
 import { generic } from './providers/generic'
+import { resolveWebhookOrg } from './org'
 import { telness } from './providers/telness'
 import { twilio } from './providers/twilio'
 import type { TelephonyProvider } from './types'
@@ -71,10 +72,18 @@ export interface WebhookResult {
   body: Record<string, unknown>
 }
 
-/** Tar emot ett webhookanrop från operatören: kontroll, tolkning och inläsning. */
+/**
+ * Tar emot ett webhookanrop från operatören: organisation, kontroll, tolkning
+ * och inläsning. Organisationen bestäms av resolveWebhookOrg. För den allmänna
+ * webhooken ersätter organisationens nyckel den gemensamma hemligheten; övriga
+ * operatörer kontrollerar dessutom sin egen signatur.
+ */
 export async function handleWebhook(provider: TelephonyProvider, request: Request): Promise<WebhookResult> {
+  const org = await resolveWebhookOrg(request)
+  if (org.status === 'error') return { status: org.httpStatus, body: { error: org.error } }
   const rawBody = await request.text()
-  if (!(await provider.verify(request, rawBody))) {
+  const verified = (provider.id === generic.id && org.viaKey) || (await provider.verify(request, rawBody))
+  if (!verified) {
     return { status: 401, body: { error: 'Obehörig' } }
   }
   const payload = parseBody(rawBody, request.headers.get('content-type'))
@@ -87,7 +96,7 @@ export async function handleWebhook(provider: TelephonyProvider, request: Reques
       : { status: 400, body: { error: 'external_id och recording_url krävs' } }
   }
 
-  const result = await ingestCall(provider, parsed)
+  const result = await ingestCall(provider, parsed, org.orgId)
   if (result.status === 'error') return { status: result.httpStatus, body: { error: result.error } }
   if (result.status === 'duplicate') return { status: 200, body: { id: result.id, duplicate: true } }
   return { status: 202, body: { id: result.id } }
@@ -107,9 +116,9 @@ export interface PollResult {
  * Hämtar nya inspelningar för operatörer som kan lista dem (46elks, Twilio).
  * Fönstret styrs av TELEPHONY_POLL_HOURS (standard 24) och antalet nya samtal
  * per körning av TELEPHONY_POLL_LIMIT (standard 5), eftersom varje samtal
- * transkriberas och analyseras inom samma tidsgräns.
+ * transkriberas och analyseras inom samma tidsgräns. Samtalen läggs i orgId.
  */
-export async function pollRecent(providerOrId: TelephonyProvider | string): Promise<PollResult> {
+export async function pollRecent(providerOrId: TelephonyProvider | string, orgId: string): Promise<PollResult> {
   const provider = typeof providerOrId === 'string' ? getProvider(providerOrId) : providerOrId
   const result: PollResult = {
     provider: provider?.id ?? String(providerOrId),
@@ -138,14 +147,14 @@ export async function pollRecent(providerOrId: TelephonyProvider | string): Prom
 
   const supabase = createAdminClient()
   const keys = calls.map((c) => externalKey(provider.id, c.externalId))
-  const { data: existing } = await supabase.from('calls').select('external_id').in('external_id', keys)
+  const { data: existing } = await supabase.from('calls').select('external_id').eq('org_id', orgId).in('external_id', keys)
   const known = new Set((existing ?? []).map((r) => r.external_id as string))
   const fresh = calls.filter((c) => !known.has(externalKey(provider.id, c.externalId)))
   result.duplicates = calls.length - fresh.length
   result.skipped = Math.max(0, fresh.length - limit)
 
   for (const call of fresh.slice(0, limit)) {
-    const r = await ingestCall(provider, call)
+    const r = await ingestCall(provider, call, orgId)
     if (r.status === 'created') result.created.push(r.id)
     else if (r.status === 'duplicate') result.duplicates++
     else result.errors.push(`${call.externalId}: ${r.error}`)

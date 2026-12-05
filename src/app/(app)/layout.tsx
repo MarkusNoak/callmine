@@ -4,6 +4,7 @@ import { Nav } from '@/components/nav'
 import { Nova } from '@/components/nova'
 import { CommandPalette } from '@/components/command-palette'
 import { CelebrateMount } from '@/components/celebrate-mount'
+import { AccountMenu } from '@/components/account-menu'
 import { isDemo, listCalls } from '@/lib/data'
 import { toNovaLeads } from '@/lib/nova/data'
 
@@ -12,6 +13,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Nav
+        account={<AccountMenu />}
         badge={
           <Suspense>
             <DemoBadge />

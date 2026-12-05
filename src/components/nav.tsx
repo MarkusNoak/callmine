@@ -87,7 +87,7 @@ function Tabs(props: { className: string }) {
   )
 }
 
-export function Nav({ badge }: { badge?: React.ReactNode }) {
+export function Nav({ badge, account }: { badge?: React.ReactNode; account?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line/60 bg-paper/70 backdrop-blur-xl">
       <div className="mx-auto grid h-16 max-w-[1200px] px-4 sm:px-6 grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
@@ -99,6 +99,7 @@ export function Nav({ badge }: { badge?: React.ReactNode }) {
         <div className="flex items-center justify-end gap-3">
           {badge}
           <ThemeToggle />
+          {account}
           {/* Säljarens ringläge, för telefonen. På större skärmar räcker ringlistan. */}
           <Link href="/ring" className="nav-ring btn lg:hidden" aria-label="Ringläge">
             <Icon name="phone" className="size-3.5" />
