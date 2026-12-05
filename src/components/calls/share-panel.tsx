@@ -110,10 +110,7 @@ export function SharePanel({ callId, message, path }: { callId: string; message:
           <p className="micro">Dela möjligheten</p>
           <p className="mt-1.5 text-[13px] text-muted">Till säljaren, chefen eller teamets kanal. Ett klick.</p>
         </div>
-        <span className="relative flex size-2">
-          <span className="absolute inset-0 animate-ping rounded-full bg-gold/60" />
-          <span className="relative size-2 rounded-full bg-gold-soft" />
-        </span>
+        <span className="size-2 rounded-full bg-ink/30" aria-hidden />
       </div>
 
       {/* Förhandsvisning som en chattbubbla. Texten går att ändra. */}

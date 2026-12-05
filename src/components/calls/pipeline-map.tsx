@@ -117,7 +117,7 @@ export function PipelineMap({ calls }: { calls: CallRow[] }) {
               ))}
             </svg>
             <span className="starmap-core absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full">
-              <span className="font-mono text-[9.5px] tracking-[0.12em] text-gold-soft uppercase">Avslut</span>
+              <span className="font-mono text-[9.5px] tracking-[0.12em] text-muted uppercase">Avslut</span>
               <span className="text-[12px] text-ink">{won.length}</span>
             </span>
             {stars.map((s) => (

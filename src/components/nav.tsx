@@ -38,7 +38,7 @@ function TabLinks({ path, className }: { path: string | null; className: string 
           key={tab.href}
           href={tab.href}
           aria-current={isActive(tab.href, path) ? 'page' : undefined}
-          className="relative rounded-full px-3.5 py-1.5 max-sm:px-2.5 max-[360px]:px-1.5 max-[360px]:text-[12.5px] text-[13.5px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_0_0_1px_rgb(255_255_255/.1),0_0_20px_-6px_rgb(233_216_166/.5)] aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-4 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-px aria-[current=page]:after:bg-gradient-to-r aria-[current=page]:after:from-transparent aria-[current=page]:after:via-gold-soft aria-[current=page]:after:to-transparent"
+          className="relative rounded-full px-3.5 py-1.5 max-sm:px-2.5 max-[360px]:px-1.5 max-[360px]:text-[12.5px] text-[13.5px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_0_0_1px_rgb(255_255_255/.1)]"
         >
           {tab.label}
         </Link>
@@ -52,15 +52,13 @@ function TabLinks({ path, className }: { path: string | null; className: string 
 function MoreMenu({ path }: { path: string | null }) {
   const active = MORE.some((m) => path?.startsWith(m.href))
   return (
-    <details className="nav-more relative" data-menu>
+    <details className="nav-more group relative" data-menu>
       <summary
         aria-current={active ? 'page' : undefined}
         className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3.5 py-1.5 max-sm:px-2.5 max-[360px]:px-1.5 max-[360px]:text-[12.5px] text-[13.5px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:text-ink [&::-webkit-details-marker]:hidden"
       >
         Mer
-        <svg viewBox="0 0 10 6" className="size-2.5 opacity-60" aria-hidden>
-          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" />
-        </svg>
+        <Icon name="chevron-down" size="sm" className="opacity-60 transition-transform group-open:rotate-180" />
       </summary>
       <div className="nav-more-panel">
         {MORE.map((m) => (
@@ -102,10 +100,11 @@ export function Nav({ badge, account }: { badge?: React.ReactNode; account?: Rea
           {account}
           {/* Säljarens ringläge, för telefonen. På större skärmar räcker ringlistan. */}
           <Link href="/ring" className="nav-ring btn lg:hidden" aria-label="Ringläge">
-            <Icon name="phone" className="size-3.5" />
+            <Icon name="phone" size="sm" />
             Ring
           </Link>
           <Link href="/ladda-upp" className="btn btn-ghost">
+            <Icon name="upload" size="sm" className="max-sm:hidden" />
             Ladda upp
           </Link>
         </div>

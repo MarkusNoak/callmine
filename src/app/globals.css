@@ -12,6 +12,8 @@
 @import "./styles/leak.css";
 @import "./styles/map.css";
 @import "./styles/celebrate.css";
+@import "./styles/feedback.css";
+@import "./styles/system.css";
 @import "./styles/calm.css";
 
 /*
@@ -25,7 +27,7 @@
 
   --color-ink: #f2f1ee;
   --color-muted: #9b9ba4;
-  --color-faint: #62636c;
+  --color-faint: #80818b;
   --color-line: rgb(255 255 255 / 0.08);
   --color-paper: #06070a;
   --color-chip: rgb(255 255 255 / 0.07);
@@ -108,7 +110,7 @@
   .stage {
     position: relative;
     overflow: hidden;
-    border-radius: 22px;
+    border-radius: 18px;
     background:
       radial-gradient(55% 70% at 10% 0%, rgb(46 110 130 / 0.4), transparent 70%),
       radial-gradient(50% 60% at 100% 100%, rgb(105 85 200 / 0.35), transparent 70%),
@@ -189,10 +191,12 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
+    min-height: 34px;
     border-radius: 999px;
-    padding: 7px 15px;
+    padding: 0 15px;
     font-size: 13px;
     font-weight: 400;
+    line-height: 1;
     white-space: nowrap;
     color: var(--color-paper);
     background: var(--color-ink);

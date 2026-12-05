@@ -47,7 +47,7 @@ function CellView({ c, i, count }: { c: Cell; i: number; count: number }) {
 export function BestTime({ data, synthetic = false }: { data: BestTimeData; synthetic?: boolean }) {
   if (!data.enough) {
     return (
-      <section className="card bt-card p-5">
+      <section className="card bt-card card-pad">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="micro">Bästa tiden att ringa</h2>
           <span className="font-mono text-[10.5px] text-faint tabular-nums">
@@ -63,7 +63,7 @@ export function BestTime({ data, synthetic = false }: { data: BestTimeData; synt
 
   const count = data.hours.length
   return (
-    <section className="card bt-card p-5">
+    <section className="card bt-card card-pad">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="micro">Bästa tiden att ringa</h2>
         <span className="font-mono text-[10.5px] text-faint tabular-nums">
@@ -97,7 +97,7 @@ export function BestTime({ data, synthetic = false }: { data: BestTimeData; synt
         ))}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.08em] text-faint uppercase">
+      <div className="stat-label mt-3 flex flex-wrap items-center justify-between gap-3">
         <span className="flex items-center gap-2">
           Färre
           <i className="bt-scale" aria-hidden />

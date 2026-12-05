@@ -4,7 +4,7 @@
  */
 export function Dial({ value, size = 112 }: { value: number | null; size?: number }) {
   const v = Math.max(0, Math.min(100, value ?? 0))
-  const color = v >= 75 ? '#34d399' : v >= 50 ? '#e9d8a6' : '#8b8c96'
+  const color = v >= 75 ? 'var(--score-hi)' : v >= 50 ? 'var(--score-mid)' : 'var(--score-lo)'
   const c = size / 2
   const ticks = Array.from({ length: 50 }, (_, i) => i * 2)
   const at = (p: number, r: number) => {
@@ -29,16 +29,16 @@ export function Dial({ value, size = 112 }: { value: number | null; size?: numbe
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={on ? color : '#fff'}
+              stroke={on ? undefined : '#fff'}
               strokeOpacity={on ? 0.95 : major ? 0.22 : 0.1}
               strokeWidth={major ? 1.3 : 1}
               strokeLinecap="round"
               className={on ? 'dial-tick' : undefined}
-              style={on ? ({ '--d': `${i * 18}ms` } as React.CSSProperties) : undefined}
+              style={on ? ({ '--d': `${i * 18}ms`, stroke: color } as React.CSSProperties) : undefined}
             />
           )
         })}
-        <circle cx={mx} cy={my} r="2.6" fill={color} style={{ filter: `drop-shadow(0 0 5px ${color})` }} className="dial-tick" />
+        <circle cx={mx} cy={my} r="2.6" style={{ fill: color }} className="dial-tick" />
       </svg>
       <span className="relative flex flex-col items-center leading-none">
         <span className="font-mono text-[24px] tabular-nums" style={{ color: v >= 50 ? color : undefined }}>

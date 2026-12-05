@@ -36,7 +36,7 @@ export function undo(text: string, commit: () => void | Promise<unknown> = () =>
   const bar = document.createElement('div')
   bar.className = 'undo-bar'
   bar.style.setProperty('--ms', `${ms}ms`)
-  bar.innerHTML = `<span class="undo-mark" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="undo-text"></span><span class="undo-count font-mono"></span><button type="button" class="undo-btn">Ångra</button><i class="undo-line"></i>`
+  bar.innerHTML = `<span class="undo-mark" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="undo-text"></span><span class="undo-count font-mono"></span><button type="button" class="undo-btn">Ångra</button><i class="undo-line"></i>`
   bar.querySelector('.undo-text')!.textContent = text
   const count = bar.querySelector<HTMLElement>('.undo-count')!
   const btn = bar.querySelector<HTMLButtonElement>('.undo-btn')!

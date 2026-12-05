@@ -1,0 +1,9 @@
+# OTESTAT. Versionerna är inte provade tillsammans; lås dem när träningen körs första gången.
+torch
+transformers
+peft
+trl
+datasets
+accelerate
+# Bara för QLoRA (4-bitars bas), kräver NVIDIA-GPU:
+bitsandbytes

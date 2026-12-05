@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.local.example
+
+# träningsdata från scripts/export-training.ts (kunddata, checkas aldrig in)
+/training-export/

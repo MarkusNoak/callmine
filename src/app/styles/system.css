@@ -1,0 +1,684 @@
+/* system */
+
+/*
+ * Designsystemet: en liten typskala, avstånd, radier, kortvarianter,
+ * knappar, fokusringar och diagrammens gemensamma palett. Läggs näst sist,
+ * före calm.css, så att den vinner över sidornas och modulernas egna värden.
+ *
+ * Färgregeln: guld betyder pengar eller den primära handlingen. Annan
+ * betoning är neutral (bläck, grått). Signalfärgerna (köp, missat,
+ * merförsäljning, churn) är små markörer, aldrig stora ytor. Statusfärgerna
+ * (ok, vänta, fel) används bara för status.
+ */
+
+:root {
+  /* Förgrunden som RGB-tripplett, så att diagram och linjer kan ta alfa av den. */
+  --fg-rgb: 255 255 255;
+
+  /* Typskala. */
+  --fs-micro: 10.5px;
+  --fs-meta: 12px;
+  --fs-body-sm: 13.5px;
+  --fs-body: 15px;
+  --fs-card-title: 18px;
+  --fs-section: 26px;
+
+  /* Avstånd mellan block och inuti kort. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --gap-page: 24px;
+  --pad-card: 24px;
+
+  /* Radier. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-card: 18px;
+  --radius-pill: 999px;
+
+  /* Guld som text: ljust i mörkt tema, mörkt i ljust (se theme.css). */
+  --gold-ink: var(--color-gold-soft);
+
+  /* Diagram. */
+  --chart-grid: rgb(var(--fg-rgb) / 0.07);
+  --chart-grid-strong: rgb(var(--fg-rgb) / 0.14);
+  --chart-track: rgb(var(--fg-rgb) / 0.05);
+  --chart-neutral: rgb(var(--fg-rgb) / 0.55);
+  --chart-axis: var(--color-faint);
+  --chart-money: var(--color-gold-soft);
+  --chart-compare: var(--color-violet);
+  --chart-glow: 0.45;
+
+  /* Verktygstips: samma ruta i alla diagram. */
+  --tip-bg: rgb(14 15 20 / 0.96);
+  --tip-ring: rgb(255 255 255 / 0.12);
+  --tip-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.8);
+
+  --focus-ring: rgb(var(--fg-rgb) / 0.8);
+
+  /* Poängringen: hög, mellan, låg. */
+  --score-hi: #34d399;
+  --score-mid: #d4d4da;
+  --score-lo: #62636c;
+}
+
+html[data-theme="light"] {
+  --fg-rgb: 23 23 26;
+  --chart-glow: 0;
+  --tip-bg: #fff;
+  --tip-ring: rgb(0 0 0 / 0.1);
+  --tip-shadow: 0 14px 30px -14px rgb(40 30 10 / 0.35);
+  --focus-ring: rgb(23 23 26 / 0.75);
+  --score-hi: #047857;
+  --score-mid: #3f3f46;
+  --score-lo: #a1a1aa;
+}
+/* De mörka ytorna i ljust tema (samtalskurvan, Nova, morgonvyn) behåller mörka värden. */
+html[data-theme="light"] :is(.aurora, .nova-launch, .nova-panel, .nova-toast, .undo-bar, #morning) {
+  --fg-rgb: 255 255 255;
+  --chart-glow: 0.45;
+  --tip-bg: rgb(14 15 20 / 0.96);
+  --tip-ring: rgb(255 255 255 / 0.12);
+  --focus-ring: rgb(255 255 255 / 0.8);
+  --score-hi: #34d399;
+  --score-mid: #d4d4da;
+  --score-lo: #62636c;
+}
+
+@layer components {
+/* ---------- Typografi ---------- */
+
+/* Sidans rubrik (PageHead). */
+.h-page {
+  font-weight: 400;
+  font-size: clamp(34px, 6vw, 52px);
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+/* Rubrik för en grupp av kort. */
+.h-section {
+  font-weight: 400;
+  font-size: clamp(22px, 3.4vw, var(--fs-section));
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+/* Rubrik i ett kort. */
+.h-card {
+  font-weight: 400;
+  font-size: var(--fs-card-title);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+/* Stora tal: hjälten på sidan, ett nyckeltal och ett mindre mått. */
+.num-hero,
+.num-lg,
+.num-md {
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  font-variant-numeric: tabular-nums;
+}
+.num-hero {
+  font-size: clamp(48px, 9vw, 92px);
+}
+.num-lg {
+  font-size: clamp(40px, 6vw, 60px);
+}
+.num-md {
+  font-size: clamp(34px, 4vw, 42px);
+}
+.lede {
+  max-width: 36rem;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+/* Liten etikett under ett tal: mono, versaler, svag. */
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+.meta {
+  font-size: var(--fs-meta);
+  color: var(--color-faint);
+}
+/* Belopp som är pengar att hämta: guld, i tabellsiffror. */
+.money {
+  color: var(--gold-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Layout ---------- */
+
+/* Sidans block i en kolumn med samma mellanrum överallt. */
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-page);
+}
+.page-stack > * {
+  margin-block: 0;
+}
+/* Sidhuvudet står fritt även på sidor som inte använder .page-stack. */
+.page-head {
+  margin-bottom: var(--gap-page);
+}
+.page-stack > .page-head {
+  margin-bottom: 0;
+}
+/* En grupp med egen rubrik får lite mer luft ovanför. */
+.page-stack > .section-group {
+  margin-top: var(--space-4);
+}
+@media (max-width: 639px) {
+  :root {
+    --gap-page: 16px;
+    --pad-card: 20px;
+  }
+}
+
+/* ---------- Kort ---------- */
+
+/* Rubrikraden överst i ett listkort. */
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 20px var(--pad-card) 12px;
+}
+.card-pad {
+  padding: var(--pad-card);
+}
+@media (min-width: 640px) {
+  .card-pad-lg {
+    padding: var(--space-8);
+  }
+}
+/* Det lugna kortet: för tomlägen och förklaringar, utan glas och glöd. */
+.card-quiet {
+  border-radius: var(--radius-card);
+  background: rgb(var(--fg-rgb) / 0.02);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+/* Ikonrutan i ett kort: neutral, inte guld. */
+.icon-tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  background: rgb(var(--fg-rgb) / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.1);
+}
+
+/* ---------- Knappar ---------- */
+
+/* Tre storlekar. Standard är .btn, sedan .btn-sm och .btn-lg. */
+.btn.btn-sm {
+  min-height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+  gap: 5px;
+}
+.btn.btn-lg {
+  min-height: 42px;
+  padding: 0 20px;
+  font-size: 14px;
+  gap: 8px;
+}
+/* Primär: guld, för det enda att göra nu. Sekundär är .btn (bläck), spöke är .btn-ghost. */
+.btn.btn-primary {
+  color: #17140a;
+  background: var(--color-gold);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 10px 26px -14px rgb(226 192 107 / 0.8);
+}
+.btn.btn-primary:hover {
+  background: color-mix(in srgb, var(--color-gold) 86%, white);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 10px 30px -10px rgb(226 192 107 / 0.8);
+}
+html[data-theme="light"] .btn.btn-primary {
+  color: #fff;
+  background: #8a6d22;
+  box-shadow: 0 8px 20px -12px rgb(110 85 20 / 0.7);
+}
+html[data-theme="light"] .btn.btn-primary:hover {
+  background: #765c1b;
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+}
+
+@layer components {
+/* ---------- Ikoner ---------- */
+
+/* En ikonstil: 24-rutnät, linje 1.6, runda ändar. Storlekarna 14, 16 och 18 px. */
+.icon {
+  flex-shrink: 0;
+}
+.icon-sm {
+  width: 14px;
+  height: 14px;
+}
+.icon-md {
+  width: 16px;
+  height: 16px;
+}
+.icon-lg {
+  width: 18px;
+  height: 18px;
+}
+}
+
+/* ---------- Fokus ---------- */
+
+/* Synlig ring på allt man kan trycka på, men bara vid tangentbord. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+[role="switch"]:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
+}
+/* Novas fält ligger i en ram som redan visar fokus. */
+.nova-input:focus-visible {
+  outline: none;
+}
+.nova-launch:focus-visible {
+  outline-offset: 3px;
+}
+
+/* ---------- Tomläge ---------- */
+
+.empty-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--pad-card);
+}
+.empty-state-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* ---------- Laddning ---------- */
+
+/* Skelettet pulserar svagt i stället för att svepa i guld. */
+.skel {
+  background: rgb(var(--fg-rgb) / 0.06) !important;
+  animation: skel-pulse 1.6s ease-in-out infinite !important;
+}
+@keyframes skel-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none !important;
+  }
+}
+
+/* ---------- Diagram ---------- */
+
+/* Axlar och etiketter: mono, små, svaga. */
+.chart-axis,
+.fc-label,
+.sr-tick,
+.bt-axis {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  fill: var(--chart-axis);
+  color: var(--chart-axis);
+  font-variant-numeric: tabular-nums;
+}
+.chart-tip,
+.bt-tip {
+  border-radius: 10px;
+  background: var(--tip-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--tip-ring),
+    var(--tip-shadow);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--color-muted);
+}
+.bt-tip-rate {
+  color: var(--gold-ink);
+}
+.lf-tip-box {
+  fill: var(--tip-bg);
+}
+.semap-tip rect {
+  fill: var(--tip-bg);
+}
+.semap-tip-name {
+  fill: var(--color-ink);
+}
+.semap-tip-value {
+  fill: var(--color-muted);
+}
+
+/* Prognosen. */
+.fc-grid {
+  stroke: var(--chart-grid);
+}
+.fc-today {
+  stroke: var(--chart-grid-strong);
+}
+.fc-line {
+  stroke: var(--chart-money);
+  filter: drop-shadow(0 0 6px rgb(233 216 166 / var(--chart-glow)));
+}
+.fc-projection,
+.fc-end {
+  stroke: var(--chart-money);
+}
+.fc-dot {
+  fill: var(--chart-money);
+  filter: drop-shadow(0 0 6px rgb(233 216 166 / var(--chart-glow)));
+}
+.fc-edge {
+  stroke: var(--chart-neutral);
+}
+.fc-stack {
+  background: var(--chart-track);
+}
+.fc-part-open {
+  background: var(--chart-neutral);
+}
+.fc-part-run {
+  background: repeating-linear-gradient(135deg, rgb(var(--fg-rgb) / 0.35) 0 3px, rgb(var(--fg-rgb) / 0.12) 3px 6px);
+}
+.fc-part-won {
+  background: var(--chart-money);
+  box-shadow: none;
+}
+
+/* Mönstren: staplar från mitten, stapeln för invändningar. */
+.lift-bar {
+  background:
+    linear-gradient(var(--chart-grid-strong), var(--chart-grid-strong)) center / 1px 100% no-repeat,
+    var(--chart-track);
+}
+.lift-up {
+  background: var(--color-buy);
+  box-shadow: none;
+}
+.lift-down {
+  background: var(--color-churn);
+  box-shadow: none;
+}
+.tally-bar {
+  background: var(--chart-track);
+}
+.tally-bar > i {
+  background: var(--chart-neutral);
+  box-shadow: none;
+}
+
+/* Bästa tiden: en neutral skala, guldring på den bästa rutan. */
+.bt-cell {
+  background: rgb(var(--fg-rgb) / calc(0.04 + var(--v) * 0.4));
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / calc(0.05 + var(--v) * 0.1));
+}
+.bt-empty {
+  background: repeating-linear-gradient(135deg, rgb(var(--fg-rgb) / 0.04) 0 3px, transparent 3px 6px);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.05);
+}
+.bt-cell:hover {
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.5);
+}
+.bt-best {
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--fg-rgb) / 0.2),
+    0 0 0 2px var(--color-gold);
+}
+.bt-scale {
+  background: linear-gradient(90deg, rgb(var(--fg-rgb) / 0.04), rgb(var(--fg-rgb) / 0.44));
+  box-shadow: none;
+}
+.bt-key-best {
+  box-shadow: 0 0 0 1.5px var(--color-gold);
+}
+
+/* Säljarens radar. */
+.sr-ring {
+  stroke: var(--chart-grid);
+}
+.sr-ring-outer {
+  stroke: var(--chart-grid-strong);
+}
+.sr-spoke {
+  stroke: var(--chart-grid);
+}
+.sr-team {
+  fill: rgb(var(--fg-rgb) / 0.05);
+  stroke: var(--chart-neutral);
+}
+.sr-shape {
+  stroke: var(--color-ink);
+  filter: none;
+}
+.sr-dot {
+  fill: var(--color-ink);
+  filter: none;
+}
+.sr-value {
+  fill: var(--color-ink);
+}
+.sr-team-value {
+  fill: var(--color-muted);
+  fill-opacity: 1;
+}
+.sr-bar {
+  background: var(--chart-track);
+}
+.sr-bar-me {
+  background: var(--color-ink);
+  box-shadow: none;
+}
+.sr-bar-team {
+  background: var(--color-muted);
+  box-shadow: none;
+}
+.sr-key-me {
+  background: rgb(var(--fg-rgb) / 0.14);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+.sr-key-team {
+  background: rgb(var(--fg-rgb) / 0.05);
+  box-shadow: inset 0 0 0 1px var(--chart-neutral);
+}
+.sr-card:hover {
+  background-color: rgb(var(--fg-rgb) / 0.03);
+}
+
+/* Läckflödet: huvudbandet neutralt, läckorna i sin signalfärg men dämpade. */
+.lf-headline {
+  color: var(--color-ink);
+  text-shadow: none;
+}
+.lf-stop-start {
+  stop-color: rgb(var(--fg-rgb));
+  stop-opacity: 0.12;
+}
+.lf-stop-mid {
+  stop-color: rgb(var(--fg-rgb));
+  stop-opacity: 0.2;
+}
+.lf-stop-end {
+  stop-color: var(--color-gold);
+  stop-opacity: 0.55;
+}
+.lf-band {
+  opacity: 0.55;
+}
+.lf-node-bar {
+  filter: none;
+}
+.lf-node-won .lf-node-bar,
+.lf-node-won .lf-stage-num {
+  fill: var(--gold-ink);
+  filter: none;
+}
+.lf-flow {
+  stroke: rgb(var(--fg-rgb) / 0.45);
+}
+.lf-item:hover {
+  background: rgb(var(--fg-rgb) / 0.04);
+}
+.lf-item .lf-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  box-shadow: none !important;
+}
+.lf-sink-num {
+  fill: var(--color-ink);
+}
+.lf-num-none {
+  fill: var(--color-faint);
+}
+
+/* Sverigekartan: linjer och text i förgrundens färg, så att de syns i båda teman. */
+.semap-grid line,
+.semap-landmark circle {
+  stroke: rgb(var(--fg-rgb));
+  fill: rgb(var(--fg-rgb));
+}
+.semap-grid text,
+.semap-landmark text {
+  fill: rgb(var(--fg-rgb));
+}
+.semap-coast {
+  stroke: rgb(var(--fg-rgb));
+  stroke-opacity: 0.3;
+}
+.semap-area circle {
+  fill: rgb(var(--fg-rgb) / 0.02);
+  stroke: rgb(var(--fg-rgb));
+  stroke-opacity: 0.25;
+}
+.semap-area text {
+  fill: var(--color-muted);
+  fill-opacity: 1;
+}
+.semap-dot {
+  stroke: var(--color-paper);
+}
+.semap-key-area {
+  border-color: var(--chart-neutral);
+}
+
+/* ---------- Mobil ---------- */
+
+@media (max-width: 639px) {
+  /* Sidans sista rad hamnar ovanför Nova. */
+  main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  /* Nova blir ett mindre klot i hörnet, innanför säkra kanten. Prefixet html
+     behövs för att vinna över grundreglerna i globals.css, som läses efter. */
+  html .nova-launch {
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    padding: 4px !important;
+    gap: 0 !important;
+  }
+  html .nova-launch-label {
+    display: none;
+  }
+  html .nova-launch .nova-orb {
+    width: 36px;
+    height: 36px;
+  }
+  html .nova-launch .nova-orb::before {
+    inset: -6px;
+  }
+  html :is(.nova-panel, .nova-toast) {
+    bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+}
+/* Stjärnkartans etiketter: på telefonen bara namnet, så att de ryms inom kortet.
+   Belopp och chans står i listan bredvid. */
+@media (max-width: 639px) {
+  .star-label > span + span {
+    display: none;
+  }
+}
+/* En öppen meny eller ett öppet konto ligger alltid ovanpå Nova. */
+body:has(header details[open]) :is(.nova-launch, .nova-toast) {
+  z-index: 15;
+}
+
+/* ---------- Ljust tema ---------- */
+
+/* Kanter som är vita alfa-toner i mörkt tema blir grafit i ljust. */
+html[data-theme="light"] :is(.shadow-\[inset_0_0_0_1px_rgb\(255_255_255\/\.1\)\], .shadow-\[inset_0_0_0_1px_rgb\(255_255_255\/\.06\)\]) {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+html[data-theme="light"] .border-white\/10 {
+  border-color: rgb(0 0 0 / 0.08);
+}
+/* Kort i ljust: tydligare kant, så att de inte försvinner mot papperet. */
+html[data-theme="light"] .card {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.08),
+    0 1px 2px rgb(40 30 10 / 0.04),
+    0 20px 40px -30px rgb(60 45 15 / 0.25);
+}
+html[data-theme="light"] .card-quiet {
+  background: rgb(255 255 255 / 0.5);
+}
+
+/* Hörnmarkeringarna är en neutral ram, inte guld. */
+html .instr::after {
+  --t: rgb(var(--fg-rgb) / 0.22);
+}

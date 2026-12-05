@@ -11,13 +11,14 @@ html[data-theme="light"] {
   color-scheme: light;
 
   --color-ink: #17171a;
-  --color-muted: #5d5d66;
-  --color-faint: #8b8b94;
+  --color-muted: #52525b;
+  --color-faint: #6b6b74;
   --color-line: rgb(0 0 0 / 0.09);
   --color-paper: #f6f4ef;
   --color-chip: rgb(0 0 0 / 0.05);
   --color-gold: #a8862f;
-  --color-gold-soft: #9a7b2f;
+  /* Guld som text och tunna linjer: mörkt nog för AA mot papperet. */
+  --color-gold-soft: #7d621f;
   --color-violet: #5b52c9;
   --color-white: #17171a;
 
@@ -148,7 +149,7 @@ html[data-theme="light"] svg [fill="#e9d8a6"] {
 html[data-theme="light"] [style*="color:#e9d8a6"],
 html[data-theme="light"] [style*="color: rgb(233, 216, 166)"],
 html[data-theme="light"] .text-\[\#e9d8a6\] {
-  color: #9a7b2f !important;
+  color: #7d621f !important;
 }
 html[data-theme="light"] [style*="stroke:#e9d8a6"] {
   stroke: #a8862f !important;
@@ -254,7 +255,7 @@ html[data-theme="light"] :is(.aurora, .nova-launch, .nova-panel, .nova-toast, .u
   color-scheme: dark;
   --color-ink: #f2f1ee;
   --color-muted: #9b9ba4;
-  --color-faint: #62636c;
+  --color-faint: #80818b;
   --color-line: rgb(255 255 255 / 0.08);
   --color-paper: #06070a;
   --color-chip: rgb(255 255 255 / 0.07);

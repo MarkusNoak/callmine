@@ -96,7 +96,7 @@ export async function openMorning() {
       <ol class="mo-list"></ol>
       <div class="mo-actions mo-step" style="--i:8">
         <button type="button" class="mo-go">Sätt igång</button>
-        <button type="button" class="mo-read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Läs upp</button>
+        <button type="button" class="mo-read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Läs upp</button>
       </div>
     </div>`
   root.querySelector('.mo-date')!.textContent = new Date().toLocaleDateString('sv-SE', {

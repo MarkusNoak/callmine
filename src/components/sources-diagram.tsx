@@ -30,7 +30,7 @@ function Chip({ n, i, side }: { n: Node; i: number; side: 'in' | 'out' }) {
       style={{ height: ROW, '--delay': `${(side === 'in' ? 0 : 0.6) + i * 0.08}s` } as React.CSSProperties}
     >
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-chip text-ink">
-        <Icon name={n.icon} className="size-[14px]" />
+        <Icon name={n.icon} size="sm" />
       </span>
       <span className="min-w-0">
         <span className="block text-[11px] text-muted">{n.kind}</span>
@@ -65,8 +65,9 @@ function Curves({ dir }: { dir: 'in' | 'out' }) {
           key={`c${i}`}
           d={dir === 'in' ? `M0 ${y} C 55 ${y}, 45 ${MID}, 100 ${MID}` : `M0 ${MID} C 55 ${MID}, 45 ${y}, 100 ${y}`}
           fill="none"
-          stroke="#e9d8a6"
-          strokeWidth="2.5"
+          stroke="#fff"
+          strokeOpacity=".7"
+          strokeWidth="2"
           pathLength={1}
           className="comet"
           style={{ '--delay': `${(dir === 'in' ? 0 : 1.4) + i * 0.35}s` } as React.CSSProperties}
@@ -94,9 +95,7 @@ export function SourcesDiagram() {
         </div>
         <div className="flex flex-col items-center justify-center lg:pt-7" style={{ minHeight: H }}>
           <span className="relative">
-            <span className="ping-ring absolute inset-0 rounded-[22px] border border-gold/40" />
-            <span className="ping-ring absolute inset-0 rounded-[22px] border border-gold/30" style={{ animationDelay: '1.4s' }} />
-            <span className="relative block rounded-[22px] bg-white/[0.06] p-3 shadow-[var(--shadow-card),0_0_50px_-6px_rgb(233_216_166/.35)]">
+            <span className="relative block rounded-[22px] bg-white/[0.06] p-3 shadow-[var(--shadow-card)]">
               <Mark className="size-12" />
             </span>
           </span>

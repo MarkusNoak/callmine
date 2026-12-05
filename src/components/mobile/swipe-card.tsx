@@ -130,7 +130,7 @@ export function SwipeCard({
       <div className="mt-auto pt-5">
         {lead.phone ? (
           <a href={`tel:${lead.phone.replace(/[^\d+]/g, '')}`} className="ring-call btn">
-            <Icon name="phone" className="size-[18px]" />
+            <Icon name="phone" size="lg" />
             Ring nu
             <span className="font-mono text-[12px] opacity-60">{lead.phone}</span>
           </a>

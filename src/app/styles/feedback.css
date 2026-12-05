@@ -1,0 +1,151 @@
+/*
+ * feedback: "Stämmer det?" per signal och "Rätta värdet" på leadsidan.
+ * Lugnt: litet och svagt tills man håller över kortet, så att det inte tävlar
+ * med citaten. Se lib/feedback-ui.ts och components/calls/feedback.tsx.
+ */
+
+.fb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--color-faint);
+  opacity: 0.45;
+  transition: opacity 160ms ease;
+}
+/* Tydligare när man håller över kortet, fokuserar eller redan har svarat. */
+:is(.glass, .card, header):hover .fb,
+.fb:hover,
+.fb:focus-within,
+.fb:is([data-verdict="correct"], [data-verdict="wrong"]),
+.fb[data-corrected] {
+  opacity: 1;
+}
+
+.fb-label {
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
+.fb-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: var(--color-faint);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease;
+}
+.fb-btn svg {
+  width: 12px;
+  height: 12px;
+}
+.fb-btn:hover {
+  color: var(--color-ink);
+  background: var(--color-chip);
+}
+.fb-btn:focus-visible,
+.fb-link:focus-visible,
+.fb-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+.fb-btn[data-feedback-verdict="correct"][aria-pressed="true"] {
+  color: var(--color-ok);
+  background: var(--color-ok-soft);
+}
+.fb-btn[data-feedback-verdict="wrong"][aria-pressed="true"] {
+  color: var(--color-bad);
+  background: var(--color-bad-soft);
+}
+/* När ett val är gjort tonas det andra ned, så att svaret syns i ett ögonkast. */
+.fb:is([data-verdict="correct"], [data-verdict="wrong"]) .fb-btn[aria-pressed="false"] {
+  opacity: 0.5;
+}
+.fb[data-busy] .fb-btn {
+  cursor: progress;
+}
+
+.fb-status {
+  min-width: 0;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+.fb-status:empty {
+  display: none;
+}
+.fb-status[data-tone="bad"] {
+  color: var(--color-bad);
+}
+
+/* Värdet: en textknapp under beloppet, och ett litet fält när man rättar. */
+.fb-value {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  gap: 8px;
+}
+.fb-link {
+  padding: 2px 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition:
+    color 140ms ease,
+    text-decoration-color 140ms ease;
+}
+.fb-link:hover {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+.fb-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fb-form[hidden],
+.fb-link[hidden] {
+  display: none;
+}
+.fb-input {
+  width: 112px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--color-ink);
+  background: var(--color-chip);
+  border: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.fb-note:empty {
+  display: none;
+}
+.fb-note {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb,
+  .fb-btn,
+  .fb-link {
+    transition: none;
+  }
+}
+
+/* Pekskärmar har ingen hovring: visa kontrollen lite tydligare från början. */
+@media (hover: none) {
+  .fb {
+    opacity: 0.7;
+  }
+}

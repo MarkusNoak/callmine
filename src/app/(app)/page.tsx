@@ -4,6 +4,7 @@ import { AutoRefresh } from '@/components/auto-refresh'
 import { LeadTable } from '@/components/calls/lead-table'
 import { LiveDemo } from '@/components/live-demo'
 import { Radar } from '@/components/overview/radar'
+import { EmptyState } from '@/components/ui/empty-state'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Rolling } from '@/components/ui/rolling'
 import { GapList } from '@/components/automations/gap-list'
@@ -23,9 +24,25 @@ export default async function Overview() {
   const processing = calls.filter((c) => c.status === 'uploaded' || c.status === 'transcribing' || c.status === 'analyzing')
   const open = calls.filter((c) => isOpen(c) && c.lead_status === 'new').sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
 
+  // En ny organisation utan samtal får en lugn start i stället för tomma kort.
+  if (calls.length === 0) {
+    return (
+      <div className="page-stack">
+        <AutoRefresh active seconds={8} />
+        <h1 className="sr-only">Översikt</h1>
+        <EmptyState title="Här hamnar affärerna som redan finns i era samtal" firstRun>
+          <p>
+            Koppla telefonin så analyseras varje avslutat samtal automatiskt. Callmine hittar köpsignaler, missade avslut och kunder
+            som funderar på att lämna, och lägger dem i ringlistan med det mest lovande överst. Har ni inspelningar redan kan ni
+            ladda upp en fil och se resultatet på någon minut.
+          </p>
+        </EmptyState>
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-6">
+    <div className="page-stack">
       {demo ? <LiveDemo /> : <AutoRefresh active seconds={8} />}
       <h1 className="sr-only">Översikt</h1>
 
@@ -35,7 +52,7 @@ export default async function Overview() {
           <div>
             <div className="flex items-center gap-4 text-[13.5px]">
               <p className="text-muted">Hittat i samtal i dag</p>
-              <button type="button" data-morning-open className="ml-auto rounded-full px-3 py-1 text-[12px] text-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/.1)] transition-colors hover:text-ink">
+              <button type="button" data-morning-open className="btn btn-sm btn-ghost ml-auto">
                 Dagens brief
               </button>
             </div>
@@ -45,7 +62,7 @@ export default async function Overview() {
                 live="found"
                 value={sum.foundToday}
                 format="money"
-                className="display glow-text mt-6 text-[56px] sm:text-[96px]"
+                className="num-hero glow-text mt-6"
               />
               <span data-live-float className="pointer-events-none absolute top-8 left-full ml-5 hidden sm:block" aria-hidden />
             </div>
@@ -68,10 +85,10 @@ export default async function Overview() {
       {/* Det enda att göra något åt just nu: det som håller på att glida iväg. */}
       {gaps.length > 0 && (
         <section className="card overflow-hidden p-0">
-          <div className="flex items-end justify-between gap-4 px-6 pt-6 pb-4">
+          <div className="card-head items-end pt-6 pb-4">
             <div>
               <p className="micro">Att göra i dag</p>
-              <h2 className="display mt-2 text-[24px]">
+              <h2 className="h-section mt-2">
                 {gaps.length > 3 ? 'Tre saker först' : gaps.length === 1 ? 'En sak' : `${gaps.length} saker`}, innan affärerna glider iväg
               </h2>
             </div>
@@ -86,8 +103,8 @@ export default async function Overview() {
       )}
 
       <section className="card overflow-hidden">
-        <div className="flex items-baseline justify-between px-6 pt-5 pb-3">
-          <p className="micro">Ring härnäst</p>
+        <div className="card-head">
+          <h2 className="micro">Ring härnäst</h2>
           <Link href="/ringlista" className="text-xs text-muted hover:text-ink">
             Hela ringlistan
           </Link>
@@ -95,14 +112,14 @@ export default async function Overview() {
         {open.length ? (
           <LeadTable calls={open.slice(0, 5)} />
         ) : (
-          <p className="border-t border-line px-6 py-6 text-sm text-muted">
-            Inga öppna leads. Nya samtal med missade affärer hamnar här, med det mest lovande överst.
-          </p>
+          <EmptyState inline title="Inga öppna leads just nu">
+            Nya samtal med missade affärer hamnar här, med det mest lovande överst.
+          </EmptyState>
         )}
       </section>
 
       {processing.length > 0 && (
-        <p className="px-1 text-[12.5px] text-faint">
+        <p className="meta px-1">
           Analyseras nu: {processing.map((c) => c.file_name).join(', ')}
         </p>
       )}

@@ -235,8 +235,11 @@ export function LeakPanel({ flow, uid, example = false }: { flow: LeakFlow; uid:
             Var pengarna läcker
             {example && <span className="lf-example">Exempel</span>}
           </p>
-          <p className="mt-5 text-[14px] text-muted">Förlorat eller på spel</p>
-          <p className="display lf-headline mt-2 text-[48px] sm:text-[64px]">{formatMoney(flow.total)}</p>
+          <p className="mt-5 flex items-center gap-2 text-[14px] text-muted">
+            <i className="size-1.5 rounded-full bg-churn" aria-hidden />
+            Förlorat eller på spel
+          </p>
+          <p className="num-lg lf-headline mt-2">{formatMoney(flow.total)}</p>
           <p className="mt-2 font-mono text-[12px] text-muted tabular-nums">
             {formatMoney(flow.lost)} förlorat · {formatMoney(flow.atRisk)} på spel
           </p>

@@ -8,6 +8,8 @@ import { CallTimeline, curvePoints } from '@/components/calls/call-timeline'
 import { QuoteCard } from '@/components/calls/quote-card'
 import { SharePanel } from '@/components/calls/share-panel'
 import { LeadStatusSelect } from '@/components/calls/lead-status-select'
+import { SignalFeedback, ValueFeedback } from '@/components/calls/feedback'
+import { FeedbackMount } from '@/components/feedback-mount'
 import { HistoryStrip } from '@/components/customer/history-strip'
 import { CopyButton } from '@/components/ui/copy-button'
 import { NotConfigured } from '@/components/ui/page-head'
@@ -19,6 +21,8 @@ import { Pill, SignalTag } from '@/components/ui/tag'
 import { quoteLinesFor } from '@/lib/agents/run'
 import { customerKey, findCustomer } from '@/lib/customers'
 import { getCall, isReady, listAgentRuns, listCalls } from '@/lib/data'
+import { listCallFeedback } from '@/lib/learning/feedback'
+import { correctedValue } from '@/lib/learning/types'
 import {
   formatDate,
   formatMoney,
@@ -38,7 +42,11 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
   const call = await getCall(id)
   if (!call) notFound()
   const key = customerKey(call)
-  const [runs, all] = await Promise.all([listAgentRuns({ callId: id, limit: 20 }), key ? listCalls() : null])
+  const [runs, all, feedback] = await Promise.all([
+    listAgentRuns({ callId: id, limit: 20 }),
+    key ? listCalls() : null,
+    listCallFeedback(id),
+  ])
   // Kundens tidigare samtal, för länken till kundens tidslinje.
   const customer = key && all ? findCustomer(all, key) : null
 
@@ -52,6 +60,8 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
   const curve = a ? curvePoints(a.signals, call.score ?? 0) : null
   const impact = new Map(curve?.points.map((p) => [p.n, p]) ?? [])
   const top = a?.signals[0]
+  // Säljarnas senaste svar per signal, och det rättade värdet om någon rättat det.
+  const signalFeedback = new Map(feedback.filter((f) => f.kind === 'signal').map((f) => [f.target.index, f]))
   const shareText = a
     ? [
         `Möjlighet: ${title}${call.deal_value ? ` · ${formatMoney(call.deal_value)}` : ''} · ${call.score} % chans`,
@@ -66,17 +76,18 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
   return (
     <div className="space-y-6">
       <AutoRefresh active={pending} />
+      <FeedbackMount />
       <Link href="/ringlista" className="text-[13px] text-muted hover:text-ink">
         ← Ringlista
       </Link>
 
-      <header className="flex flex-wrap items-end justify-between gap-8 pt-2">
+      <header className="flex flex-wrap items-end justify-between gap-5 pt-2 sm:gap-8">
         <div className="min-w-0">
           <p className="micro">
             {call.is_lead ? 'Möjlighet' : 'Samtal'}
             {a && <span className="ml-2 normal-case tracking-normal text-faint">{confidence(call.score)}</span>}
           </p>
-          <h1 className="display mt-3 text-[40px] sm:text-[56px]">{title}</h1>
+          <h1 className="display mt-3 text-[32px] leading-[1.05] sm:text-[56px]">{title}</h1>
           <p className="mt-3 text-[14px] text-muted">
             {[
               a?.customer_name && a?.company,
@@ -95,10 +106,10 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
             {pending && <Pill tone="accent">{STATUS_LABELS[call.status]}</Pill>}
             {call.is_lead && a && (
               <>
-                <a href="#offert" className="btn btn-ghost ml-1">
+                <a href="#offert" className="btn btn-ghost ml-1 max-sm:hidden">
                   Offert
                 </a>
-                <a href="#dela" className="btn">
+                <a href="#dela" className="btn max-sm:hidden">
                   Dela ↗
                 </a>
               </>
@@ -106,14 +117,18 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
           </div>
         </div>
         {a && (
-          <div className="flex items-end gap-8">
+          <div className="flex w-full items-end justify-between gap-8 sm:w-auto sm:justify-end">
             {call.deal_value ? (
-              <div className="text-right">
+              <div className="sm:text-right">
                 <p className="micro">Uppskattat värde</p>
-                <Rolling text={formatMoney(call.deal_value)} className="display mt-2 text-[36px]" />
+                <Rolling text={formatMoney(call.deal_value)} className="display mt-2 text-[30px] sm:text-[36px]" />
+                <p className="mt-1 font-mono text-[11px] text-muted sm:hidden">{call.score} % chans</p>
+                <div className="mt-1">
+                  <ValueFeedback callId={call.id} value={call.deal_value} corrected={correctedValue(feedback)} />
+                </div>
               </div>
             ) : null}
-            <div className="flex flex-col items-center">
+            <div className="flex flex-col items-center max-sm:hidden">
               <p className="micro">Sannolikhet</p>
               <div className="mt-2">
                 <Dial value={call.score} />
@@ -122,6 +137,47 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
           </div>
         )}
       </header>
+
+      {/* Mobil: det säljaren behöver mellan samtalen, direkt under rubriken. */}
+      {a && (top || a.suggested_opener) && (
+        <section className="card card-pad lg:hidden" aria-label="Nästa steg">
+          {top && (
+            <p className="text-[17px] leading-snug tracking-[-0.01em]">
+              <span className="text-faint">”</span>
+              {top.quote}
+              <span className="text-faint">”</span>
+              <span className="mt-1 block font-mono text-[11px] text-faint">
+                {SIGNAL_LABELS[top.type] ?? top.type} · {top.timestamp}
+              </span>
+            </p>
+          )}
+          {a.suggested_opener && (
+            <div className={`flex gap-3 ${top ? 'mt-4 border-t border-line pt-4' : ''}`}>
+              <Mark className="mt-0.5 size-5 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[15px] leading-snug">{a.suggested_opener}</p>
+                {a.suggested_close && <p className="mt-2 text-[13px] text-muted">Nästa steg: {a.suggested_close}</p>}
+              </div>
+            </div>
+          )}
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {call.customer_phone ? (
+              <a href={`tel:${call.customer_phone.replace(/\s/g, '')}`} className="btn btn-primary btn-lg justify-center">
+                Ring nu
+              </a>
+            ) : (
+              <a href="#offert" className="btn btn-primary btn-lg justify-center">
+                Offert
+              </a>
+            )}
+            {a.suggested_opener ? (
+              <CopyButton text={a.suggested_opener} label="Kopiera öppning" className="btn btn-lg justify-center" />
+            ) : (
+              <a href="#transkript" className="btn btn-lg justify-center">Transkript</a>
+            )}
+          </div>
+        </section>
+      )}
 
       {customer && customer.calls.length > 1 && <HistoryStrip customer={customer} current={call.id} />}
 
@@ -138,7 +194,7 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
             <div>
               <p className="font-mono text-[10.5px] tracking-[0.12em] text-white/45 uppercase">Chansen till affär, genom samtalet</p>
               <p className="mt-2 text-[22px] tracking-[-0.02em] text-white">
-                Chansen gick från {curve?.base} % till <span className="glow-text text-[#e9d8a6]">{call.score} %</span> på{' '}
+                Chansen gick från {curve?.base} % till <span className="text-white">{call.score} %</span> på{' '}
                 {formatTime(call.duration_seconds ?? 0)}
               </p>
               <p className="mt-2 max-w-[560px] text-[13px] leading-relaxed text-white/55">
@@ -178,7 +234,7 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
                 <ol className="relative mt-6">
                   {/* En glödande tråd genom samtalet. */}
                   <span
-                    className="absolute top-3 bottom-3 left-[13px] w-px bg-[repeating-linear-gradient(to_bottom,rgb(233_216_166/.45)_0_2px,transparent_2px_6px)]"
+                    className="absolute top-3 bottom-3 left-[13px] w-px bg-[repeating-linear-gradient(to_bottom,rgb(var(--fg-rgb)/.22)_0_2px,transparent_2px_6px)]"
                     aria-hidden
                   />
                   {a.signals.map((s, i) => {
@@ -206,11 +262,14 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
                             )}
                           </div>
                           <p className="mt-2.5 text-[19px] leading-snug tracking-[-0.015em]">
-                            <span className="text-gold-soft">”</span>
+                            <span className="text-faint">”</span>
                             {s.quote}
-                            <span className="text-gold-soft">”</span>
+                            <span className="text-faint">”</span>
                           </p>
-                          <p className="mt-2 text-[13px] text-muted">{s.explanation}</p>
+                          <div className="mt-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                            <p className="text-[13px] text-muted">{s.explanation}</p>
+                            <SignalFeedback callId={call.id} index={i} type={s.type} current={signalFeedback.get(i)} />
+                          </div>
                         </div>
                       </li>
                     )
@@ -220,7 +279,7 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
             )}
 
             {a.suggested_opener && (
-              <section className="stage p-5 sm:p-10">
+              <section className="stage p-5 max-lg:hidden sm:p-10">
                 <div className="card mx-auto max-w-[520px] p-6">
                   <div className="flex items-start justify-between gap-4">
                     <div>

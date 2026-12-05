@@ -8,6 +8,7 @@ import { computeVoiceMetrics } from '@/lib/voice-metrics'
 import type { Scope } from '@/lib/tenant'
 import type { Call } from '@/types'
 import { getBusinessProfile } from '@/lib/profile/store'
+import { learnedContext } from '@/lib/learning/history'
 
 const SIGNED_URL_TTL_SECONDS = 60 * 30
 
@@ -59,7 +60,9 @@ export async function processCall(id: string, orgId: string): Promise<void> {
       voice_metrics: voiceMetrics,
     })
 
-    const analysis = await analyzeCall(transcription.turns, voiceMetrics, profile)
+    // Liknande tidigare samtal med känt utfall eller rättelser, som kalibrering. Tomt om inga finns.
+    const history = await learnedContext(admin, transcription.turns, profile, id)
+    const analysis = await analyzeCall(transcription.turns, voiceMetrics, profile, history)
 
     await update({
       status: 'done',

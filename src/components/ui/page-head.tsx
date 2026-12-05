@@ -10,11 +10,11 @@ export function PageHead({
   children?: React.ReactNode
 }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-6 pt-4">
+    <div className="page-head flex flex-wrap items-end justify-between gap-6 pt-4 pb-4 max-sm:pt-1 max-sm:pb-2">
       <div className="max-w-2xl">
-        {eyebrow && <p className="mb-3 text-[15px] text-muted">{eyebrow}</p>}
-        <h1 className="display text-[40px] sm:text-[52px]">{title}</h1>
-        {lede && <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">{lede}</p>}
+        {eyebrow && <p className="micro mb-4">{eyebrow}</p>}
+        <h1 className="h-page">{title}</h1>
+        {lede && <p className="lede mt-4">{lede}</p>}
       </div>
       {children}
     </div>

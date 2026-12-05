@@ -5,6 +5,8 @@ import { z } from 'zod'
 import type { Turn } from '@/types'
 import type { VoiceMetrics } from '@/lib/voice-metrics'
 import { profileContext, type BusinessProfile } from '@/lib/profile/types'
+import { completeJsonLocally } from '@/lib/analyze-local'
+import { groundAnalysis } from '@/lib/learning/grounding'
 
 const SignalSchema = z.object({
   type: z.enum([
@@ -104,6 +106,7 @@ Regler:
 - Affärsvärdet ska bygga på det som sägs i samtalet: antal användare, nämnda priser, avtalets storlek. Finns en prislista i verksamhetsprofilen, räkna med den och skriv i value_basis vilka rader du använt. Gissa inte fritt; saknas underlag, sätt 0.
 - Verksamhetsprofilen, om den finns, beskriver säljarens eget bolag. Använd dess signalfraser som ledtrådar, inte som bevis: citatet avgör. Skriv öppningsrepliken och uppföljningsmejlet i profilens tonläge.
 - Uppföljningsmejlet ska vara kort, sakligt och utgå från det kunden bad om. Lova inget som inte sades i samtalet.
+- Historiken, om den finns, är liknande tidigare samtal hos samma bolag med utfall och säljarnas rättelser. Använd den som kalibrering av poäng, värde och vilka signaler som brukar hålla, inte som fakta om det här samtalet: belägg och citat kommer bara ur transkriptet.
 
 Skriv alla fritextfält på svenska, kort och konkret.`
 
@@ -113,16 +116,55 @@ const mmss = (seconds: number) => {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
+/** Systemprompten, för exporten för träning, så att en egen modell tränas på samma instruktioner. */
+export { SYSTEM as ANALYSIS_SYSTEM }
+
 export function formatTranscript(turns: Turn[]) {
   return turns.map((t) => `[${mmss(t.start)}] ${t.speaker}: ${t.text}`).join('\n')
 }
 
+/**
+ * Vilken modell som analyserar. ANALYZE_PROVIDER: "claude" (standard) eller
+ * "local", en egen öppen modell bakom ett OpenAI-kompatibelt API (se analyze-local.ts).
+ */
+export function analyzeProvider(): 'claude' | 'local' {
+  const provider = (process.env.ANALYZE_PROVIDER || 'claude').trim().toLowerCase()
+  if (provider === 'claude' || provider === 'local') return provider
+  throw new Error(`Okänd ANALYZE_PROVIDER: ${provider}`)
+}
+
+/**
+ * Meddelandet till modellen: verksamheten, historiken, transkriptet och samtalsmåtten.
+ * Exporten för träning (scripts/export-training.ts) använder samma text som indata.
+ */
+export function analysisInput(business: string, history: string, turns: Turn[], metrics: VoiceMetrics) {
+  return `${business ? `<verksamhet>\n${business}\n</verksamhet>\n\n` : ''}${history ? `<historik>\n${history}\n</historik>\n\n` : ''}<transkript>\n${formatTranscript(turns)}\n</transkript>\n\n<samtalsmatt>\n${JSON.stringify(metrics, null, 2)}\n</samtalsmatt>`
+}
+
+/** Poängen 0–100 och värdet i hela kronor, oavsett modell. */
+const normalize = (analysis: Analysis): Analysis => ({
+  ...analysis,
+  score: Math.max(0, Math.min(100, Math.round(analysis.score))),
+  estimated_value_sek: Math.max(0, Math.round(analysis.estimated_value_sek)),
+})
+
+/**
+ * Analyserar ett samtal. `history` är texten från learnedContext (lib/learning/history.ts):
+ * liknande samtal hos samma organisation och vad som hände med dem.
+ */
 export async function analyzeCall(
   turns: Turn[],
   metrics: VoiceMetrics,
   profile?: BusinessProfile,
+  history = '',
 ): Promise<Analysis> {
   const business = profile ? profileContext(profile) : ''
+  if (analyzeProvider() === 'local') {
+    return groundAnalysis(
+      normalize(await completeJsonLocally(SYSTEM, analysisInput(business, history, turns, metrics), AnalysisSchema)),
+      turns,
+    )
+  }
   const client = new Anthropic()
 
   const response = await client.beta.messages.parse({
@@ -135,7 +177,7 @@ export async function analyzeCall(
     messages: [
       {
         role: 'user',
-        content: `${business ? `<verksamhet>\n${business}\n</verksamhet>\n\n` : ''}<transkript>\n${formatTranscript(turns)}\n</transkript>\n\n<samtalsmatt>\n${JSON.stringify(metrics, null, 2)}\n</samtalsmatt>`,
+        content: analysisInput(business, history, turns, metrics),
       },
     ],
     output_config: {
@@ -151,10 +193,7 @@ export async function analyzeCall(
     throw new Error('Analysen blev ofullständig')
   }
 
-  const analysis = response.parsed_output
-  return {
-    ...analysis,
-    score: Math.max(0, Math.min(100, Math.round(analysis.score))),
-    estimated_value_sek: Math.max(0, Math.round(analysis.estimated_value_sek)),
-  }
+  const analysis = normalize(response.parsed_output)
+  // Med historik i underlaget: behåll bara det som belägg i just det här samtalet.
+  return history ? groundAnalysis(analysis, turns) : analysis
 }

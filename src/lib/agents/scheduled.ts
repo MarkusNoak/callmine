@@ -1,5 +1,6 @@
 import 'server-only'
 import { analyzeCall } from '@/lib/analyze'
+import { learnedContext } from '@/lib/learning/history'
 import { isGoogleConfigured, recentMail } from '@/lib/google'
 import { ownsEnvIntegrations, type Scope } from '@/lib/tenant'
 import { formatMoney } from '@/lib/utils'
@@ -65,7 +66,8 @@ async function scanMail(scope: Scope) {
     const { data: existing } = await supabase.from('calls').select('id').eq('org_id', orgId).eq('source', 'email').eq('external_id', m.threadId).maybeSingle()
     if (existing) continue
     const turns = [{ speaker: 'Kund', start: 0, end: 0, text: `${m.subject}\n\n${m.text}` }]
-    const analysis = await analyzeCall(turns, computeVoiceMetrics(turns), await getBusinessProfile(scope))
+    const profile = await getBusinessProfile(scope)
+    const analysis = await analyzeCall(turns, computeVoiceMetrics(turns), profile, await learnedContext(scope, turns, profile))
     const { data: row } = await supabase
       .from('calls')
       .insert({

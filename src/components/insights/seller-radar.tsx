@@ -54,8 +54,8 @@ export function SellerRadar({
     >
       <defs>
         <radialGradient id={`${id}-fill`} cx="50%" cy="50%" r="60%">
-          <stop offset="0" stopColor="#b9b4ff" stopOpacity=".12" />
-          <stop offset="1" stopColor="#e9d8a6" stopOpacity=".38" />
+          <stop offset="0" style={{ stopColor: 'rgb(var(--fg-rgb))' }} stopOpacity=".04" />
+          <stop offset="1" style={{ stopColor: 'rgb(var(--fg-rgb))' }} stopOpacity=".16" />
         </radialGradient>
       </defs>
 
@@ -135,7 +135,7 @@ export function RadarLegend({ axes, team }: { axes: RadarAxis[]; team?: RadarAxi
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[14px]">{a.label}</span>
               <span className="font-mono text-[12px] tabular-nums">
-                <span className={a.value == null ? 'text-faint' : 'text-gold-soft'}>{a.value ?? '–'}</span>
+                <span className={a.value == null ? 'text-faint' : 'text-ink'}>{a.value ?? '–'}</span>
                 {t?.value != null && <span className="text-faint"> / team {t.value}</span>}
               </span>
             </div>
@@ -143,11 +143,11 @@ export function RadarLegend({ axes, team }: { axes: RadarAxis[]; team?: RadarAxi
               {t?.value != null && <i className="sr-bar-team" style={{ left: `${t.value}%` }} />}
               <i className="sr-bar-me" style={{ width: `${a.value ?? 0}%` }} />
             </span>
-            <p className="font-mono text-[10.5px] tracking-[0.04em] text-faint">
+            <p className="chart-axis">
               {a.value == null ? 'för lite underlag' : `${a.display} · ${a.n} samtal`}
             </p>
             <p className="text-[12.5px] leading-relaxed text-muted">
-              <span className="text-ok">Bra: </span>
+              <span className="text-ink">Bra: </span>
               {a.good}
             </p>
           </li>

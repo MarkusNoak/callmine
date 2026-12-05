@@ -7,7 +7,7 @@ import { Avatar } from '@/components/ui/mark'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Score } from '@/components/ui/score'
 import { isReady, listCallMetrics, listCalls } from '@/lib/data'
-import { formatMoney } from '@/lib/utils'
+import { formatMoney, formatNumber } from '@/lib/utils'
 import { avg, profile } from '@/lib/coach'
 import { radar } from '@/lib/insights/radar'
 import { listPatternCalls } from '@/lib/insights/transcripts'
@@ -50,8 +50,8 @@ export default async function SellerCoach({ params }: { params: Promise<{ seller
     },
     {
       label: 'Avbrott per samtal',
-      me: me.interruptions.toFixed(1),
-      best: best.interruptions.toFixed(1),
+      me: formatNumber(me.interruptions, 1),
+      best: formatNumber(best.interruptions, 1),
       good: me.interruptions <= best.interruptions + 0.5,
       hint: me.interruptions > best.interruptions + 0.5 ? 'Fler avbrott än de bästa. Vänta en sekund extra innan du svarar.' : 'I nivå med de bästa samtalen.',
     },

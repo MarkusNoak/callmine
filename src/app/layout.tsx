@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Fx } from '@/components/fx'
 import './globals.css'
 
@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: 'Callmine',
   description: 'Hitta affärerna i samtalen som redan är ringda.',
 }
+
+// Låter sidan gå ut under notch och hemindikator, så att env(safe-area-inset-*) fungerar.
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

@@ -33,12 +33,12 @@ export function ForecastPanel({ f }: { f: Forecast }) {
   )
 
   return (
-    <section className="card card-glow instr mt-6 p-6 sm:p-8">
+    <section className="card instr card-pad card-pad-lg">
       <div className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:items-center">
         <div>
           <p className="rule micro">Prognos för {f.month}</p>
           <p className="mt-5 text-[14px] text-muted">Med nuvarande takt landar ni på</p>
-          <p className="display glow-text mt-2 text-[48px] text-gold-soft sm:text-[64px]">{formatMoney(f.expected)}</p>
+          <p className="num-lg money mt-2">{formatMoney(f.expected)}</p>
           <p className="mt-2 font-mono text-[12px] text-muted tabular-nums">
             {formatMoney(f.low)} – {formatMoney(f.high)}
             <span className="ml-2 text-faint">ungefär 8 av 10 gånger</span>
@@ -55,7 +55,7 @@ export function ForecastPanel({ f }: { f: Forecast }) {
                 <i className={`fc-swatch ${p.tone}`} aria-hidden />
                 <div className="min-w-0">
                   <p className="text-[13.5px]">{p.label}</p>
-                  <p className="text-[11.5px] text-faint">{p.note}</p>
+                  <p className="meta">{p.note}</p>
                 </div>
                 <p className="text-[14px] tabular-nums">{formatMoney(p.value)}</p>
               </li>
@@ -85,7 +85,7 @@ export function ForecastLine({ f }: { f: Forecast }) {
   return (
     <Link href="/resultat" className="forecast-line card group">
       <span className="micro">Prognos för {f.month}</span>
-      <span className="text-[15px] text-gold-soft tabular-nums">{formatMoney(f.expected)}</span>
+      <span className="money text-[15px]">{formatMoney(f.expected)}</span>
       <span className="hidden font-mono text-[11px] text-faint tabular-nums sm:inline">
         {formatMoney(f.low)} – {formatMoney(f.high)}
       </span>

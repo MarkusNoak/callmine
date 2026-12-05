@@ -21,7 +21,7 @@ export function ActivityFeed({ runs, empty, live = false }: { runs: AgentRun[]; 
         return (
           <li key={run.id} className="grid grid-cols-[28px_1fr_auto] items-start gap-3 border-t border-line py-3.5 first:border-t-0">
             <span className="mt-0.5 flex size-7 items-center justify-center rounded-full bg-chip text-ink">
-              <Icon name={run.agent} className="size-[15px]" />
+              <Icon name={run.agent} size="sm" />
             </span>
             <div className="min-w-0 text-[13px]">
               <div className="flex items-baseline gap-2">

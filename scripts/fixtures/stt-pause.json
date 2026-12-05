@@ -1,0 +1,25 @@
+{
+  "note": "Ord från taligenkänningen med en paus på 3 s mellan talarna. Mellanslaget efter 'veckan.' har en tidsstämpel som täcker hela tystnaden (3,0–6,0 s), som Scribe ibland ger.",
+  "words": [
+    { "text": "Kan", "type": "word", "start": 0.0, "end": 0.4, "speaker_id": "speaker_0" },
+    { "text": " ", "type": "spacing", "start": 0.4, "end": 0.5, "speaker_id": "speaker_0" },
+    { "text": "ni", "type": "word", "start": 0.5, "end": 0.8, "speaker_id": "speaker_0" },
+    { "text": " ", "type": "spacing", "start": 0.8, "end": 0.9, "speaker_id": "speaker_0" },
+    { "text": "bestämma", "type": "word", "start": 0.9, "end": 1.6, "speaker_id": "speaker_0" },
+    { "text": " ", "type": "spacing", "start": 1.6, "end": 1.7, "speaker_id": "speaker_0" },
+    { "text": "er", "type": "word", "start": 1.7, "end": 2.0, "speaker_id": "speaker_0" },
+    { "text": " ", "type": "spacing", "start": 2.0, "end": 2.1, "speaker_id": "speaker_0" },
+    { "text": "den", "type": "word", "start": 2.1, "end": 2.4, "speaker_id": "speaker_0" },
+    { "text": " ", "type": "spacing", "start": 2.4, "end": 2.5, "speaker_id": "speaker_0" },
+    { "text": "veckan.", "type": "word", "start": 2.5, "end": 3.0, "speaker_id": "speaker_0" },
+    { "text": " ", "type": "spacing", "start": 3.0, "end": 6.0, "speaker_id": "speaker_0" },
+    { "text": "Ja,", "type": "word", "start": 6.0, "end": 6.3, "speaker_id": "speaker_1" },
+    { "text": " ", "type": "spacing", "start": 6.3, "end": 6.4, "speaker_id": null },
+    { "text": "det", "type": "word", "start": 6.4, "end": 6.6, "speaker_id": "speaker_1" },
+    { "text": " ", "type": "spacing", "start": 6.6, "end": 6.7, "speaker_id": "speaker_1" },
+    { "text": "kan", "type": "word", "start": 6.7, "end": 6.9, "speaker_id": "speaker_1" },
+    { "text": " ", "type": "spacing", "start": 6.9, "end": 7.0, "speaker_id": "speaker_1" },
+    { "text": "vi.", "type": "word", "start": 7.0, "end": 7.3, "speaker_id": "speaker_1" },
+    { "text": " ", "type": "spacing", "start": 7.3, "end": 9.0, "speaker_id": null }
+  ]
+}

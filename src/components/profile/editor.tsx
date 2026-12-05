@@ -1,12 +1,13 @@
+import { Icon } from '@/components/ui/icons'
 import { ProfileMount } from './mount'
 import { SIGNAL_KIND_LABELS, SIGNAL_KINDS, UNITS, type BusinessProfile, type Product } from '@/lib/profile/types'
 
 function Section({ n, title, lede, children }: { n: string; title: string; lede: string; children: React.ReactNode }) {
   return (
-    <section className="card p-6 sm:p-7" data-filled>
+    <section className="card card-pad" data-filled>
       <div className="flex items-baseline gap-3">
-        <span className="font-mono text-[11px] text-gold-soft">{n}</span>
-        <h2 className="text-[19px] tracking-[-0.02em]">{title}</h2>
+        <span className="font-mono text-[11px] text-faint">{n}</span>
+        <h2 className="h-card">{title}</h2>
       </div>
       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{lede}</p>
       <div className="mt-5">{children}</div>
@@ -36,14 +37,12 @@ function ProductRow({ p }: { p?: Product }) {
         ))}
       </select>
       <label className="flex items-center gap-1.5 text-[12px] whitespace-nowrap text-muted">
-        <input type="checkbox" name="per_user" defaultChecked={p?.per_user} className="accent-[#e9d8a6]" />
+        <input type="checkbox" name="per_user" defaultChecked={p?.per_user} className="accent-ink" />
         per användare
       </label>
       <input name="note" defaultValue={p?.note} placeholder="Kort beskrivning" className="field" aria-label="Beskrivning" />
       <button type="button" data-remove className="profile-x" aria-label="Ta bort raden">
-        <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
+        <Icon name="x" size="sm" />
       </button>
     </div>
   )
@@ -61,9 +60,7 @@ function SignalRow({ s }: { s?: BusinessProfile['signals'][number] }) {
         ))}
       </select>
       <button type="button" data-remove className="profile-x" aria-label="Ta bort raden">
-        <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
+        <Icon name="x" size="sm" />
       </button>
     </div>
   )
@@ -71,8 +68,9 @@ function SignalRow({ s }: { s?: BusinessProfile['signals'][number] }) {
 
 function AddButton({ kind, label }: { kind: string; label: string }) {
   return (
-    <button type="button" data-add={kind} className="btn btn-ghost mt-3">
-      + {label}
+    <button type="button" data-add={kind} className="btn btn-sm btn-ghost mt-3">
+      <Icon name="plus" size="sm" />
+      {label}
     </button>
   )
 }
@@ -200,31 +198,31 @@ export function ProfileEditor({ profile }: { profile: BusinessProfile }) {
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <section className="card p-6">
+        <section className="card card-pad">
           <p className="micro">Profilen</p>
           <p className="mt-2 text-[14px]" data-preview="progress" />
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[0.06]">
-            <i className="block h-full bg-gold-soft shadow-[0_0_10px_rgb(233_216_166/.8)] transition-[width] duration-500" data-progress-bar />
+            <i className="block h-full bg-ink transition-[width] duration-500" data-progress-bar />
           </div>
-          <button type="button" data-profile-save className="btn mt-5 w-full">
+          <button type="button" data-profile-save className="btn btn-lg btn-primary mt-5 w-full">
             Spara profilen
           </button>
           <p className="profile-status mt-3 min-h-[18px] text-[12.5px]" data-profile-status aria-live="polite" />
         </section>
 
-        <section className="card instr p-6">
+        <section className="card instr card-pad">
           <p className="micro rule">Så låter det</p>
           <p className="mt-4 text-[14px] leading-relaxed" data-preview="opener" />
           <p className="mt-3 text-[13px] whitespace-pre-line text-muted" data-preview="signoff" />
         </section>
 
-        <section className="card instr p-6">
+        <section className="card instr card-pad">
           <p className="micro rule">Så räknas värdet</p>
           <p className="mt-3 text-[12.5px] text-muted">Kunden säger: ”Vi behöver sex användare till.”</p>
-          <p className="mt-2 font-mono text-[13px] text-gold-soft" data-preview="value" />
+          <p className="money mt-2 font-mono text-[13px]" data-preview="value" />
         </section>
 
-        <section className="card p-6">
+        <section className="card card-pad">
           <p className="micro rule">Callmine lyssnar efter</p>
           <p className="mt-3 text-[13px] leading-relaxed text-muted" data-preview="signals" />
         </section>

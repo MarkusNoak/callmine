@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { CustomerSpark } from '@/components/customer/customer-spark'
+import { EmptyState } from '@/components/ui/empty-state'
 import { NotConfigured, PageHead } from '@/components/ui/page-head'
 import { SignalTag } from '@/components/ui/tag'
 import { isReady, listCalls } from '@/lib/data'
@@ -13,19 +14,26 @@ export default async function Customers() {
   const customers = groupCustomers(await listCalls())
 
   return (
-    <div className="space-y-6">
+    <div className="page-stack">
       <PageHead
         eyebrow="Kunder"
         title="Varje kund, samtal för samtal"
         lede="Alla samtal med samma bolag samlade, så att du ser hur chansen till affär har rört sig över tid."
       />
 
-      <section className="card overflow-hidden">
-        <div className="flex items-baseline justify-between px-6 pt-5 pb-3">
-          <h2 className="micro">Senast kontaktade först</h2>
-          <span className="text-xs text-muted">{customers.length} kunder</span>
-        </div>
-        {customers.length ? (
+      {customers.length === 0 ? (
+        <EmptyState title="Kunderna samlas här efter första samtalet" firstRun>
+          <p>
+            Alla samtal med samma bolag läggs ihop till en kund, så att du ser hur chansen till affär rör sig från samtal till samtal.
+            Det räcker med ett analyserat samtal för att komma igång.
+          </p>
+        </EmptyState>
+      ) : (
+        <section className="card overflow-hidden">
+          <div className="card-head">
+            <h2 className="micro">Senast kontaktade först</h2>
+            <span className="text-xs text-muted">{customers.length} kunder</span>
+          </div>
           <ul>
             {customers.map((c) => {
               const top = strongestSignal(c.latest.analysis?.signals)
@@ -50,18 +58,16 @@ export default async function Customers() {
                       <CustomerSpark calls={c.calls} current={c.latest.id} />
                     </span>
                     <span className="hidden text-right font-mono text-[13px] tabular-nums md:block">
-                      {c.openValue > 0 ? <span className="text-ink">{formatMoney(c.openValue)}</span> : <span className="text-faint">–</span>}
+                      {c.openValue > 0 ? <span className="money">{formatMoney(c.openValue)}</span> : <span className="text-faint">–</span>}
                     </span>
-                    <span className="text-right font-mono text-[15px] tabular-nums text-ink">{c.latest.score != null ? `${c.latest.score} %` : '–'}</span>
+                    <span className="text-right font-mono text-[14px] tabular-nums text-ink">{c.latest.score != null ? `${c.latest.score} %` : '–'}</span>
                   </Link>
                 </li>
               )
             })}
           </ul>
-        ) : (
-          <p className="border-t border-line px-6 py-6 text-sm text-muted">Inga analyserade samtal ännu.</p>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   )
 }

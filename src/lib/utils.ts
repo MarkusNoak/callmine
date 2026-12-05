@@ -10,6 +10,11 @@ export function formatMoney(amount: number) {
   return `${Math.round(amount).toLocaleString('sv-SE')} kr`
 }
 
+/** Ett tal med decimalkomma och mellanslag som tusentalsavgränsare, som i sv-SE. */
+export function formatNumber(value: number, digits = 0) {
+  return value.toLocaleString('sv-SE', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
+
 export function formatClock(iso: string) {
   return new Intl.DateTimeFormat('sv-SE', {
     hour: '2-digit',

@@ -170,14 +170,14 @@ export function SwipeDeck({ leads }: { leads: RingLead[] }) {
 
           <div className="ring-actions">
             <button type="button" className="ring-act ring-act-later" onClick={() => decide('later')} disabled={!!s.leaving}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M15 5l-7 7 7 7" />
               </svg>
               Senare
             </button>
             <button type="button" className="ring-act ring-act-yes" onClick={() => decide('contacted')} disabled={!!s.leaving}>
               Ringd
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
               </svg>
             </button>

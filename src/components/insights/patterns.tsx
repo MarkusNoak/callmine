@@ -21,7 +21,7 @@ function Row({ p }: { p: Pattern }) {
       <div className="flex items-baseline justify-between gap-3">
         <p className="min-w-0 truncate text-[14px]">{p.kind === 'phrase' ? `”${p.label}”` : p.label}</p>
         <span
-          className={`shrink-0 font-mono text-[12px] tabular-nums ${!enough ? 'text-faint' : p.lift >= 0 ? 'text-ok' : 'text-churn'}`}
+          className={`shrink-0 font-mono text-[12px] tabular-nums ${!enough ? 'text-faint' : 'text-ink'}`}
         >
           {enough ? `${pp(p.lift)} pe` : '—'}
         </span>
@@ -50,7 +50,7 @@ function Row({ p }: { p: Pattern }) {
 
 function TallyList({ title, items, empty }: { title: string; items: Tally[]; empty: string }) {
   return (
-    <section className="card instr p-6">
+    <section className="card instr card-pad">
       <p className="rule micro">{title}</p>
       {items.length ? (
         <ul className="mt-4 space-y-3.5">
@@ -79,9 +79,9 @@ function TallyList({ title, items, empty }: { title: string; items: Tally[]; emp
 export function Patterns({ report }: { report: PatternReport }) {
   const { helps, hurts, behaviours } = report
   return (
-    <section className="mt-10">
+    <section className="section-group">
       <p className="micro">Mönster i samtalen</p>
-      <h2 className="display mt-2 text-[28px]">Det säljarna säger i de bästa samtalen</h2>
+      <h2 className="h-section mt-2">Det säljarna säger i de bästa samtalen</h2>
       <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">
         Säljarens repliker i {report.total} samtal, varav {report.good} blev affär eller fick minst 75 i poäng. Siffran är
         skillnaden i andel bra samtal med och utan, i procentenheter. Det är samband, inte orsaker, och med få samtal kan en enda
@@ -89,12 +89,12 @@ export function Patterns({ report }: { report: PatternReport }) {
       </p>
 
       {report.total < MIN_CALLS ? (
-        <p className="card mt-5 p-6 text-[13px] text-muted">
+        <p className="card-quiet mt-5 p-6 text-[13px] text-muted">
           För få samtal med transkript för att jämföra. Mönstren visas när fler samtal är analyserade.
         </p>
       ) : (
         <div className="mt-5 grid gap-5 lg:grid-cols-3">
-          <section className="card instr p-6">
+          <section className="card instr card-pad">
             <p className="rule micro">Beteenden</p>
             <ul className="mt-2">
               {behaviours.map((p) => (
@@ -102,8 +102,13 @@ export function Patterns({ report }: { report: PatternReport }) {
               ))}
             </ul>
           </section>
-          <section className="card instr p-6">
-            <p className="rule micro text-ok">Fraser som hjälper</p>
+          <section className="card instr card-pad">
+            <p className="rule micro">
+              <span className="flex items-center gap-2">
+                <i className="size-1.5 rounded-full bg-buy" aria-hidden />
+                Fraser som hjälper
+              </span>
+            </p>
             <ul className="mt-2">
               {helps.map((p) => (
                 <Row key={p.key} p={p} />
@@ -113,8 +118,13 @@ export function Patterns({ report }: { report: PatternReport }) {
               )}
             </ul>
           </section>
-          <section className="card instr p-6">
-            <p className="rule micro text-churn">Fraser som stjälper</p>
+          <section className="card instr card-pad">
+            <p className="rule micro">
+              <span className="flex items-center gap-2">
+                <i className="size-1.5 rounded-full bg-churn" aria-hidden />
+                Fraser som stjälper
+              </span>
+            </p>
             <ul className="mt-2">
               {hurts.map((p) => (
                 <Row key={p.key} p={p} />

@@ -17,7 +17,7 @@ export function CustomerSpark({ calls, current, width = 96, height = 28 }: { cal
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="cust-spark overflow-visible" aria-hidden>
       <line x1="0" x2={width} y1={y(50)} y2={y(50)} stroke="#fff" strokeOpacity=".08" strokeDasharray="2 3" />
-      <path d={d} fill="none" stroke="#e9d8a6" strokeOpacity=".7" strokeWidth="1.25" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="1.25" strokeLinejoin="round" />
       {pts.map((p) => (
         <circle
           key={p.id}

@@ -107,7 +107,7 @@ export function AgentFlow({ agents, states }: { agents: AgentDefinition[]; state
           >
             <div className="flow-node glass relative flex w-[200px] items-center gap-2.5 rounded-2xl px-2.5 py-1.5">
               <span className="flow-icon relative flex size-7 items-center justify-center rounded-lg">
-                <Icon name={a.id} className="relative size-[14px]" />
+                <Icon name={a.id} size="sm" className="relative" />
               </span>
               <span className="flex-1 truncate text-[12.5px] text-white">{a.name}</span>
               <span className="flow-dot size-1.5 rounded-full" />
