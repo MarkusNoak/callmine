@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Modellvikter och cache (laddas ner vid start, ska aldrig checkas in)
+.cache/
+hf-cache/
+models/
+*.bin
+*.safetensors
+*.ckpt
+*.pt
+
+# Ljud och testdata
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.raw
+
+# Lokala hemligheter
+.env
+.env.*

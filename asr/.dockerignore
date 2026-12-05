@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.cache/
+hf-cache/
+models/
+tests/
+*.wav
+*.mp3
+*.m4a
+*.raw
+.env
+.env.*

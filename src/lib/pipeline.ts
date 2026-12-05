@@ -3,7 +3,7 @@ import { runAutomationsForCall } from '@/lib/automations/engine'
 import { runAgentsForCall } from '@/lib/agents/run'
 import { analyzeCall } from '@/lib/analyze'
 import { createAdminClient, RECORDINGS_BUCKET } from '@/lib/supabase/admin'
-import { transcribe } from '@/lib/transcribe'
+import { hotwordsFromProfile, transcribe } from '@/lib/transcribe'
 import { computeVoiceMetrics } from '@/lib/voice-metrics'
 import type { Scope } from '@/lib/tenant'
 import type { Call } from '@/types'
@@ -43,7 +43,9 @@ export async function processCall(id: string, orgId: string): Promise<void> {
       throw new Error(`Inspelningen hittades inte: ${signError?.message ?? ''}`)
     }
 
-    const transcription = await transcribe(signed.signedUrl)
+    // Profilen behövs både för analysen och för att taligenkänningen ska känna igen produktnamnen.
+    const profile = await getBusinessProfile(admin)
+    const transcription = await transcribe(signed.signedUrl, { hotwords: hotwordsFromProfile(profile) })
     if (transcription.turns.length === 0) {
       throw new Error('Inget tal hittades i inspelningen')
     }
@@ -57,7 +59,7 @@ export async function processCall(id: string, orgId: string): Promise<void> {
       voice_metrics: voiceMetrics,
     })
 
-    const analysis = await analyzeCall(transcription.turns, voiceMetrics, await getBusinessProfile(admin))
+    const analysis = await analyzeCall(transcription.turns, voiceMetrics, profile)
 
     await update({
       status: 'done',

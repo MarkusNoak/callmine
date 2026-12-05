@@ -1,0 +1,15 @@
+# Callmine ASR. Fasta versioner; uppdatera medvetet och testa mot ett riktigt samtal.
+# torch/torchaudio installeras från PyPI (CUDA 12-bygge). För en ren CPU-miljö,
+# installera dem först från https://download.pytorch.org/whl/cpu (se Dockerfile).
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+httpx==0.28.1
+numpy==2.2.6
+av==15.1.0
+faster-whisper==1.2.1
+ctranslate2==4.6.0
+huggingface-hub==0.33.1
+torch==2.6.0
+torchaudio==2.6.0
+pyannote.audio==3.4.0

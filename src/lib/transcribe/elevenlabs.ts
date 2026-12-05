@@ -1,6 +1,6 @@
 import 'server-only'
 import { toTurns, type SttWord } from '@/lib/turns'
-import type { Turn } from '@/types'
+import type { Transcription } from './types'
 
 interface SttResponse {
   language_code: string
@@ -9,15 +9,8 @@ interface SttResponse {
   audio_duration_secs?: number
 }
 
-export interface Transcription {
-  language: string
-  durationSeconds: number
-  words: SttWord[]
-  turns: Turn[]
-}
-
 /** Transkriberar en ljudfil via URL med ElevenLabs Scribe, med talaruppdelning. */
-export async function transcribe(audioUrl: string): Promise<Transcription> {
+export async function transcribeWithElevenLabs(audioUrl: string): Promise<Transcription> {
   const apiKey = process.env.ELEVENLABS_API_KEY
   if (!apiKey) throw new Error('ELEVENLABS_API_KEY saknas')
 
