@@ -38,7 +38,7 @@ function TabLinks({ path, className }: { path: string | null; className: string 
           key={tab.href}
           href={tab.href}
           aria-current={isActive(tab.href, path) ? 'page' : undefined}
-          className="relative rounded-full px-3.5 py-1.5 text-[13.5px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_0_0_1px_rgb(255_255_255/.1),0_0_20px_-6px_rgb(233_216_166/.5)] aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-4 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-px aria-[current=page]:after:bg-gradient-to-r aria-[current=page]:after:from-transparent aria-[current=page]:after:via-gold-soft aria-[current=page]:after:to-transparent"
+          className="relative rounded-full px-3.5 py-1.5 max-sm:px-2.5 max-[360px]:px-1.5 max-[360px]:text-[12.5px] text-[13.5px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_0_0_1px_rgb(255_255_255/.1),0_0_20px_-6px_rgb(233_216_166/.5)] aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-4 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-px aria-[current=page]:after:bg-gradient-to-r aria-[current=page]:after:from-transparent aria-[current=page]:after:via-gold-soft aria-[current=page]:after:to-transparent"
         >
           {tab.label}
         </Link>
@@ -55,7 +55,7 @@ function MoreMenu({ path }: { path: string | null }) {
     <details className="nav-more relative" data-menu>
       <summary
         aria-current={active ? 'page' : undefined}
-        className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3.5 py-1.5 text-[13.5px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:text-ink [&::-webkit-details-marker]:hidden"
+        className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3.5 py-1.5 max-sm:px-2.5 max-[360px]:px-1.5 max-[360px]:text-[12.5px] text-[13.5px] whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:text-ink [&::-webkit-details-marker]:hidden"
       >
         Mer
         <svg viewBox="0 0 10 6" className="size-2.5 opacity-60" aria-hidden>
@@ -110,7 +110,7 @@ export function Nav({ badge, account }: { badge?: React.ReactNode; account?: Rea
           </Link>
         </div>
       </div>
-      <Tabs className="mx-auto flex max-w-[1200px] gap-1 overflow-x-auto px-4 pb-3 sm:px-6 lg:hidden" />
+      <Tabs className="mx-auto flex max-w-[1200px] justify-between px-2 pb-3 max-[360px]:px-1 sm:justify-start sm:gap-1 sm:px-6 lg:hidden" />
     </header>
   )
 }

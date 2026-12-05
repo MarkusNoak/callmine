@@ -280,16 +280,7 @@ body:has([data-ring-deck]) {
       overflow-wrap: break-word;
     }
   }
-  /* Flikraden rullar i sidled; kanterna tonas så att man ser att det finns fler. */
-  header > nav[aria-label="Avsnitt"] {
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
-    scroll-padding-inline: 16px;
-  }
-  header > nav[aria-label="Avsnitt"]::-webkit-scrollbar {
-    display: none;
-  }
+  /* Flikraden får plats utan att rulla. Ingen kanttoning: en mask skulle klippa menyn Mer. */
 }
 
 @media (max-width: 640px) {
