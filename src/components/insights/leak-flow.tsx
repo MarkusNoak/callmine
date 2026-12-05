@@ -220,6 +220,59 @@ export function LeakFlowChart({ flow, uid }: { flow: LeakFlow; uid: string }) {
 }
 
 /**
+ * Mobilversionen av flödet: stegen uppifrån och ned, med det som faller bort
+ * mellan stegen. Staplarna har samma skala som diagrammet, så inget behöver
+ * rullas i sidled och orsaken står i klartext vid varje läcka.
+ */
+export function LeakFlowStack({ flow }: { flow: LeakFlow }) {
+  const top = Math.max(flow.stages[0].value, 1)
+  const pct = (v: number) => `${Math.max(v > 0 ? 2 : 0, Math.min(100, (v / top) * 100))}%`
+  return (
+    <ol className="lf-stack" aria-label="Flödet från samtal till affär">
+      {flow.stages.map((s, i) => {
+        const out = flow.leaks.filter((l) => l.from === s.key && (l.value > 0 || l.kind === 'none') && l.count > 0)
+        return (
+          <li key={s.key} className={`lf-stack-stage lf-node-${s.key}`}>
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-[14px]">{s.label}</p>
+              <p className="font-mono text-[13px] tabular-nums">{i === 0 ? s.note : formatMoney(s.value)}</p>
+            </div>
+            <div className="lf-stack-track" aria-hidden>
+              <i className="lf-stack-bar" style={{ width: pct(s.value) }} />
+            </div>
+            <p className="mt-1 font-mono text-[11px] text-faint">
+              {i === 0 ? `${flow.stages[1].count.toLocaleString('sv-SE')} med signal` : s.note}
+            </p>
+            {i < flow.stages.length - 1 && out.length > 0 && (
+              <ul className="lf-stack-leaks">
+                {out.map((l) => (
+                  <li key={l.key} className={`lf-stack-leak lf-${l.kind}`} data-i={flow.leaks.indexOf(l)}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="text-[13px]">{l.label}</p>
+                      <p className="lf-stack-num font-mono text-[12px] tabular-nums">
+                        {l.kind === 'none' ? '0 kr' : `−${shortKr(l.value)}`}
+                      </p>
+                    </div>
+                    {l.kind !== 'none' && (
+                      <div className="lf-stack-track lf-stack-track-thin" aria-hidden>
+                        <i className="lf-stack-bar" style={{ width: pct(l.value) }} />
+                      </div>
+                    )}
+                    <p className="mt-1 text-[12px] leading-snug text-muted">
+                      {l.kind === 'none' ? `${l.count.toLocaleString('sv-SE')} samtal utan köpsignal.` : l.sentence}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/**
  * Kortet "Var pengarna läcker": rubriktalet, diagrammet och orsakerna i
  * klartext. Med `example` står det tydligt att siffrorna är påhittade.
  */
@@ -253,15 +306,20 @@ export function LeakPanel({ flow, uid, example = false }: { flow: LeakFlow; uid:
       </div>
 
       {flow.base > 0 ? (
-        <div className="lf-chart mt-8">
-          <LeakFlowChart flow={flow} uid={uid} />
-        </div>
+        <>
+          <div className="lf-chart mt-8 max-sm:hidden">
+            <LeakFlowChart flow={flow} uid={uid} />
+          </div>
+          <div className="mt-6 sm:hidden">
+            <LeakFlowStack flow={flow} />
+          </div>
+        </>
       ) : (
         <p className="mt-8 text-sm text-muted">Inga signaler med värde än. Flödet syns när de första samtalen är analyserade.</p>
       )}
 
       {shown.length > 0 && (
-        <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+        <ul className="mt-6 grid gap-x-8 gap-y-3 max-sm:hidden sm:grid-cols-2">
           {shown.map((l) => (
             <li key={l.key} className={`lf-item lf-${l.kind}`} data-i={flow.leaks.indexOf(l)}>
               <i className="lf-swatch" aria-hidden />

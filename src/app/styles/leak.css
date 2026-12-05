@@ -293,3 +293,65 @@ html[data-theme="light"] .lf-item:hover {
     transition: none;
   }
 }
+
+/* Mobil: flödet uppifrån och ned i stället för ett diagram som rullar i sidled. */
+.lf-stack {
+  display: grid;
+  gap: 14px;
+}
+.lf-stack-track {
+  margin-top: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--chart-track, rgb(var(--fg-rgb) / 0.06));
+  overflow: hidden;
+}
+.lf-stack-track-thin {
+  height: 4px;
+  margin-top: 6px;
+}
+.lf-stack-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-violet) 55%, transparent), color-mix(in srgb, var(--color-violet) 80%, transparent));
+}
+.lf-node-won .lf-stack-bar,
+.lf-stack-stage:last-child > .lf-stack-track .lf-stack-bar {
+  background: var(--color-gold);
+}
+.lf-stack-leaks {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0 6px;
+  padding-left: 14px;
+  border-left: 1px dashed rgb(var(--fg-rgb) / 0.16);
+}
+.lf-stack-leak {
+  --lf-c: var(--color-faint);
+}
+.lf-stack-leak.lf-lost {
+  --lf-c: var(--lf-lost);
+}
+.lf-stack-leak.lf-risk {
+  --lf-c: var(--lf-risk);
+}
+.lf-stack-leak.lf-open {
+  --lf-c: var(--lf-open);
+}
+.lf-stack-leak .lf-stack-bar {
+  background: color-mix(in srgb, var(--lf-c) 70%, transparent);
+}
+.lf-stack-leak > div:first-child p:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: var(--lf-c);
+  vertical-align: middle;
+}
+.lf-stack-num {
+  color: var(--lf-c);
+}
