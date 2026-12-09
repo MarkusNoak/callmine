@@ -30,7 +30,8 @@ export interface Call {
   id: string
   created_at: string
   file_name: string
-  storage_path: string
+  /** null när ljudet gallrats, tom för mejl. */
+  storage_path: string | null
   status: CallStatus
   error: string | null
   language: string | null

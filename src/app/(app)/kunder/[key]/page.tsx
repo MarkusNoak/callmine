@@ -3,19 +3,22 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { CallSteps } from '@/components/customer/call-steps'
 import { CustomerTimeline } from '@/components/customer/customer-timeline'
+import { DeleteConfirm } from '@/components/privacy/delete-confirm'
 import { Avatar } from '@/components/ui/mark'
 import { Dial } from '@/components/ui/dial'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Rolling } from '@/components/ui/rolling'
 import { isReady, listCalls } from '@/lib/data'
 import { findCustomer, shortDate } from '@/lib/customers'
+import { canDelete } from '@/lib/privacy'
 import { formatMoney, SIGNAL_COLORS, SIGNAL_LABELS } from '@/lib/utils'
 
 export default async function CustomerPage({ params }: { params: Promise<{ key: string }> }) {
   await connection()
   if (!isReady()) return <NotConfigured />
   const { key } = await params
-  const customer = findCustomer(await listCalls(), key)
+  const [rows, mayDelete] = await Promise.all([listCalls(), canDelete()])
+  const customer = findCustomer(rows, key)
   if (!customer) notFound()
 
   const { calls, latest, events } = customer
@@ -125,6 +128,26 @@ export default async function CustomerPage({ params }: { params: Promise<{ key: 
         <h2 className="micro rule mb-6">Samtal för samtal</h2>
         <CallSteps customer={customer} />
       </section>
+
+      {mayDelete && (
+        <section className="card-quiet card-pad" aria-labelledby="radera-kunden">
+          <h2 id="radera-kunden" className="h-card">
+            Radera kunden
+          </h2>
+          <p className="mt-2 mb-4 max-w-2xl text-[13.5px] leading-relaxed text-muted">
+            När kunden ber att bli raderad. Alla samtal med {customer.company} tas bort, även de som inte analyserats, med
+            inspelningar, transkript, analyser, återkoppling och agenternas steg. Det som redan skickats till CRM, Slack eller
+            mejl påverkas inte.
+          </p>
+          <DeleteConfirm
+            endpoint={`/api/customers/${encodeURIComponent(customer.key)}`}
+            name={customer.company}
+            label="Radera kunden"
+            consequence={`Allt Callmine har sparat om ${customer.company} raderas.`}
+            redirectTo="/kunder"
+          />
+        </section>
+      )}
     </div>
   )
 }

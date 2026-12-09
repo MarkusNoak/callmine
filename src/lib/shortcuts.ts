@@ -24,6 +24,7 @@ export const PAGES: PageLink[] = [
   { href: '/veckans-affar', label: 'Veckans affär', hint: 'Delbart kort för Slack och LinkedIn', key: 'f' },
   { href: '/integrationer', label: 'Integrationer', hint: 'CRM, telefoni och Slack', key: 'i' },
   { href: '/profil', label: 'Verksamhetsprofil', hint: 'Produkter, priser och tonläge', key: 'v' },
+  { href: '/integritet', label: 'Integritet', hint: 'Gallring, radering och avtalsmallar', key: 'l' },
   { href: '/kom-igang', label: 'Kom igång', hint: 'Stegen till första affären', key: 'k' },
   { href: '/tv', label: 'TV-läge', hint: 'Helskärm för säljgolvet', key: 't' },
   { href: '/rapport', label: 'Rapport', hint: 'Sammanställning att dela', key: 'd' },

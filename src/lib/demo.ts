@@ -600,3 +600,34 @@ export const DEMO_PROSPECTS: Prospect[] = [
     status: 'new',
   },
 ]
+
+/** Integritetsloggen i exempelläget: gallring och en radering på begäran. */
+export const DEMO_PRIVACY_LOG = [
+  {
+    id: 'p1',
+    created_at: today('03:12'),
+    action: 'purge_audio' as const,
+    call_id: null,
+    actor: null,
+    actorEmail: null,
+    details: { calls: 14, retention_days: 30 },
+  },
+  {
+    id: 'p2',
+    created_at: today('16:40', 3),
+    action: 'delete_customer' as const,
+    call_id: null,
+    actor: 'demo-1',
+    actorEmail: 'elin.berg@nordvox.se',
+    details: { calls: 3, audio_files: 3 },
+  },
+  {
+    id: 'p3',
+    created_at: today('10:05', 9),
+    action: 'retention_changed' as const,
+    call_id: null,
+    actor: 'demo-1',
+    actorEmail: 'elin.berg@nordvox.se',
+    details: { audio_retention_days: 30, transcript_retention_days: null },
+  },
+]

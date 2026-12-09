@@ -23,7 +23,9 @@ const MORE = [
   { href: '/veckans-affar', label: 'Veckans affär', hint: 'Dela en vinst' },
   { href: '/tv', label: 'TV-läge', hint: 'För säljgolvet' },
   { href: '/profil', label: 'Verksamhetsprofil', hint: 'Produkter och tonläge' },
+  { href: '/revision', label: 'Samtalsrevision', hint: 'Rapport för en ny kund' },
   { href: '/integrationer', label: 'Integrationer', hint: 'CRM, telefoni, Slack' },
+  { href: '/integritet', label: 'Integritet', hint: 'Gallring och radering' },
 ]
 
 const isActive = (href: string, path: string | null) =>

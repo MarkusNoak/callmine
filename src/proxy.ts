@@ -14,6 +14,7 @@ import type { NextRequest } from 'next/server'
  * utveckling igenom.
  */
 // Den publika sajten: landningssida, priser, demo och anropen de gör, plus inloggningen.
+// /r/ är delade samtalsrevisioner, som läses med en slumpad token i stället för inloggning.
 const PUBLIC = [
   '/start',
   '/priser',
@@ -24,6 +25,7 @@ const PUBLIC = [
   '/logga-in',
   '/auth/',
   '/inbjudan/',
+  '/r/',
 ]
 
 const isPublic = (path: string) =>

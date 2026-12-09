@@ -33,6 +33,8 @@ export async function processCall(id: string, orgId: string): Promise<void> {
     .eq('id', id)
     .single()
   if (error || !call) throw new Error('Samtalet hittades inte')
+  // Ljudet har gallrats eller raderats: analysen som finns står kvar orörd.
+  if (!call.storage_path) throw new Error('Inspelningen finns inte längre (gallrad enligt organisationens inställning).')
 
   try {
     await update({ status: 'transcribing', error: null })
@@ -78,8 +80,10 @@ export async function processCall(id: string, orgId: string): Promise<void> {
   }
 
   // Agenterna körs efter att analysen är sparad. Deras fel loggas per agent.
+  // Samtal i en samtalsrevision är redan gamla inspelningar som ska bli en rapport:
+  // de skickar inga pingar, mejl eller CRM-poster.
   const { data: done } = await supabase.from('calls').select('*').eq('org_id', orgId).eq('id', id).single()
-  if (done) {
+  if (done && !(done as { audit_id?: string | null }).audit_id) {
     await runAgentsForCall(done as Call, admin)
     await runAutomationsForCall(done as Call, admin)
   }

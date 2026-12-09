@@ -1,0 +1,345 @@
+/* audit */
+
+/*
+ * Samtalsrevisionen: rapporten (/revision/[id] och /r/[token]) och
+ * uppladdningen (/revision/ny). Lugn: inga animationer utöver det som visar
+ * att något händer. Utskriften längst ned ger en ljus A4 utan meny.
+ */
+
+@layer components {
+/* Rapportens sista rad i hjälten: samma tonläge som rubriken, men mindre. */
+.audit-hero-line {
+  font-size: clamp(20px, 2.6vw, 26px);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--color-muted);
+  text-wrap: balance;
+}
+
+/* Fyra nyckeltal under hjälten, med en tunn linje ovanför. */
+.audit-stats {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-line);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 1024px) {
+  .audit-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.audit-stats .num-md {
+  font-size: clamp(24px, 3vw, 32px);
+}
+
+/* Citat ur samtalet: kundens egna ord, med ett streck till vänster. */
+.audit-quote {
+  padding-left: var(--space-4);
+  border-left: 2px solid rgb(var(--fg-rgb) / 0.18);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+.audit-quote-sm {
+  padding-left: var(--space-3);
+  border-left: 2px solid rgb(var(--fg-rgb) / 0.14);
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+/* Öppningsrepliken: en lugn ruta bredvid citatet. */
+.audit-opener {
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  background: rgb(var(--fg-rgb) / 0.03);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+/* Staplarna i mönstren: samma spår som tally-bar, en rad hög. */
+.audit-bar {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 999px;
+  background: var(--chart-track);
+}
+.audit-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--chart-neutral);
+}
+/* Talandelen: ett streck vid hälften. */
+.audit-talk::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 1px;
+  background: rgb(var(--fg-rgb) / 0.4);
+}
+
+/* Märkningen "Uppskattning" och "Exempel": neutral kant, inte signalfärg. */
+.audit-tag {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  padding: 2px 9px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Antalet samtal i rubriken: ett fält som ser ut som en del av meningen. */
+.audit-input {
+  display: inline-block;
+  width: 4.2ch;
+  min-width: 3ch;
+  field-sizing: content;
+  padding: 0 0.15em;
+  border: 0;
+  border-bottom: 1px dashed rgb(var(--fg-rgb) / 0.35);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.audit-input:hover {
+  border-bottom-color: rgb(var(--fg-rgb) / 0.6);
+}
+
+/* Uträkningen steg för steg. */
+.audit-math {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--fs-body-sm);
+}
+.audit-math > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+.audit-math > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.audit-math dt {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+  padding-top: 2px;
+}
+.audit-math dd {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pilotens tre punkter. */
+.audit-steps {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 40rem;
+}
+.audit-steps li {
+  position: relative;
+  padding-left: var(--space-5);
+}
+.audit-steps li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.7em;
+  width: 6px;
+  height: 1px;
+  background: var(--color-faint);
+}
+
+.audit-link {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: rgb(var(--fg-rgb) / 0.04);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-ink);
+}
+
+.audit-foot {
+  max-width: 48rem;
+  padding: var(--space-2) var(--space-1) 0;
+}
+
+/* Märket syns bara på papper, där appens meny är borta. */
+.audit-print-mark {
+  display: none;
+}
+
+/* ---------- Uppladdningen ---------- */
+
+.audit-drop {
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.audit-drop[data-dragging="true"] {
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.45);
+  background: rgb(var(--fg-rgb) / 0.04);
+}
+/* Framstegen: ett tunt spår som fylls när filerna blir klara. */
+.audit-progress {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--chart-track);
+}
+.audit-progress > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--color-ink);
+  transition: width 0.4s ease;
+}
+.audit-step-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-faint);
+}
+.audit-step-dot[data-step="transcribing"],
+.audit-step-dot[data-step="analysing"],
+.audit-step-dot[data-step="uploading"] {
+  background: var(--color-ink);
+}
+.audit-step-dot[data-step="done"] {
+  background: var(--color-ok);
+}
+.audit-step-dot[data-step="failed"] {
+  background: var(--color-bad);
+}
+}
+
+/* ---------- Utskrift ---------- */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm 18mm;
+  }
+
+  /* Ljust papper oavsett tema: samma värden som det ljusa temat. */
+  html:has(.audit-report) {
+    color-scheme: light;
+    --fg-rgb: 23 23 26;
+    --color-ink: #17171a;
+    --color-muted: #4b4b53;
+    --color-faint: #6b6b74;
+    --color-line: rgb(0 0 0 / 0.12);
+    --color-paper: #fff;
+    --color-chip: rgb(0 0 0 / 0.05);
+    --color-gold: #a8862f;
+    --color-gold-soft: #7d621f;
+    --gold-ink: #7d621f;
+    --color-white: #17171a;
+    --color-buy: #0f9f6e;
+    --color-miss: #b87503;
+    --color-up: #7c5ce6;
+    --color-churn: #d23a57;
+    --color-ok: #047857;
+    --color-bad: #be123c;
+    --chart-glow: 0;
+    --chart-money: #7d621f;
+    --tip-bg: #fff;
+    background: #fff !important;
+    color: #17171a;
+  }
+  html:has(.audit-report) body {
+    background: #fff !important;
+    font-size: 11pt;
+  }
+  html:has(.audit-report) *,
+  html:has(.audit-report) *::before,
+  html:has(.audit-report) *::after {
+    animation: none !important;
+    transition: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Bort med allt utom rapporten: meny, Nova, bakgrund och knappar. */
+  body:has(.audit-report)::before,
+  body:has(.audit-report)::after {
+    display: none !important;
+  }
+  body:has(.audit-report) > :not(main),
+  .audit-report .no-print,
+  .audit-share-head {
+    display: none !important;
+  }
+  body:has(.audit-report) main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Korten blir tunna ramar på vitt, utan glas och skugga. */
+  .audit-report :is(.card, .card-quiet) {
+    background: #fff !important;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .audit-report .instr::after,
+  .audit-report .rule::after {
+    display: none;
+  }
+  .audit-report .glow-text {
+    filter: none;
+  }
+  .audit-report .page-stack,
+  .audit-report.page-stack {
+    gap: 14px;
+  }
+  .audit-report .page-head {
+    padding-top: 0;
+  }
+  .audit-report .h-page {
+    font-size: 30pt;
+  }
+  .audit-report .num-hero {
+    font-size: 44pt;
+  }
+  .audit-print-mark {
+    display: inline-flex;
+    color: #17171a;
+  }
+  .audit-input {
+    border-bottom: 0;
+  }
+
+  /* Håll ihop det som hör ihop. */
+  .audit-call,
+  .audit-report .section-group .card,
+  .audit-report .audit-cta,
+  .audit-report .lf-chart,
+  .audit-report .audit-stats {
+    break-inside: avoid;
+  }
+  .audit-report h2,
+  .audit-report .card-head {
+    break-after: avoid;
+  }
+  .audit-report a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

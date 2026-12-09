@@ -11,6 +11,7 @@ import { LeadStatusSelect } from '@/components/calls/lead-status-select'
 import { SignalFeedback, ValueFeedback } from '@/components/calls/feedback'
 import { FeedbackMount } from '@/components/feedback-mount'
 import { HistoryStrip } from '@/components/customer/history-strip'
+import { DeleteConfirm } from '@/components/privacy/delete-confirm'
 import { CopyButton } from '@/components/ui/copy-button'
 import { NotConfigured } from '@/components/ui/page-head'
 import { Avatar, Mark } from '@/components/ui/mark'
@@ -22,6 +23,7 @@ import { quoteLinesFor } from '@/lib/agents/run'
 import { customerKey, findCustomer } from '@/lib/customers'
 import { getCall, isReady, listAgentRuns, listCalls } from '@/lib/data'
 import { listCallFeedback } from '@/lib/learning/feedback'
+import { canDelete } from '@/lib/privacy'
 import { correctedValue } from '@/lib/learning/types'
 import {
   formatDate,
@@ -42,10 +44,11 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
   const call = await getCall(id)
   if (!call) notFound()
   const key = customerKey(call)
-  const [runs, all, feedback] = await Promise.all([
+  const [runs, all, feedback, mayDelete] = await Promise.all([
     listAgentRuns({ callId: id, limit: 20 }),
     key ? listCalls() : null,
     listCallFeedback(id),
+    canDelete(),
   ])
   // Kundens tidigare samtal, för länken till kundens tidslinje.
   const customer = key && all ? findCustomer(all, key) : null
@@ -186,6 +189,23 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
           {STATUS_LABELS.failed}
           {call.error && `: ${call.error}`}
         </p>
+      )}
+
+      {/* Utan analys finns inget "Mer om samtalet", så raderingen står här i stället. */}
+      {!a && call.status === 'failed' && mayDelete && (
+        <section className="card-quiet card-pad" aria-labelledby="radera-samtalet">
+          <h2 id="radera-samtalet" className="micro rule">
+            Radera samtalet
+          </h2>
+          <div className="mt-3">
+            <DeleteConfirm
+              endpoint={`/api/calls/${call.id}`}
+              label="Radera samtalet"
+              consequence="Inspelningen och det som hör till samtalet raderas."
+              redirectTo="/ringlista"
+            />
+          </div>
+        </section>
       )}
 
       {transcript && transcript.length > 0 && a && (
@@ -408,7 +428,7 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
             <details className="more-details group" data-open-on-hash>
               <summary className="more-summary">
                 <span>Mer om samtalet</span>
-                <span className="text-faint">Dela, agenternas steg, tips och samtalsmått</span>
+                <span className="text-faint">Dela, agenternas steg, tips och samtalsmått{mayDelete && ', radering'}</span>
               </summary>
               <div className="mt-6 space-y-6">
               {call.is_lead && (
@@ -472,6 +492,24 @@ export default async function CallPage({ params }: PageProps<'/calls/[id]'>) {
                       </div>
                     ))}
                   </dl>
+                </section>
+              )}
+
+              {mayDelete && (
+                <section className="card-quiet card-pad" aria-labelledby="radera-samtalet">
+                  <h2 id="radera-samtalet" className="micro rule">
+                    Radera samtalet
+                  </h2>
+                  <p className="mt-2 mb-4 text-[13px] leading-relaxed text-muted">
+                    Tar bort inspelningen, transkriptet, analysen, återkopplingen och agenternas steg för det här samtalet. Andra
+                    samtal med kunden står kvar.
+                  </p>
+                  <DeleteConfirm
+                    endpoint={`/api/calls/${call.id}`}
+                    label="Radera samtalet"
+                    consequence="Samtalet och allt som hör till det raderas."
+                    redirectTo="/ringlista"
+                  />
                 </section>
               )}
               </div>
