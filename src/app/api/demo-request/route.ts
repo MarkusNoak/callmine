@@ -8,6 +8,8 @@ const Body = z.object({
   email: z.email().max(200),
   sellers: z.coerce.number().int().min(0).max(100000).optional().catch(undefined),
   stack: z.string().trim().max(300).optional(),
+  kind: z.enum(['demo', 'revision']).optional().catch(undefined),
+  recording: z.enum(['ja', 'nej', 'vet-inte']).optional().catch(undefined),
   website: z.string().optional(),
 })
 
@@ -22,14 +24,20 @@ export async function POST(request: Request) {
   // Robotfällan: fältet är dolt för människor. Svara som vanligt men gör ingenting.
   if (d.website) return NextResponse.json({ ok: true })
 
-  const text = `Ny demoförfrågan: ${d.name}, ${d.company} (${d.email})${d.sellers ? `, ${d.sellers} säljare` : ''}${d.stack ? `. Har: ${d.stack}` : ''}`
+  const revision = d.kind === 'revision'
+  const RECORDING = { ja: 'spelar in samtalen', nej: 'spelar inte in samtalen', 'vet-inte': 'vet inte om samtalen spelas in' }
+  const what = revision ? 'Förfrågan om samtalsrevision' : 'Ny demoförfrågan'
+  const extra = [d.recording && RECORDING[d.recording], d.stack && `har: ${d.stack}`].filter(Boolean).join(', ')
+  // Tabellen har en fritextkolumn; där står också vad förfrågan gäller.
+  const stack = [revision && 'Samtalsrevision', extra].filter(Boolean).join(' · ') || null
+  const text = `${what}: ${d.name}, ${d.company} (${d.email})${d.sellers ? `, ${d.sellers} säljare` : ''}${extra ? `. ${extra[0].toUpperCase()}${extra.slice(1)}` : ''}`
   const jobs: Promise<unknown>[] = []
   if (isSupabaseConfigured()) {
     jobs.push(
       Promise.resolve(
         createAdminClient()
           .from('demo_requests')
-          .insert({ name: d.name, company: d.company, email: d.email, sellers: d.sellers ?? null, stack: d.stack ?? null }),
+          .insert({ name: d.name, company: d.company, email: d.email, sellers: d.sellers ?? null, stack }),
       ),
     )
   }
@@ -44,7 +52,7 @@ export async function POST(request: Request) {
           from: process.env.REPORT_FROM || 'Callmine <onboarding@resend.dev>',
           to: process.env.REPORT_TO,
           reply_to: d.email,
-          subject: `Demoförfrågan: ${d.company}`,
+          subject: `${revision ? 'Samtalsrevision' : 'Demoförfrågan'}: ${d.company}`,
           text,
         }),
       }),

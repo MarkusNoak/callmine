@@ -26,7 +26,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             </Link>
           </nav>
           <Link href="/start#boka" className="btn">
-            Boka demo
+            Boka revision
           </Link>
         </div>
       </header>

@@ -42,6 +42,23 @@ const QUOTES = [
   { type: 'Missat avslut', c: '#fbbf24', q: 'Jag återkommer om det, jag har ett möte nu.' },
 ]
 
+const AUDIT_STEPS = [
+  { title: 'Ni skickar samtalen', text: 'Exportera 30–50 inspelade säljsamtal från växeln. Vi mejlar en länk att ladda upp till.' },
+  { title: 'Callmine går igenom dem', text: 'Varje samtal analyseras: köpsignaler, offerter som aldrig skickades och kunder på väg att lämna.' },
+  { title: 'Ni får rapporten', text: 'Vilka kunder ni ska ringa i dag, med kundens egna ord, och vad som läcker i kronor. Vi går igenom den på 20 minuter.' },
+]
+
+/** Utdrag ur exempelrevisionen (/r/demo). Påhittade bolag och belopp. */
+const AUDIT_ROWS = [
+  { company: 'Holmtorp Fastigheter', value: '220 000 kr', quote: 'Ärligt talat funderar vi på att byta när avtalet går ut i mars.' },
+  { company: 'Nordvik Bygg AB', value: '120 000 kr', quote: 'Vad skulle det kosta för 24 användare med samtalsinspelning?' },
+]
+
+const AUDIT_FACTS = [
+  ['Avtal först', 'Ni får ett avtal om hur samtalen hanteras innan ni skickar något.'],
+  ['Inget att installera', 'Revisionen görs på inspelningar ni redan har. Säljarna behöver inte göra något.'],
+]
+
 export default function Start() {
   return (
     <div className="space-y-28 pt-16 sm:pt-24">
@@ -57,10 +74,10 @@ export default function Start() {
             till att affären inte rinner ut.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="#boka" className="btn">
-              Boka demo
+            <Link href="#boka" className="btn btn-primary btn-lg">
+              Boka en samtalsrevision
             </Link>
-            <Link href="/demo" className="btn btn-ghost">
+            <Link href="/demo" className="btn btn-ghost btn-lg">
               Se ett samtal analyseras
             </Link>
           </div>
@@ -171,18 +188,65 @@ export default function Start() {
       </section>
 
       <section id="boka" className="scroll-mt-24">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+        <p className="micro rule">Samtalsrevisionen</p>
+        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
           <div>
-            <p className="micro rule">Boka demo</p>
-            <h2 className="display mt-5 text-[36px] leading-tight sm:text-[44px]">Se affärerna i era egna samtal.</h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-muted">
-              Skicka ett par inspelade samtal före mötet, så visar vi vad Callmine hittar i dem. Eller se ett exempel direkt.
+            <h2 className="display text-[36px] leading-tight sm:text-[46px]">Få svart på vitt vad som ligger kvar i era samtal.</h2>
+            <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-muted">
+              Skicka 30–50 inspelade säljsamtal. Inom 48 timmar får ni en rapport som visar, i kronor, vilka affärer som gled iväg
+              och vilka kunder ni ska ringa först.
             </p>
-            <Link href="/demo" className="btn btn-ghost mt-6">
-              Se demon nu
-            </Link>
+            <ol className="mt-8 space-y-5">
+              {AUDIT_STEPS.map((s, i) => (
+                <li key={s.title} className="grid grid-cols-[28px_1fr] gap-3">
+                  <span className="font-mono text-[12px] text-faint">0{i + 1}</span>
+                  <div>
+                    <p className="text-[15px]">{s.title}</p>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{s.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {/* Vad man får: ett utdrag ur exempelrapporten. Siffrorna är påhittade och märkta så. */}
+            <div className="card mt-9 overflow-hidden p-0">
+              <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+                <span className="micro">Ur en rapport</span>
+                <span className="lf-example font-mono uppercase">Exempel</span>
+              </div>
+              <div className="px-5 py-5">
+                <p className="text-[13.5px] text-muted">I 13 samtal hittade vi</p>
+                <p className="money num-lg mt-1">504 400 kr</p>
+                <p className="mt-1 text-[13.5px] text-muted">i affärer som glidit iväg.</p>
+              </div>
+              <ul className="divide-y divide-line border-t border-line">
+                {AUDIT_ROWS.map((r) => (
+                  <li key={r.company} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-5 py-3.5">
+                    <p className="text-[14px]">{r.company}</p>
+                    <p className="money font-mono text-[13px] tabular-nums">{r.value}</p>
+                    <p className="col-span-2 text-[13px] leading-snug text-muted">”{r.quote}”</p>
+                  </li>
+                ))}
+              </ul>
+              <div className="border-t border-line px-5 py-3.5">
+                <Link href="/r/demo" className="text-[13.5px] text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+                  Se hela exempelrapporten
+                </Link>
+              </div>
+            </div>
           </div>
-          <BookDemo />
+
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <BookDemo kind="revision" />
+            <dl className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              {AUDIT_FACTS.map(([t, d]) => (
+                <div key={t}>
+                  <dt className="text-[14px]">{t}</dt>
+                  <dd className="mt-1 text-[13px] leading-relaxed text-muted">{d}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
     </div>

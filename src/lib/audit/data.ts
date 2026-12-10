@@ -105,9 +105,10 @@ export async function getAuditReport(id: string, scope?: Scope): Promise<AuditRe
  * RLS, så revisionen slås upp på sin token och samtalen filtreras på dess org_id.
  */
 export async function getSharedAuditReport(token: string): Promise<AuditReport | null> {
-  if (isDemo()) {
-    return token === DEMO_SHARE_TOKEN ? buildAuditReport(demoAudit(), demoAuditCalls(), { example: true }) : null
-  }
+  // Exempelrapporten går att visa i alla lägen, till exempel från sajten.
+  // Riktiga länkar har minst 20 tecken, så "demo" krockar aldrig med en sådan.
+  if (token === DEMO_SHARE_TOKEN) return buildAuditReport(demoAudit(), demoAuditCalls(), { example: true })
+  if (isDemo()) return null
   if (!isSupabaseConfigured() || token.length < 20 || token.length > 100) return null
   const db = createAdminClient()
   const { data } = await db.from('audits').select(`${AUDIT_COLUMNS}, org_id`).eq('share_token', token).maybeSingle()
